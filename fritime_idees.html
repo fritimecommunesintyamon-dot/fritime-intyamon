@@ -317,6 +317,7 @@ function doLogout(){
   <button class="filter-btn" onclick="setFilter('approuvee',this)">Approuvées</button>
   <button class="filter-btn" onclick="setFilter('activite',this)">Transformées</button>
   <button class="filter-btn" onclick="setFilter('utilise',this)">Déjà utilisées</button>
+  <button class="filter-btn" onclick="setFilter('votees',this)" style="border-color:#ef9f27;color:#8a5a00">👍 Avec des votes</button>
   <select class="sort-select" id="sort" onchange="render()">
     <option value="nom">Trier par nom</option>
     <option value="votes">Trier par votes</option>
@@ -461,7 +462,7 @@ function renderByCat(){
   const q=(document.getElementById("search")||{value:""}).value.toLowerCase();
   const sort=document.getElementById("sort").value;
   let list=idees.filter(function(i){
-    const mf=filtre==="toutes"||i.statut===filtre||(filtre==="utilise"&&i.utilise);
+    const mf=filtre==="toutes"||i.statut===filtre||(filtre==="utilise"&&i.utilise)||(filtre==="votees"&&i.votes&&i.votes.length>0);
     const ms=!q||i.titre.toLowerCase().includes(q)||(i.cat||"").toLowerCase().includes(q)||(i.desc||"").toLowerCase().includes(q);
     return mf&&ms;
   });
@@ -568,7 +569,7 @@ function getFiltered(){
   const sort=document.getElementById("sort").value;
   const filterCat=(document.getElementById("filter-cat")||{value:""}).value;
   let list=idees.filter(i=>{
-    const mf=filtre==="toutes"||i.statut===filtre||(filtre==="utilise"&&i.utilise);
+    const mf=filtre==="toutes"||i.statut===filtre||(filtre==="utilise"&&i.utilise)||(filtre==="votees"&&i.votes&&i.votes.length>0);
     const mc=!filterCat||i.cat===filterCat;
     const ms=!q||i.titre.toLowerCase().includes(q)||(i.cat||"").toLowerCase().includes(q)||(i.desc||"").toLowerCase().includes(q);
     return mf&&mc&&ms;
@@ -632,6 +633,7 @@ function render(){
 
 function setFilter(f,btn){
   filtre=f;
+  if(f==="votees"){var so=document.getElementById("sort");if(so)so.value="votes";}
   document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
   btn.classList.add("active");
   render();
