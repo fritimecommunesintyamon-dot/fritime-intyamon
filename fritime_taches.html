@@ -315,6 +315,7 @@ function doLogout(){
   <button class="filter-btn" onclick="setFilter('assignee',this)">Assignées</button>
   <button class="filter-btn" onclick="setFilter('ouverte',this)">Non-assignées</button>
   <button class="filter-btn" onclick="setFilter('terminee',this)">Terminées</button>
+  <button class="filter-btn" id="btn-suppr-terminees" onclick="supprimerTerminees()" style="display:none;color:#a32d2d;border-color:#a32d2d" title="Supprime définitivement les tâches terminées affichées">🗑 Supprimer les tâches terminées</button>
 </div>
 
 <div id="view-table">
@@ -579,7 +580,7 @@ function renderKanban(){
 }
 
 function render(){renderMetrics();if(vue==='table'){renderTable();}else{renderKanban();}}
-function setFilter(f,btn){filtre=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');loadMembresEtActivites();
+function setFilter(f,btn){filtre=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');var bs=document.getElementById('btn-suppr-terminees');if(bs)bs.style.display=f==='terminee'?'inline-block':'none';loadMembresEtActivites();
 render();}
 function setView(v,btn){vue=v;document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.getElementById('view-table').style.display=v==='table'?'block':'none';document.getElementById('view-kanban').style.display=v==='kanban'?'block':'none';render();}
 
@@ -723,6 +724,24 @@ async function saveEdit(){
     }catch(e){console.warn('saveEdit DB:',e);}
   }
   closeEdit();render();
+}
+async function supprimerTerminees(){
+  if(filtre!=='terminee')return;
+  var liste=getFiltered();
+  if(!liste.length){alert('Aucune tâche terminée à supprimer.');return;}
+  var filtreRecherche=(document.getElementById('search')||{value:''}).value.trim();
+  if(!confirm('Supprimer définitivement '+liste.length+' tâche'+(liste.length>1?'s':'')+' terminée'+(liste.length>1?'s':'')+(filtreRecherche?' (celles qui correspondent à la recherche « '+filtreRecherche+' »)':'')+' ?\n\nCette action est irréversible.'))return;
+  var echecs=0, supprimes={};
+  for(var i=0;i<liste.length;i++){
+    var t=liste[i];
+    try{
+      if(typeof FriDB!=='undefined') await FriDB.query('taches','DELETE',null,'?id=eq.'+t.id);
+      supprimes[t.id]=1;
+    }catch(e){echecs++;console.warn('Delete DB:',e);}
+  }
+  taches=taches.filter(function(t){return !supprimes[t.id];});
+  render();
+  if(echecs)alert(echecs+' tâche'+(echecs>1?'s n\'ont':' n\'a')+' pas pu être supprimée'+(echecs>1?'s':'')+'. Les autres sont supprimées.');
 }
 function deleteTask(){
   if(confirm('Supprimer cette tâche ?')){taches=taches.filter(t=>t.id!==selId);
