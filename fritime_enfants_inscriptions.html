@@ -365,7 +365,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <div class="ft-intro"><span class="ico">📋</span><div><strong>Ici tu gères les inscriptions, activité par activité.</strong>
   <div class="ft-steps">
     <div class="ft-step"><span class="n">1</span><span>Choisis une activité dans les cartes ci-dessous.</span></div>
-    <div class="ft-step"><span class="n">2</span><span>Regarde la liste des inscrits. Quand le délai d'inscription est passé, clique sur <strong>🎯 Lancer la sélection</strong>.</span></div>
+    <div class="ft-step"><span class="n">2</span><span>Regarde la liste des inscrits. Quand la date limite d'inscription est passée (elle doit être renseignée), clique sur <strong>🎯 Lancer la sélection</strong>.</span></div>
     <div class="ft-step"><span class="n">3</span><span>Les enfants non retenus passent automatiquement dans l'onglet <strong>Liste d'attente</strong>.</span></div>
   </div></div></div>
 <!-- Boutons actions inscriptions -->
@@ -1017,7 +1017,7 @@ function renderActSelector(){
     return '<div class="act-card'+(a.id===selectedActId?" selected":"")+'" onclick="selectAct('+a.id+')">'+
       '<div class="act-title">'+a.nom+'</div>'+
       '<div class="act-sub">'+fmtDate(a.date)+' · '+a.places+' places</div>'+
-      (limiteAct(a)?'<div class="act-sub" style="color:'+(limitePassee(a)?'#275a0a':'#8a5a00')+';font-weight:600">⏰ Inscriptions jusqu\'au '+fmtDate(limiteAct(a))+(limitePassee(a)?' · terminées':'')+'</div>':'')+
+      (limiteAct(a)?'<div class="act-sub" style="color:'+(limitePassee(a)?'#275a0a':'#8a5a00')+';font-weight:600">⏰ Inscriptions jusqu\'au '+fmtDate(limiteAct(a))+(limitePassee(a)?' · terminées':'')+'</div>':'<div class="act-sub" style="color:#a32d2d;font-weight:600">⚠️ Pas de date limite</div>')+
       '<div class="prog-wrap"><div class="prog-bar" style="width:'+Math.min(100,pct)+'%"></div></div>'+
       '<div class="prog-label">'+confirms+' confirmé(s) / '+a.places+'</div>'+
       renderBoutonEmail(a.id)+
@@ -1291,8 +1291,8 @@ function limiteAct(a){
   return best;
 }
 function limitePassee(a){
-  // vrai si aucune limite définie, ou si la date limite est dépassée
-  if(!a||!limiteAct(a))return true;
+  // faux si aucune limite définie, vrai seulement si la date limite est dépassée
+  if(!a||!limiteAct(a))return false;
   var t=new Date();var auj=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
   return auj>limiteAct(a);
 }
@@ -1312,7 +1312,7 @@ function ouvrirSelectionModal(){
   });
   var infoB=document.getElementById("sel-bloquees");
   if(!infoB){infoB=document.createElement("div");infoB.id="sel-bloquees";sel.parentNode.appendChild(infoB);}
-  infoB.innerHTML=bloquees.length?'<div style="margin-top:10px;padding:8px 12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;font-size:13px;color:#664d03">⏳ <strong>Pas encore possible :</strong><br>'+bloquees.map(function(a){return String(a.nom||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+' (inscriptions jusqu\'au '+fmtDate(limiteAct(a))+')';}).join('<br>')+'</div>':'';
+  infoB.innerHTML=bloquees.length?'<div style="margin-top:10px;padding:8px 12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;font-size:13px;color:#664d03">⏳ <strong>Pas encore possible :</strong><br>'+bloquees.map(function(a){return String(a.nom||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+(limiteAct(a)?' (inscriptions jusqu\'au '+fmtDate(limiteAct(a))+')':' (aucune date limite : à renseigner dans le module Activités)');}).join('<br>')+'</div>':'';
   if(!actsWithWaiting.length)sel.innerHTML='<option value="">— Aucune activité prête —</option>';
   document.getElementById("sel-preview").style.display="none";
   document.getElementById("sel-confirm-btn").style.display="none";
@@ -1323,7 +1323,7 @@ function previewSelection(){
   var actId=document.getElementById("sel-activite").value;
   if(!actId){document.getElementById("sel-preview").style.display="none";return;}
   var activite=activites.find(function(a){return String(a.id)===String(actId);});if(!activite)return;
-  if(!limitePassee(activite)){alert("La date limite d'inscription n'est pas encore passée ("+fmtDate(limiteAct(activite))+").");return;}
+  if(!limitePassee(activite)){alert(limiteAct(activite)?"La date limite d'inscription n'est pas encore passée ("+fmtDate(limiteAct(activite))+").":"Cette activité n'a pas de date limite d'inscription. Renseigne-la dans le module Activités.");return;}
   var places=activite.places||0;
   var confirmes=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="confirme";}).length;
   var placesDisponibles=places-confirmes;

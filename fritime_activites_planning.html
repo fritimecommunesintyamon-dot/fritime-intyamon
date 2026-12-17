@@ -481,7 +481,7 @@ textarea{resize:vertical;min-height:80px}
         <div class="sec"><label>Titre *</label><input id="f-titre" placeholder="Nom de l'activité"></div>
         <div class="sec"><label>Date *</label><input type="date" id="f-date"></div>
       </div>
-      <div class="sec"><label>⏰ Date limite d'inscription</label><input type="date" id="f-limite"><div style="font-size:12px;color:#888;margin-top:3px">Après cette date, tu pourras lancer la sélection des participants.</div></div>
+      <div class="sec"><label>⏰ Date limite d'inscription</label><input type="date" id="f-limite"><div style="font-size:12px;color:#888;margin-top:3px">Obligatoire pour que l'activité apparaisse dans le formulaire d'inscription et pour lancer la sélection. Si l'activité est dans un calendrier d'inscriptions, la date du calendrier est reprise automatiquement.</div></div>
       <div class="fg">
         <div class="sec"><label>Heure début</label><input type="time" id="f-hdeb"></div>
         <div class="sec"><label>Heure fin</label><input type="time" id="f-hfin"></div>
@@ -869,7 +869,7 @@ function renderGrid(){
       </div>
       <div class="card-meta">
         <span>📅 ${fd(a.date)}${a.heureDebut?' · '+fh(a.heureDebut)+(a.heureFin?' → '+fh(a.heureFin):''):''}</span>
-        ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:''}
+        ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:`<span style="color:#a32d2d">⚠️ Pas de date limite : invisible dans le formulaire</span>`}
         ${a.lieu?`<span>📍 ${esc(a.lieu)}</span>`:''}
         ${a.responsable_nom?`<span>👤 ${esc(a.responsable_nom)}</span>`:''}
         ${(a.ageMin||a.ageMax)?`<span>👶 ${a.ageMin||'?'}–${a.ageMax||'?'} ans</span>`:''}

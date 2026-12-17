@@ -964,6 +964,7 @@ async function loadActivitesFromSupabase(){
     var res=await fetch(url,{headers:SB_HDR});
     var data=await res.json();
     if(data&&data.length){
+      data=data.filter(function(a){return !!(a.date_limite||CAMP_DEADLINE);});
       ACTS=data.map(function(a){
         return{id:a.id,nom:a.nom,date:a.date,deb:a.heure_debut||'',fin:a.heure_fin||'',
           deadline:(a.date_limite||CAMP_DEADLINE||''),lieu:a.lieu||'',desc:a.description||'',
