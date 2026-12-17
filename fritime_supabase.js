@@ -133,7 +133,7 @@ const FriDB = {
     }
   },
   async saveTacheModele(t) {
-    const allowed = ['titre','role','description','suppleant_id','ordre'];
+    const allowed = ['titre','role','description','suppleant_id','ordre','categorie'];
     const clean = {};
     allowed.forEach(function(k){ if(k in t && t[k] !== undefined && t[k] !== null) clean[k] = t[k]; });
     if (t.id) {
@@ -341,7 +341,7 @@ FriDB.COLUMNS = {
     'notes','parts','statut','ban_motif','photo_accord','urg_nom','urg_tel'],
   inscriptions: ['id','enfant_id','activite_id','statut','pref','notes','presence'],
   taches: ['id','titre','description','assignee','priorite','activite_id','date_limite','statut','notes','type'],
-  taches_modeles: ['id','titre','role','description','suppleant_id','ordre'],
+  taches_modeles: ['id','titre','role','description','suppleant_id','ordre','categorie'],
   prestataires: ['id','nom','type','statut','cat','cp','cn','email','tel','url',
     'adresse','gratuit','acts','notes'],
   entrees_budget: ['id','source','description','prevu','recu','statut','annee','notes'],

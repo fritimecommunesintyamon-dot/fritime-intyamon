@@ -93,6 +93,7 @@ textarea.fi{resize:vertical;min-height:60px}
 .modele-text{flex:1;min-width:0}
 .modele-titre{font-size:13px;font-weight:500;margin-bottom:2px}
 .modele-desc{font-size:12px;color:#888;line-height:1.4}
+.cat-header{padding:7px 16px;background:#f7f6f2;border-bottom:1px solid #eee;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#791f1f;text-transform:uppercase;letter-spacing:.03em}
 .modele-actions{display:flex;gap:4px;flex-shrink:0}
 </style>
   <script src="fritime_data.js"></script>
@@ -290,7 +291,7 @@ function doLogout(){
   </div>
   <div id="help-taches" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x2705; Module T&acirc;ches &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x2795; <strong>Cr&eacute;er</strong> : <em>+ Nouvelle t&acirc;che</em> &rarr; titre, &eacute;ch&eacute;ance, assignation.</div><div style="padding:2px 0">&#x2705; <strong>Avancement</strong> : cliquez sur une t&acirc;che pour changer son statut (&agrave; faire / en cours / termin&eacute;).</div><div style="padding:2px 0">&#x1F4CB; <strong>Mod&egrave;les par r&ocirc;le</strong> : listes types selon la fonction. Dupliquez pour chaque nouvelle activit&eacute;.</div><div style="padding:2px 0">&#x1F464; <strong>Assignation</strong> : une t&acirc;che assign&eacute;e appara&icirc;t dans la liste du membre concern&eacute;.</div><div style="padding:2px 0">&#x1F50D; <strong>Filtrer</strong> : filtres par statut ou par membre.</div></div></div>
   <div id="tab-action-taches"><div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-taches')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openCreate()">+ Nouvelle tâche</button></div></div>
-  <div id="tab-action-modeles" style="display:none"><div style="display:flex;gap:.5rem"><button class="btn btn-outline" onclick="imprimerModeles()">🖨 Imprimer</button><button class="btn btn-primary" onclick="openCreateModele()">+ Nouvelle mission</button></div></div>
+  <div id="tab-action-modeles" style="display:none"><div style="display:flex;gap:.5rem"><button class="btn btn-outline" onclick="imprimerModeles()">🖨 Imprimer</button><button class="btn btn-outline" onclick="ouvrirRole()">+ Nouveau rôle</button><button class="btn btn-primary" onclick="openCreateModele()">+ Nouvelle mission</button></div></div>
 </div>
 
 <!-- TAB: TÂCHES -->
@@ -414,25 +415,51 @@ function doLogout(){
 </div>
 
 <!-- Modal créer/modifier modèle -->
+<div id="mRole" class="overlay" onclick="if(event.target.id==='mRole')fermerRole()">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-title">Nouveau rôle</div>
+  <div class="fg"><label class="fl">Nom du rôle *</label><input class="fi" id="mr-nom" list="mr-suggestions" placeholder="Ex: Responsable communication" autocomplete="off" />
+    <datalist id="mr-suggestions"></datalist>
+    <div style="font-size:12px;color:#888;margin-top:4px;line-height:1.4">Pour que les missions soient attribuées automatiquement, le nom doit être identique au rôle donné au membre dans le module Comité. Les rôles déjà utilisés au comité sont proposés pendant la saisie.</div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Icône</label>
+      <select class="fi" id="mr-ico">
+        <option>🏷️</option><option>📣</option><option>📋</option><option>🎯</option><option>🛟</option><option>🧰</option><option>🤝</option><option>📞</option><option>🎨</option><option>💻</option><option>📅</option><option>🚑</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Couleur</label>
+      <select class="fi" id="mr-color">
+        <option value="#fcebeb">Rose</option><option value="#fdf3e7">Beige</option><option value="#f0f4ff">Bleu</option><option value="#f3f0ff">Violet</option><option value="#eaf3de">Vert</option><option value="#f5f5f3">Gris</option>
+      </select>
+    </div>
+  </div>
+  <div class="mf">
+    <div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="fermerRole()">Annuler</button>
+      <button class="btn btn-primary" onclick="enregistrerRole()">Ajouter le rôle</button>
+    </div>
+  </div>
+</div>
+</div>
+
 <div id="mModele" class="overlay" onclick="if(event.target.id==='mModele')closeModele()">
 <div class="modal" onclick="event.stopPropagation()">
   <div class="modal-title" id="mModele-title">Nouveau modèle de tâche</div>
   <div class="fg"><label class="fl">Titre *</label><input class="fi" id="mm-titre" placeholder="Ex: Rédiger les procès-verbaux des réunions" /></div>
   <div class="fr">
     <div class="fg"><label class="fl">Rôle *</label>
-      <select class="fi" id="mm-role">
-        <option value="Président/e">👑 Président/e</option>
-        <option value="Vice-président/e">🥈 Vice-président/e</option>
-        <option value="Secrétaire">📝 Secrétaire</option>
-        <option value="Trésorier/ère">💰 Trésorier/ère</option>
-        <option value="Tous">🌐 Tous les rôles</option>
-      </select>
+      <select class="fi" id="mm-role" onchange="remplirSelectCategorie(this.value,'')"></select>
     </div>
     <div class="fg"><label class="fl">Suppléant</label>
       <select class="fi" id="mm-suppleant">
         <option value="">— Aucun —</option>
       </select>
     </div>
+  </div>
+  <div class="fg"><label class="fl">Catégorie (titre qui regroupe les tâches du rôle)</label>
+    <select class="fi" id="mm-cat"><option value="">— Aucune —</option></select>
   </div>
   <div class="fg"><label class="fl">Description (optionnel)</label><textarea class="fi" id="mm-desc" rows="3" placeholder="Détails ou précisions sur cette tâche..."></textarea></div>
   <div class="mf">
@@ -818,62 +845,82 @@ function nomSuppleant(id){
   return m ? (m.prenom||'')+' '+(m.nom||'') : '';
 }
 
-var ROLES = ['Président/e','Vice-président/e','Secrétaire','Trésorier/ère','Tous'];
-var ROLE_ICO = {'Président/e':'👑','Vice-président/e':'🥈','Secrétaire':'📝','Trésorier/ère':'💰','Tous':'🌐'};
-var ROLE_COLOR = {
+var ROLES_BASE = ['Président/e','Vice-président/e','Secrétaire','Trésorier/ère','Tous'];
+var ROLE_ICO_BASE = {'Président/e':'👑','Vice-président/e':'🥈','Secrétaire':'📝','Trésorier/ère':'💰','Tous':'🌐'};
+var ROLE_COLOR_BASE = {
   'Président/e':'#fdf3e7',
   'Vice-président/e':'#f0f4ff',
   'Secrétaire':'#f3f0ff',
   'Trésorier/ère':'#eaf3de',
   'Tous':'#f5f5f3'
 };
+// Rôles ajoutés à la main et catégories (titres) : stockés dans parametres, clé « missions_structure »
+var structure = {roles:[], categories:{}};
+var structureLigne = false;
+var _rolesRendus = [];
+var MSG_COLONNES = "Pour utiliser les catégories, une mise à jour de la base de données est nécessaire (colonne « categorie » dans taches_modeles). Le script à exécuter dans Supabase est fourni par Claude.";
+
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+async function chargerStructure(){
+  try{
+    var r = await FriDB.query('parametres','GET',null,'?cle=eq.missions_structure&select=valeur');
+    if(r && r.length && r[0].valeur){
+      var o = JSON.parse(r[0].valeur);
+      structure = { roles: Array.isArray(o.roles) ? o.roles : [], categories: (o.categories && typeof o.categories==='object') ? o.categories : {} };
+      structureLigne = true;
+    } else { structureLigne = false; }
+  }catch(e){ console.warn('Structure missions:', e); }
+}
+
+async function sauverStructure(){
+  var valeur = JSON.stringify(structure);
+  try{
+    if(structureLigne){
+      var r = await FriDB.query('parametres','PATCH',{valeur:valeur, updated_at:new Date().toISOString()},'?cle=eq.missions_structure');
+      if(r && r.length === 0) structureLigne = false; else return true;
+    }
+    await FriDB.query('parametres','POST',{cle:'missions_structure', valeur:valeur});
+    structureLigne = true;
+    return true;
+  }catch(e){
+    alert("Impossible d'enregistrer la modification : " + e.message);
+    return false;
+  }
+}
+
+function rolesAffiches(){
+  var noms = ROLES_BASE.filter(function(r){ return r !== 'Tous'; });
+  (structure.roles||[]).forEach(function(r){ if(r && r.nom && r.nom !== 'Tous' && noms.indexOf(r.nom) === -1) noms.push(r.nom); });
+  modeles.forEach(function(m){ if(m.role && m.role !== 'Tous' && noms.indexOf(m.role) === -1) noms.push(m.role); });
+  noms.push('Tous');
+  return noms;
+}
+function infoRole(nom){
+  var c = (structure.roles||[]).find(function(r){ return r && r.nom === nom; });
+  return {
+    ico: ROLE_ICO_BASE[nom] || (c && c.icone) || '🏷️',
+    color: ROLE_COLOR_BASE[nom] || (c && c.couleur) || '#f5f5f3',
+    perso: !!c && ROLES_BASE.indexOf(nom) === -1
+  };
+}
+function categoriesDuRole(role){
+  var cats = ((structure.categories||{})[role] || []).slice();
+  modeles.forEach(function(m){ if(m.role === role && m.categorie && cats.indexOf(m.categorie) === -1) cats.push(m.categorie); });
+  return cats;
+}
+function categorieDisponible(){ return modeles.length === 0 || modeles.some(function(m){ return 'categorie' in m; }); }
 
 async function loadModeles(){
   var a=0;
   while(typeof FriDB==='undefined'&&a<30){await new Promise(function(r){setTimeout(r,100);});a++;}
   await chargerMembresModele();
+  await chargerStructure();
   try{
     modeles = await FriDB.getTachesModeles();
   }catch(e){console.warn('Modèles DB:',e); modeles=[];}
   renderModeles();
 }
-
-function renderModeles(){
-  var container = document.getElementById('modeles-container');
-  if(!container) return;
-  var html = ROLES.map(function(role){
-    var items = modelesDuRole(role);
-    return '<div class="role-section">'+
-      '<div class="role-header" style="background:'+ROLE_COLOR[role]+'">'+
-        '<div class="role-title">'+ROLE_ICO[role]+' '+role+
-          '<span class="role-count">'+items.length+' tâche'+(items.length!==1?'s':'')+'</span>'+
-        '</div>'+
-        '<button class="btn btn-sm" onclick="openCreateModele(\''+role+'\')">+ Ajouter</button>'+
-      '</div>'+
-      (items.length ? items.map(function(m, idx){
-        var suppNom = nomSuppleant(m.suppleant_id);
-        var suppHtml = suppNom
-          ? '<span style="font-size:11px;color:#0c447c;margin-left:6px;background:#e6f1fb;padding:1px 7px;border-radius:20px">↪ '+escHtml(suppNom)+'</span>'
-          : '';
-        return '<div class="modele-row">'+
-          '<div class="modele-text">'+
-            '<div class="modele-titre">'+escHtml(m.titre)+suppHtml+'</div>'+
-            (m.description ? '<div class="modele-desc">'+escHtml(m.description)+'</div>' : '')+
-          '</div>'+
-          '<div class="modele-actions">'+
-            '<input type="number" min="1" max="'+items.length+'" value="'+(idx+1)+'" title="Position dans ce rôle (1 = en premier)" '+
-              'onchange="placerModele('+m.id+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()" '+
-              'style="width:48px;padding:4px 6px;border:1px solid #ccc;border-radius:6px;font-size:13px;text-align:center">'+
-            '<button class="btn btn-sm" onclick="openEditModele('+m.id+')" title="Modifier">✏️</button>'+
-          '</div>'+
-        '</div>';
-      }).join('') : '<div style="padding:14px 16px;font-size:12px;color:#bbb;font-style:italic">Aucune tâche pour ce rôle</div>')+
-    '</div>';
-  }).join('');
-  container.innerHTML = html;
-}
-
-function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
 // Modèles d'un rôle, dans l'ordre choisi (puis alphabétique pour ceux sans ordre)
 function modelesDuRole(role){
@@ -885,6 +932,113 @@ function modelesDuRole(role){
 }
 function ordreDisponible(){ return modeles.some(function(m){ return 'ordre' in m; }); }
 
+// Groupes d'un rôle : d'abord les missions sans catégorie, puis chaque catégorie dans son ordre
+function groupesDuRole(role){
+  var items = modelesDuRole(role);
+  var cats = categoriesDuRole(role);
+  if(!cats.length) return [{cat:'', ci:-1, items:items}];
+  var groupes = [];
+  var sans = items.filter(function(m){ return !m.categorie; });
+  if(sans.length) groupes.push({cat:'', ci:-1, items:sans});
+  cats.forEach(function(c, ci){
+    groupes.push({cat:c, ci:ci, items:items.filter(function(m){ return m.categorie === c; })});
+  });
+  return groupes;
+}
+function aplatirRole(role){
+  var out = [];
+  groupesDuRole(role).forEach(function(g){ g.items.forEach(function(m){ out.push(m); }); });
+  return out;
+}
+
+function htmlMission(m, idx, total){
+  var suppNom = nomSuppleant(m.suppleant_id);
+  var suppHtml = suppNom
+    ? '<span style="font-size:11px;color:#0c447c;margin-left:6px;background:#e6f1fb;padding:1px 7px;border-radius:20px">↪ '+escHtml(suppNom)+'</span>'
+    : '';
+  return '<div class="modele-row">'+
+    '<div class="modele-text">'+
+      '<div class="modele-titre">'+escHtml(m.titre)+suppHtml+'</div>'+
+      (m.description ? '<div class="modele-desc">'+escHtml(m.description)+'</div>' : '')+
+    '</div>'+
+    '<div class="modele-actions">'+
+      '<input type="number" min="1" max="'+total+'" value="'+(idx+1)+'" title="Position (1 = en premier)" '+
+        'onchange="placerModele('+m.id+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()" '+
+        'style="width:48px;padding:4px 6px;border:1px solid #ccc;border-radius:6px;font-size:13px;text-align:center">'+
+      '<button class="btn btn-sm" onclick="openEditModele('+m.id+')" title="Modifier">✏️</button>'+
+    '</div>'+
+  '</div>';
+}
+
+function renderModeles(){
+  var container = document.getElementById('modeles-container');
+  if(!container) return;
+  _rolesRendus = rolesAffiches();
+  container.innerHTML = _rolesRendus.map(function(role, ri){
+    var info = infoRole(role);
+    var items = modelesDuRole(role);
+    var cats = categoriesDuRole(role);
+    var groupes = groupesDuRole(role);
+    var corps;
+    if(!items.length && !cats.length){
+      corps = '<div style="padding:14px 16px;font-size:12px;color:#bbb;font-style:italic">Aucune tâche pour ce rôle</div>';
+    } else {
+      corps = groupes.map(function(g){
+        var entete = '';
+        if(g.ci >= 0){
+          entete = '<div class="cat-header"><div>📂 '+escHtml(g.cat)+' <span class="role-count">'+g.items.length+'</span></div>'+
+            '<div style="display:flex;gap:4px">'+
+              '<button class="btn btn-sm" onclick="openCreateModeleR('+ri+','+g.ci+')" title="Ajouter une mission dans cette catégorie">+ Ajouter</button>'+
+              (g.ci>0 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',-1)" title="Monter la catégorie">▲</button>' : '')+
+              (g.ci<cats.length-1 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',1)" title="Descendre la catégorie">▼</button>' : '')+
+              '<button class="btn btn-sm" onclick="renommerCategorie('+ri+','+g.ci+')" title="Renommer la catégorie">✏️</button>'+
+              '<button class="btn btn-sm" onclick="supprimerCategorie('+ri+','+g.ci+')" title="Supprimer la catégorie" style="color:#c0392b">🗑</button>'+
+            '</div></div>';
+        } else if(cats.length){
+          entete = '<div class="cat-header"><div>Sans catégorie <span class="role-count">'+g.items.length+'</span></div></div>';
+        }
+        var lignes = g.items.length
+          ? g.items.map(function(m, idx){ return htmlMission(m, idx, g.items.length); }).join('')
+          : '<div style="padding:10px 16px;font-size:12px;color:#bbb;font-style:italic">Aucune mission dans cette catégorie</div>';
+        return entete + lignes;
+      }).join('');
+    }
+    var supprRole = (info.perso && !items.length)
+      ? '<button class="btn btn-sm" onclick="supprimerRole('+ri+')" title="Supprimer ce rôle" style="color:#c0392b">🗑</button>' : '';
+    return '<div class="role-section">'+
+      '<div class="role-header" style="background:'+info.color+'">'+
+        '<div class="role-title">'+info.ico+' '+escHtml(role === 'Tous' ? 'Tous' : role)+
+          '<span class="role-count">'+items.length+' tâche'+(items.length!==1?'s':'')+'</span>'+
+        '</div>'+
+        '<div style="display:flex;gap:6px">'+
+          '<button class="btn btn-sm" onclick="ajouterCategorie('+ri+')" title="Ajouter un titre pour séparer les tâches par type">+ Catégorie</button>'+
+          '<button class="btn btn-sm" onclick="openCreateModeleR('+ri+',-1)">+ Ajouter</button>'+
+          supprRole+
+        '</div>'+
+      '</div>'+
+      corps+
+    '</div>';
+  }).join('');
+}
+
+// ── Numérotation (ordre) ──
+async function appliquerNumerotation(liste){
+  var aSauver = [];
+  liste.forEach(function(x, k){ if(x.ordre !== k+1){ aSauver.push({id:x.id, ordre:k+1}); } });
+  var anciens = {};
+  aSauver.forEach(function(o){ var x = modeles.find(function(y){return y.id===o.id;}); anciens[o.id] = x.ordre; x.ordre = o.ordre; });
+  renderModeles();
+  try{
+    await Promise.all(aSauver.map(function(o){ return FriDB.saveTacheModele(o); }));
+    return true;
+  }catch(e){
+    aSauver.forEach(function(o){ var x = modeles.find(function(y){return y.id===o.id;}); x.ordre = anciens[o.id]; });
+    renderModeles();
+    alert("Erreur lors du changement d'ordre : " + e.message);
+    return false;
+  }
+}
+
 async function placerModele(id, position){
   var m = modeles.find(function(x){ return x.id===id; });
   if(!m) return;
@@ -893,48 +1047,156 @@ async function placerModele(id, position){
     renderModeles();
     return;
   }
-  var liste = modelesDuRole(m.role);
+  var groupes = groupesDuRole(m.role);
+  var g = groupes.find(function(gr){ return gr.items.some(function(x){ return x.id===id; }); });
+  if(!g){ renderModeles(); return; }
   var pos = parseInt(position, 10);
   if(isNaN(pos)){ renderModeles(); return; }
-  pos = Math.max(1, Math.min(liste.length, pos));
-  var i = liste.findIndex(function(x){ return x.id===id; });
-  if(i < 0 || i === pos-1){ renderModeles(); return; }
-  var elt = liste.splice(i, 1)[0];
-  liste.splice(pos-1, 0, elt);
-  // Renumérote tout le rôle (1..n) et ne sauvegarde que ce qui change
-  var aSauver = [];
-  liste.forEach(function(x, k){
-    if(x.ordre !== k+1){ aSauver.push({id:x.id, ordre:k+1}); }
-  });
-  var anciens = {};
-  aSauver.forEach(function(o){ var x = modeles.find(function(y){return y.id===o.id;}); anciens[o.id] = x.ordre; x.ordre = o.ordre; });
-  renderModeles();
-  try{
-    await Promise.all(aSauver.map(function(o){ return FriDB.saveTacheModele(o); }));
-  }catch(e){
-    aSauver.forEach(function(o){ var x = modeles.find(function(y){return y.id===o.id;}); x.ordre = anciens[o.id]; });
-    renderModeles();
-    alert("Erreur lors du changement d'ordre : " + e.message);
-  }
+  pos = Math.max(1, Math.min(g.items.length, pos));
+  var i = g.items.findIndex(function(x){ return x.id===id; });
+  if(i === pos-1){ renderModeles(); return; }
+  var elt = g.items.splice(i, 1)[0];
+  g.items.splice(pos-1, 0, elt);
+  var plat = [];
+  groupes.forEach(function(gr){ gr.items.forEach(function(x){ plat.push(x); }); });
+  await appliquerNumerotation(plat);
 }
 
+// Renumérote un rôle selon l'ordre affiché (catégories dans leur ordre)
+async function renumeroterRole(role){
+  if(!ordreDisponible()) return;
+  await appliquerNumerotation(aplatirRole(role));
+}
+
+// ── Rôles ──
+function ouvrirRole(){
+  document.getElementById('mr-nom').value = '';
+  document.getElementById('mr-ico').value = '🏷️';
+  document.getElementById('mr-color').value = '#fcebeb';
+  var dl = document.getElementById('mr-suggestions');
+  var existants = rolesAffiches().map(function(r){ return r.toLowerCase(); });
+  var vus = {};
+  var sugg = [];
+  membresList.forEach(function(mb){
+    var r = (mb.role||'').trim();
+    if(r && existants.indexOf(r.toLowerCase()) === -1 && !vus[r.toLowerCase()]){ vus[r.toLowerCase()] = 1; sugg.push(r); }
+  });
+  dl.innerHTML = sugg.map(function(r){ return '<option value="'+escHtml(r)+'">'; }).join('');
+  document.getElementById('mRole').style.display = 'flex';
+  document.getElementById('mr-nom').focus();
+}
+function fermerRole(){ document.getElementById('mRole').style.display = 'none'; }
+
+async function enregistrerRole(){
+  var nom = document.getElementById('mr-nom').value.trim();
+  if(!nom){ alert('Le nom du rôle est obligatoire'); return; }
+  if(nom.toLowerCase() === 'tous'){ alert('« Tous » existe déjà : il regroupe les missions de chaque membre.'); return; }
+  if(rolesAffiches().some(function(r){ return r.toLowerCase() === nom.toLowerCase(); })){ alert('Ce rôle existe déjà.'); return; }
+  var avant = JSON.stringify(structure);
+  structure.roles.push({nom:nom, icone:document.getElementById('mr-ico').value, couleur:document.getElementById('mr-color').value});
+  if(!(await sauverStructure())){ structure = JSON.parse(avant); return; }
+  fermerRole();
+  renderModeles();
+}
+
+async function supprimerRole(ri){
+  var role = _rolesRendus[ri];
+  if(modelesDuRole(role).length){ alert('Ce rôle contient encore des missions : déplace-les ou supprime-les d\'abord.'); return; }
+  if(!confirm('Supprimer le rôle « '+role+' » ?')) return;
+  var avant = JSON.stringify(structure);
+  structure.roles = (structure.roles||[]).filter(function(r){ return r.nom !== role; });
+  delete structure.categories[role];
+  if(!(await sauverStructure())){ structure = JSON.parse(avant); return; }
+  renderModeles();
+}
+
+// ── Catégories (titres) ──
+async function ajouterCategorie(ri){
+  if(!categorieDisponible()){ alert(MSG_COLONNES); return; }
+  var role = _rolesRendus[ri];
+  var nom = (prompt('Nom de la nouvelle catégorie (ex. : Réunions, Communication, Finances)') || '').trim();
+  if(!nom) return;
+  if(categoriesDuRole(role).some(function(c){ return c.toLowerCase() === nom.toLowerCase(); })){ alert('Cette catégorie existe déjà dans ce rôle.'); return; }
+  var avant = JSON.stringify(structure);
+  structure.categories[role] = categoriesDuRole(role).concat([nom]);
+  if(!(await sauverStructure())){ structure = JSON.parse(avant); return; }
+  renderModeles();
+}
+
+async function renommerCategorie(ri, ci){
+  if(!categorieDisponible()){ alert(MSG_COLONNES); return; }
+  var role = _rolesRendus[ri];
+  var cats = categoriesDuRole(role);
+  var ancien = cats[ci];
+  var nom = (prompt('Nouveau nom de la catégorie', ancien) || '').trim();
+  if(!nom || nom === ancien) return;
+  if(cats.some(function(c, k){ return k !== ci && c.toLowerCase() === nom.toLowerCase(); })){ alert('Cette catégorie existe déjà dans ce rôle.'); return; }
+  var avant = JSON.stringify(structure);
+  cats[ci] = nom;
+  structure.categories[role] = cats;
+  if(!(await sauverStructure())){ structure = JSON.parse(avant); return; }
+  var touches = modeles.filter(function(m){ return m.role === role && m.categorie === ancien; });
+  touches.forEach(function(m){ m.categorie = nom; });
+  renderModeles();
+  try{
+    await Promise.all(touches.map(function(m){ return FriDB.saveTacheModele({id:m.id, categorie:nom}); }));
+  }catch(e){ alert('Erreur lors du renommage des missions : ' + e.message); }
+}
+
+async function supprimerCategorie(ri, ci){
+  var role = _rolesRendus[ri];
+  var cats = categoriesDuRole(role);
+  var nom = cats[ci];
+  var touches = modeles.filter(function(m){ return m.role === role && m.categorie === nom; });
+  if(!confirm('Supprimer la catégorie « '+nom+' » ?' + (touches.length ? '\n\nSes '+touches.length+' mission(s) ne sont pas supprimées : elles passent dans « Sans catégorie ».' : ''))) return;
+  var avant = JSON.stringify(structure);
+  structure.categories[role] = cats.filter(function(c, k){ return k !== ci; });
+  if(!(await sauverStructure())){ structure = JSON.parse(avant); return; }
+  touches.forEach(function(m){ m.categorie = ''; });
+  renderModeles();
+  try{
+    await Promise.all(touches.map(function(m){ return FriDB.saveTacheModele({id:m.id, categorie:''}); }));
+    await renumeroterRole(role);
+  }catch(e){ alert('Erreur lors de la mise à jour des missions : ' + e.message); }
+}
+
+async function deplacerCategorie(ri, ci, sens){
+  var role = _rolesRendus[ri];
+  var cats = categoriesDuRole(role);
+  var j = ci + sens;
+  if(j < 0 || j >= cats.length) return;
+  var avant = JSON.stringify(structure);
+  var t = cats[ci]; cats[ci] = cats[j]; cats[j] = t;
+  structure.categories[role] = cats;
+  if(!(await sauverStructure())){ structure = JSON.parse(avant); return; }
+  renderModeles();
+  await renumeroterRole(role);
+}
+
+// ── Impression ──
 function imprimerModeles(){
   if(!modeles.length){ alert('Aucun modèle à imprimer pour le moment.'); return; }
   var w = window.open('', '_blank');
   if(!w){ alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site."); return; }
-  var corps = ROLES.map(function(role){
+  function ligne(m){
+    var supp = nomSuppleant(m.suppleant_id);
+    return '<div class="it"><span class="box"></span><div>'+
+      '<div class="t">'+escHtml(m.titre)+(supp?'<span class="sp">Suppléant : '+escHtml(supp)+'</span>':'')+'</div>'+
+      (m.description?'<div class="d">'+escHtml(m.description)+'</div>':'')+
+    '</div></div>';
+  }
+  var corps = rolesAffiches().map(function(role){
     var items = modelesDuRole(role);
     if(!items.length) return '';
+    var info = infoRole(role);
+    var avecCats = categoriesDuRole(role).length > 0;
+    var contenu = groupesDuRole(role).filter(function(g){ return g.items.length; }).map(function(g){
+      return (avecCats ? '<h3>'+escHtml(g.cat || 'Sans catégorie')+'</h3>' : '') + g.items.map(ligne).join('');
+    }).join('');
     return '<div class="role">'+
-      '<h2 style="background:'+ROLE_COLOR[role]+'">'+ROLE_ICO[role]+' '+escHtml(role)+
+      '<h2 style="background:'+info.color+'">'+info.ico+' '+escHtml(role)+
         '<span class="cnt">'+items.length+' tâche'+(items.length!==1?'s':'')+'</span></h2>'+
-      items.map(function(m){
-        var supp = nomSuppleant(m.suppleant_id);
-        return '<div class="it"><span class="box"></span><div>'+
-          '<div class="t">'+escHtml(m.titre)+(supp?'<span class="sp">Suppléant : '+escHtml(supp)+'</span>':'')+'</div>'+
-          (m.description?'<div class="d">'+escHtml(m.description)+'</div>':'')+
-        '</div></div>';
-      }).join('')+
+      contenu+
     '</div>';
   }).join('');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Missions par rôle - Fri-Time Intyamon</title>'+
@@ -942,6 +1204,7 @@ function imprimerModeles(){
     'body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
     'h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:10px}'+
     'h2{font-size:13pt;margin:16px 0 6px;padding:5px 10px;border-radius:3px;border-left:5px solid #555;break-after:avoid;page-break-after:avoid}'+
+    'h3{font-size:10.5pt;margin:10px 0 2px;color:#791f1f;text-transform:uppercase;letter-spacing:.03em;break-after:avoid;page-break-after:avoid}'+
     '.cnt{font-size:9pt;font-weight:400;color:#555;margin-left:10px}'+
     '.it{display:flex;gap:8px;padding:4px 0;border-bottom:1px solid #eee;break-inside:avoid;page-break-inside:avoid}'+
     '.box{flex:none;width:11px;height:11px;border:1.5px solid #555;border-radius:2px;margin-top:3px}'+
@@ -955,16 +1218,38 @@ function imprimerModeles(){
   w.document.close();
 }
 
-async function openCreateModele(role){
+// ── Fenêtre mission ──
+function remplirSelectRole(valeur){
+  var sel = document.getElementById('mm-role');
+  sel.innerHTML = rolesAffiches().map(function(r){
+    var lib = infoRole(r).ico + ' ' + (r === 'Tous' ? 'Tous les rôles' : r);
+    return '<option value="'+escHtml(r)+'"'+(r===valeur?' selected':'')+'>'+escHtml(lib)+'</option>';
+  }).join('');
+}
+function remplirSelectCategorie(role, valeur){
+  var sel = document.getElementById('mm-cat');
+  var cats = categoriesDuRole(role);
+  sel.innerHTML = '<option value="">— Aucune —</option>' + cats.map(function(c){
+    return '<option value="'+escHtml(c)+'"'+(c===valeur?' selected':'')+'>'+escHtml(c)+'</option>';
+  }).join('');
+}
+
+async function openCreateModele(role, cat){
   modeleSelId = null;
   await chargerMembresModele();
-  document.getElementById('mModele-title').textContent = 'Nouveau modèle de tâche';
+  document.getElementById('mModele-title').textContent = 'Nouvelle mission';
   document.getElementById('mm-titre').value = '';
-  document.getElementById('mm-role').value = role || 'Tous';
+  remplirSelectRole(role || 'Tous');
+  remplirSelectCategorie(role || 'Tous', cat || '');
   document.getElementById('mm-desc').value = '';
   document.getElementById('mm-del-btn').style.display = 'none';
   remplirSelectSuppleant('');
   document.getElementById('mModele').style.display = 'flex';
+}
+function openCreateModeleR(ri, ci){
+  var role = _rolesRendus[ri];
+  var cats = categoriesDuRole(role);
+  openCreateModele(role, ci >= 0 ? cats[ci] : '');
 }
 
 async function openEditModele(id){
@@ -972,9 +1257,10 @@ async function openEditModele(id){
   if(!m) return;
   modeleSelId = id;
   await chargerMembresModele();
-  document.getElementById('mModele-title').textContent = 'Modifier le modèle';
+  document.getElementById('mModele-title').textContent = 'Modifier la mission';
   document.getElementById('mm-titre').value = m.titre || '';
-  document.getElementById('mm-role').value = m.role || 'Tous';
+  remplirSelectRole(m.role || 'Tous');
+  remplirSelectCategorie(m.role || 'Tous', m.categorie || '');
   document.getElementById('mm-desc').value = m.description || '';
   document.getElementById('mm-del-btn').style.display = 'inline-block';
   remplirSelectSuppleant(m.suppleant_id || '');
@@ -989,19 +1275,25 @@ async function saveModele(){
   var titre = document.getElementById('mm-titre').value.trim();
   if(!titre){ alert('Le titre est obligatoire'); return; }
   var suppVal = document.getElementById('mm-suppleant').value;
+  var catVal = document.getElementById('mm-cat').value;
   var obj = {
     titre: titre,
     role: document.getElementById('mm-role').value,
     suppleant_id: suppVal ? parseInt(suppVal) : null,
     description: document.getElementById('mm-desc').value.trim() || null
   };
+  var ancien = modeleSelId ? modeles.find(function(x){ return x.id===modeleSelId; }) : null;
+  if(catVal || (ancien && ancien.categorie)){
+    if(!categorieDisponible()){ alert(MSG_COLONNES); return; }
+    obj.categorie = catVal;
+  } else if(modeles.some(function(m){ return 'categorie' in m; })){
+    obj.categorie = '';
+  }
   if(modeleSelId) obj.id = modeleSelId;
-  if(ordreDisponible()){
-    var ancien = modeleSelId ? modeles.find(function(x){ return x.id===modeleSelId; }) : null;
-    if(!ancien || ancien.role !== obj.role){
-      var fin = modelesDuRole(obj.role).reduce(function(mx,x){ return Math.max(mx, x.ordre||0); }, 0);
-      obj.ordre = fin + 1;
-    }
+  var deplace = !ancien || ancien.role !== obj.role || (('categorie' in obj) && (ancien.categorie||'') !== obj.categorie);
+  if(ordreDisponible() && deplace){
+    var fin = modelesDuRole(obj.role).reduce(function(mx,x){ return Math.max(mx, x.ordre||0); }, 0);
+    obj.ordre = fin + 1;
   }
 
   try{
@@ -1015,6 +1307,7 @@ async function saveModele(){
     }
     closeModele();
     renderModeles();
+    if(deplace) await renumeroterRole(obj.role);
   }catch(e){
     alert('Erreur lors de la sauvegarde : '+e.message);
   }
