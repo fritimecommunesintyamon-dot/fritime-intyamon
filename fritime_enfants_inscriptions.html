@@ -1474,24 +1474,27 @@ function _richHtml(s){
 function reglementHtml(pourImpression){
   var h2=pourImpression?'font-size:14pt;margin:18px 0 8px;border-bottom:1px solid #999;padding-bottom:3px':'font-size:15px;margin:20px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px';
   var tx=pourImpression?'font-size:10.5pt;line-height:1.4':'font-size:13px;line-height:1.5';
-  var out='';
+  var sub=pourImpression?'font-size:9.5pt;color:#555;margin:0 0 8px;font-style:italic':'font-size:12px;color:#666;margin:0 0 8px;font-style:italic';
+  var box=pourImpression?'border:1px solid #999;border-radius:4px;padding:8px 10px;font-size:10.5pt;line-height:1.4':'background:#f5f5f5;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5';
+  var out='<div style="'+box+'"><strong>À quoi sert ce règlement ?</strong><br>'
+    +'Il fixe les règles de fonctionnement des activités Fri-Time Intyamon. Il s\'adresse aux parents et responsables légaux qui inscrivent leurs enfants, et sert de référence au comité pour le faire appliquer.</div>';
   var regles=(reglesCurrent||[]).filter(function(r){return r&&(r.titre||r.texte);});
   var conds=(conditionsCurrent||[]).filter(function(c){return c&&String(c).trim();});
   var note=(document.getElementById('cond-note-input')||{}).value||'';
   var rappels=(confirmRappelsCurrent||[]).filter(function(r){return r&&(r.titre||r.texte);});
   if(regles.length){
-    out+='<h2 class="rg-h" style="'+h2+'">Règles importantes</h2>';
+    out+='<h2 class="rg-h" style="'+h2+'">Règles importantes</h2><div style="'+sub+'">Pour les parents : affichées dans le formulaire d\'inscription public.</div>';
     out+=regles.map(function(r){
       return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_richHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(conds.length){
-    out+='<h2 class="rg-h" style="'+h2+'">Conditions de participation</h2><ul style="margin:0 0 6px 18px;padding:0;'+tx+'">'
+    out+='<h2 class="rg-h" style="'+h2+'">Conditions de participation</h2><div style="'+sub+'">Pour les parents : rappelées dans le récapitulatif avant de valider l\'inscription.</div><ul style="margin:0 0 6px 18px;padding:0;'+tx+'">'
       +conds.map(function(c){return '<li style="margin-bottom:4px">'+_richHtml(c)+'</li>';}).join('')+'</ul>';
     if(note.trim())out+='<div style="'+tx+';font-style:italic;white-space:pre-wrap">'+_richHtml(note)+'</div>';
   }
   if(rappels.length){
-    out+='<h2 class="rg-h" style="'+h2+'">Rappels (email de confirmation)</h2>';
+    out+='<h2 class="rg-h" style="'+h2+'">Rappels (email de confirmation)</h2><div style="'+sub+'">Pour les parents : ajoutés à l\'email envoyé quand la participation de leur enfant est confirmée.</div>';
     out+=rappels.map(function(r){
       return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_richHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
