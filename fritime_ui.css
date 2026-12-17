@@ -1,0 +1,39 @@
+/* Fri-Time Intyamon : style commun (lisibilité et explications pour les nouveaux utilisateurs) */
+
+/* Textes un peu plus grands et plus contrastés */
+body{font-size:15px;line-height:1.5}
+body table{font-size:14px}
+body td{padding-top:11px;padding-bottom:11px}
+body th{font-size:12px;color:#666}
+body .fl,body .flabel,body label.fl{font-size:13px;color:#444}
+body .fi{font-size:14px}
+body .btn{font-size:14px;padding:8px 15px}
+body .btn-sm{font-size:13px;padding:5px 11px}
+
+/* Onglets : plus gros, onglet actif très visible */
+body .tabs{gap:4px;border-bottom:2px solid #e8e5dc}
+body .tab{font-size:14px;padding:10px 16px;color:#555;border-radius:8px 8px 0 0}
+body .tab:hover{background:#faf9f6;color:#222}
+body .tab.active{background:#f5f3ee;color:#1a1a1a;font-weight:700;border-bottom:3px solid #1a1a1a}
+
+/* Encadré « À quoi sert cette page ? » */
+.ft-intro{display:flex;gap:12px;align-items:flex-start;border-radius:12px;padding:12px 16px;margin:0 0 1rem;font-size:14px;line-height:1.6;background:#eef5fd;border:1px solid #bfd7f2;color:#173a63}
+.ft-intro .ico{font-size:24px;line-height:1.2;flex:none}
+.ft-intro strong{font-weight:700}
+.ft-intro ul,.ft-intro ol{margin:6px 0 0 18px;padding:0}
+.ft-intro li{margin:2px 0}
+.ft-intro.vert{background:#f1f8e9;border-color:#c0dd97;color:#275a0a}
+.ft-intro.rouge{background:#fdf0f0;border-color:#f4c0c0;color:#791f1f}
+.ft-intro.ambre{background:#fff8e1;border-color:#f0d78a;color:#664d03}
+.ft-intro.gris{background:#f5f3ee;border-color:#e0ddd4;color:#333}
+.ft-legende{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:6px;font-size:13px}
+
+/* Étapes numérotées */
+.ft-steps{display:grid;gap:8px;margin-top:8px}
+.ft-step{display:flex;gap:10px;align-items:flex-start}
+.ft-step .n{flex:none;width:24px;height:24px;border-radius:50%;background:#1a1a1a;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* Message quand il n'y a rien à afficher */
+.ft-vide{text-align:center;padding:2rem 1rem;color:#666;font-size:14px;line-height:1.6}
+.ft-vide .ico{font-size:34px;display:block;margin-bottom:6px;opacity:.7}
+.ft-vide strong{display:block;color:#333;font-size:15px;margin-bottom:2px}
