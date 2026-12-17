@@ -317,7 +317,7 @@ function doLogout(){
 
 <!-- VUE GLOBALE -->
 <div id="panel-global" class="panel active">
-  <div class="intro"><span class="ico">📊</span><div><strong>Vue d'ensemble de l'année choisie.</strong> Le solde = ce qui a été reçu moins ce qui a été dépensé. Pour ajouter ou modifier un montant, passe par les onglets <strong>Entrées</strong> ou <strong>Dépenses</strong>.</div></div>
+  <div class="intro"><span class="ico">📊</span><div><strong>Vue d'ensemble de l'année choisie.</strong> Le solde = le report des années précédentes + ce qui a été reçu − ce qui a été dépensé : l'argent reste dans la caisse du projet d'une année à l'autre. Pour ajouter ou modifier un montant, passe par les onglets <strong>Entrées</strong> ou <strong>Dépenses</strong>.</div></div>
   <div id="solde-box"></div>
   <div class="cards-row" id="cards-global"></div>
   <div class="section">
@@ -527,8 +527,25 @@ function renderAll(){
   renderDepenses();
 }
 
+// Solde d'une année seule : entrées reçues - dépenses (réalisé, sinon réel)
+function soldeAnnee(a){
+  const E=entrees.filter(e=>memeAnnee(e,a));
+  const D=depenses.filter(d=>memeAnnee(d,a));
+  return E.reduce((s,e)=>s+(e.recu||0),0)-D.reduce((s,d)=>s+(d.realise||d.reel||0),0);
+}
+// Report : l'argent reste dans la caisse, on additionne le solde de toutes les années précédentes
+function reportAvant(annee){
+  const sel=document.getElementById("annee-select");
+  let r=0;
+  for(let i=0;i<sel.options.length;i++){
+    const a=sel.options[i].value;
+    if(a<annee)r+=soldeAnnee(a);
+  }
+  return Math.round(r*100)/100;
+}
 function renderGlobal(){
   const annee=getAnnee();
+  const report=reportAvant(annee);
   const E=entrees.filter(e=>memeAnnee(e,annee));
   const D=depenses.filter(d=>memeAnnee(d,annee));
   const totalEntreesPrevu=E.reduce((s,e)=>s+(e.prevu||0),0);
@@ -536,8 +553,8 @@ function renderGlobal(){
   const totalDepPrevu=D.reduce((s,d)=>s+(d.prevu||0),0);
   const totalDepReel=D.reduce((s,d)=>s+(d.realise||d.reel||0),0);
   const totalDepRealise=D.reduce((s,d)=>s+(d.realise||0),0);
-  const soldePrevu=totalEntreesPrevu-totalDepPrevu;
-  const soldeReel=totalEntreesRecu-totalDepReel;
+  const soldePrevu=report+totalEntreesPrevu-totalDepPrevu;
+  const soldeReel=report+totalEntreesRecu-totalDepReel;
 
   // Solde box
   const sBox=document.getElementById("solde-box");
@@ -553,7 +570,7 @@ function renderGlobal(){
         <div style="font-size:22px;font-weight:700;color:#275a0a">${chf(totalEntreesRecu)}</div>
       </div>
     </div>
-    <div class="eq"><span class="amount-in">Entrées reçues</span> <b>−</b> <span class="amount-out">Dépenses réelles</span> <b>=</b> <b>Solde</b></div>
+    <div class="eq">${report!==0?`<span style="color:#0c447c;font-weight:600">Report des années précédentes (${chf(report)})</span> <b>+</b> `:""}<span class="amount-in">Entrées reçues</span> <b>−</b> <span class="amount-out">Dépenses réelles</span> <b>=</b> <b>Solde</b></div>
     <div style="border-top:1px solid ${isPos?"#c0dd97":"#f4c0c0"};padding-top:10px">
       <div style="font-size:11px;color:${isPos?"#275a0a":"#791f1f"};text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Solde disponible</div>
       <div style="font-size:32px;font-weight:700;color:${isPos?"#275a0a":"#791f1f"}">${chf(soldeReel)}</div>
@@ -565,7 +582,7 @@ function renderGlobal(){
   document.getElementById("cards-global").innerHTML=[
     {val:chf(totalEntreesPrevu),lbl:"Entrées prévues",sub:chf(totalEntreesRecu)+" reçues"},
     {val:chf(totalDepPrevu),lbl:"Dépenses prévues",sub:chf(totalDepReel)+" réelles"},
-    {val:pct(totalDepRealise,totalEntreesRecu),lbl:"Budget consommé",sub:chf(totalDepRealise)+" sur "+chf(totalEntreesRecu)},
+    {val:pct(totalDepRealise,totalEntreesRecu+report),lbl:"Budget consommé",sub:chf(totalDepRealise)+" sur "+chf(totalEntreesRecu+report)+(report!==0?" (report inclus)":"")},
   ].map((x,i)=>`<div class="card-stat ${["in","out","neutre"][i]}"><div class="card-stat-val">${x.val}</div><div class="card-stat-lbl">${x.lbl}</div><div class="card-stat-sub">${x.sub}</div></div>`).join("");
 
   // Recap table
@@ -587,10 +604,11 @@ function renderGlobal(){
     <td><div class="prog-wrap"><div class="prog-bar ${progCls(Math.round(totalDepRealise/totalDepPrevu*100))}" style="width:${Math.min(100,Math.round(totalDepRealise/(totalDepPrevu||1)*100))}%"></div></div>
     <span style="font-size:11px;color:#888">${pct(totalDepRealise,totalDepPrevu)}</span></td></tr>`;
 
+  const reportRow=report!==0?`<tr><td><span class="badge badge-prevu">Report</span> Solde des années précédentes</td><td class="right ${report>=0?"positive":"negative"}">${chf(report)}</td><td class="right ${report>=0?"positive":"negative"}">${chf(report)}</td><td></td><td>—</td></tr>`:"";
   const totalRow=`<tr class="total-row"><td>SOLDE</td><td class="right ${soldePrevu>=0?"positive":"negative"}">${chf(soldePrevu)}</td>
     <td class="right ${soldeReel>=0?"positive":"negative"}">${chf(soldeReel)}</td><td></td><td></td></tr>`;
 
-  document.getElementById("recap-tbody").innerHTML=rows.join("")+depRow+totalRow;
+  document.getElementById("recap-tbody").innerHTML=reportRow+rows.join("")+depRow+totalRow;
 }
 
 function renderActivites(){
