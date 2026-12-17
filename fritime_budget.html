@@ -489,6 +489,17 @@ let entrees=[];
 let depenses=[];
 let nEntree=5,nDepense=6,editEntreeId=null,editDepenseId=null;
 
+var PERIODES={"2025-2026":"du 01.01.2025 au 31.12.2025","2026-2027":"du 01.01.2026 au 31.12.2026"};
+function libelleAnnee(v){return v+(PERIODES[v]?" ("+PERIODES[v]+")":"");}
+function appliquerLibellesAnnees(){
+  ["annee-select","e-annee","d-annee"].forEach(function(id){
+    var sel=document.getElementById(id);if(!sel)return;
+    for(var i=0;i<sel.options.length;i++){
+      var o=sel.options[i];
+      if(PERIODES[o.value])o.textContent=(id==="annee-select"?"Année ":"")+libelleAnnee(o.value);
+    }
+  });
+}
 function fmtDateBudget(v){
   if(!v)return '<span style="color:#bbb">—</span>';
   var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -558,7 +569,7 @@ function renderGlobal(){
   ].map((x,i)=>`<div class="card-stat ${["in","out","neutre"][i]}"><div class="card-stat-val">${x.val}</div><div class="card-stat-lbl">${x.lbl}</div><div class="card-stat-sub">${x.sub}</div></div>`).join("");
 
   // Recap table
-  document.getElementById("recap-annee").textContent=annee;
+  document.getElementById("recap-annee").textContent=libelleAnnee(annee);
   const sources=["Subvention","Commune","Don","Recherche de fonds","Autre"];
   const rows=sources.map(s=>{
     const items=E.filter(e=>e.source===s);
@@ -829,6 +840,7 @@ function confirmDeleteEntree(id){
     }
   }
 }
+appliquerLibellesAnnees();
 function confirmDeleteDepense(id){
   const d=depenses.find(x=>x.id===id);
   if(confirm("Supprimer la dépense \""+d.desc+"\" ("+chf(d.prevu)+") ?")){
