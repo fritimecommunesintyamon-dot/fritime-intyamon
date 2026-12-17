@@ -410,8 +410,10 @@ function doLogout(){
     <div class="fg"><label class="fl">Montant prévu (CHF)</label><input class="fi" type="number" id="e-prevu" min="0" step="0.05" placeholder="0.00" /></div>
     <div class="fg"><label class="fl">Montant reçu (CHF)</label><input class="fi" type="number" id="e-recu" min="0" step="0.05" placeholder="0.00" /></div>
   </div>
-  <div class="fg"><label class="fl">Année</label>
+  <div class="fg"><label class="fl">Année *</label>
+    <div style="background:#fff3cd;border:1px solid #ecd37a;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.5;color:#664d03">⚠️ <strong>Attention à l'année</strong> : vérifie toujours dans quelle année tu enregistres ce montant. Il ne comptera que dans l'année choisie.</div>
     <select class="fi" id="e-annee">
+      <option value="">— Choisir l'année —</option>
       <option value="2025-2026">2025–2026</option>
       <option value="2026-2027">2026–2027</option>
     </select>
@@ -449,6 +451,7 @@ function doLogout(){
       </select>
     </div>
   </div>
+  <div style="background:#fff3cd;border:1px solid #ecd37a;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.5;color:#664d03">⚠️ <strong>Attention à l'année</strong> : vérifie toujours dans quelle année tu enregistres ce montant. Il ne comptera que dans l'année choisie.</div>
   <div class="fr">
     <div class="fg"><label class="fl">Facturé à</label>
       <select class="fi" id="d-facture">
@@ -457,8 +460,9 @@ function doLogout(){
         <option value="mixte">Mixte</option>
       </select>
     </div>
-    <div class="fg"><label class="fl">Année</label>
+    <div class="fg"><label class="fl">Année *</label>
       <select class="fi" id="d-annee">
+        <option value="">— Choisir l'année —</option>
         <option value="2025-2026">2025–2026</option>
         <option value="2026-2027">2026–2027</option>
       </select>
@@ -659,7 +663,8 @@ function openEntree(){
   ["e-prevu","e-recu"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("e-source").selectedIndex=0;
   document.getElementById("e-statut").selectedIndex=0;
-  document.getElementById("e-annee").value=getAnnee();
+  document.getElementById("e-annee").value="";
+  document.getElementById("e-annee").style.borderColor="#d4a017";
   document.getElementById("mEntree").style.display="flex";
 }
 function openEntreeEdit(id){
@@ -672,7 +677,7 @@ function openEntreeEdit(id){
   document.getElementById("e-desc").value=e.desc||"";
   document.getElementById("e-prevu").value=e.prevu||"";
   document.getElementById("e-recu").value=e.recu||"";
-  document.getElementById("e-annee").value=e.annee;
+  document.getElementById("e-annee").value=e.annee;document.getElementById("e-annee").style.borderColor="";
   document.getElementById("e-notes").value=e.notes||"";
   document.getElementById("e-date").value=e.date_mouvement||"";
   document.getElementById("e-ref").value=e.reference||"";
@@ -706,6 +711,7 @@ async function deleteDepense(){if(confirm("Supprimer cette dépense ?")){
 
 async function saveEntree(){
   const data={source:document.getElementById("e-source").value,description:document.getElementById("e-desc").value.trim(),prevu:parseFloat(document.getElementById("e-prevu").value)||0,recu:parseFloat(document.getElementById("e-recu").value)||0,statut:document.getElementById("e-statut").value,annee:document.getElementById("e-annee").value,notes:document.getElementById("e-notes").value.trim()};
+  if(!data.annee){alert("Choisis l'année de cette entrée avant d'enregistrer.");document.getElementById("e-annee").focus();return;}
   var _oe=editEntreeId?entrees.find(x=>x.id===editEntreeId):null;
   [["date_mouvement","e-date"],["reference","e-ref"]].forEach(function(f){
     var v=document.getElementById(f[1]).value.trim();
@@ -751,7 +757,8 @@ function openDepense(){
   document.getElementById("d-activite").selectedIndex=0;
   document.getElementById("d-type").selectedIndex=0;
   document.getElementById("d-facture").selectedIndex=0;
-  document.getElementById("d-annee").value=getAnnee();
+  document.getElementById("d-annee").value="";
+  document.getElementById("d-annee").style.borderColor="#d4a017";
   document.getElementById("mDepense").style.display="flex";
 }
 function openDepenseEdit(id){
@@ -771,7 +778,7 @@ function openDepenseEdit(id){
   document.getElementById("d-realise").value=d.realise||"";
   document.getElementById("d-type").value=d.type;
   document.getElementById("d-facture").value=d.facture;
-  document.getElementById("d-annee").value=d.annee;
+  document.getElementById("d-annee").value=d.annee;document.getElementById("d-annee").style.borderColor="";
   document.getElementById("d-notes").value=d.notes||"";
   document.getElementById("d-date").value=d.date_mouvement||"";
   document.getElementById("d-ref").value=d.reference||"";
@@ -780,6 +787,7 @@ function openDepenseEdit(id){
 function closeMDepense(){document.getElementById("mDepense").style.display="none";}
 async function saveDepense(){
   const data={description:document.getElementById("d-desc").value.trim(),activite:document.getElementById("d-activite").value,prevu:parseFloat(document.getElementById("d-prevu").value)||0,reel:parseFloat(document.getElementById("d-reel").value)||0,realise:parseFloat(document.getElementById("d-realise").value)||0,type:document.getElementById("d-type").value,facture:document.getElementById("d-facture").value,annee:document.getElementById("d-annee").value,notes:document.getElementById("d-notes").value.trim()};
+  if(!data.annee){alert("Choisis l'année de cette dépense avant d'enregistrer.");document.getElementById("d-annee").focus();return;}
   var _od=editDepenseId?depenses.find(x=>x.id===editDepenseId):null;
   [["date_mouvement","d-date"],["reference","d-ref"]].forEach(function(f){
     var v=document.getElementById(f[1]).value.trim();
