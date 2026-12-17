@@ -86,8 +86,8 @@ textarea.fi{resize:vertical;min-height:60px}
 /* Modèles */
 .role-section{background:#fff;border:1px solid #eee;border-radius:12px;margin-bottom:1rem;overflow:hidden}
 .role-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #791f1f;border-left:6px solid #791f1f;background:#fafaf8}
-.role-title{font-size:20px;font-weight:700;color:#791f1f;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.role-title .role-count{font-size:12px;font-weight:500;color:#555}
+.role-title{font-size:20px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.role-title .role-count{font-size:12px;font-weight:500;color:#fff;background:rgba(255,255,255,.22)}
 .role-count{font-size:11px;color:#888;background:#f1efea;padding:2px 8px;border-radius:20px}
 .modele-row{padding:10px 16px;display:flex;align-items:flex-start;gap:10px;border-bottom:1px solid #f5f5f3}
 .modele-row:last-child{border-bottom:none}
@@ -909,6 +909,10 @@ function infoRole(nom){
     perso: !!c && ROLES_BASE.indexOf(nom) === -1
   };
 }
+var COULEUR_FORTE = {'#fdf3e7':'#b9650e','#f0f4ff':'#2f5fb3','#f3f0ff':'#6b4bb3','#eaf3de':'#3f7d20','#f5f5f3':'#5f5e5a','#fcebeb':'#a32d2d'};
+function couleurForte(nom){
+  return COULEUR_FORTE[infoRole(nom).color] || '#5f5e5a';
+}
 function categoriesDuRole(role){
   var cats = ((structure.categories||{})[role] || []).slice();
   modeles.forEach(function(m){ if(m.role === role && m.categorie && cats.indexOf(m.categorie) === -1) cats.push(m.categorie); });
@@ -1014,7 +1018,7 @@ function renderModeles(){
     var supprRole = (info.perso && !items.length)
       ? '<button class="btn btn-sm" onclick="supprimerRole('+ri+')" title="Supprimer ce rôle" style="color:#c0392b">🗑</button>' : '';
     return '<div class="role-section">'+
-      '<div class="role-header" style="background:'+info.color+'">'+
+      '<div class="role-header" style="background:'+couleurForte(role)+';border-left-color:'+couleurForte(role)+';border-bottom-color:'+couleurForte(role)+'">'+
         '<div class="role-title">'+info.ico+' '+escHtml(role === 'Tous' ? 'Tous' : role)+
           '<span class="role-count">'+items.length+' tâche'+(items.length!==1?'s':'')+'</span>'+
         '</div>'+
