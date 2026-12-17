@@ -421,6 +421,9 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <!-- ===================== SECTION RÈGLES ===================== -->
 <div class="module-section" id="section-regles">
   <div style="max-width:760px">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn btn-outline btn-sm" id="btn-reglement-apercu" onclick="reglementOuvrir()">👁 Vue d'ensemble et impression</button>
+    </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px">
       <div>
         <h2 style="font-size:18px;font-weight:600;margin:0">⚠️ Règles importantes</h2>
@@ -484,6 +487,20 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 </div><!-- /ft-wrap -->
 
 <!-- ===================== MODALS ENFANTS ===================== -->
+<!-- Vue d'ensemble du règlement -->
+<div id="mReglement" class="overlay" onclick="if(event.target.id==='mReglement')reglementFermer()">
+<div class="modal" style="width:min(820px,100%)" onclick="event.stopPropagation()">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:1rem;flex-wrap:wrap">
+    <div style="font-size:16px;font-weight:600">👁 Règlement Fri-Time</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary btn-sm" onclick="reglementImprimer()">🖨 Imprimer</button>
+      <button class="btn btn-outline btn-sm" onclick="reglementFermer()">Fermer</button>
+    </div>
+  </div>
+  <div id="reglement-contenu"></div>
+</div>
+</div>
+
 <div id="mEnfCreate" class="overlay" onclick="if(event.target.id==='mEnfCreate')closeEnfCreate()">
 <div class="modal" onclick="event.stopPropagation()">
   <div class="modal-title">Nouvel enfant</div>
@@ -1439,6 +1456,52 @@ async function conditionsSauvegarder(){
   btn.disabled=false; btn.textContent='💾 Enregistrer';
 }
 
+
+// ═══ VUE D'ENSEMBLE / IMPRESSION DU RÈGLEMENT ═══
+function reglementHtml(pourImpression){
+  var h2=pourImpression?'font-size:14pt;margin:18px 0 8px;border-bottom:1px solid #999;padding-bottom:3px':'font-size:15px;margin:20px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px';
+  var tx=pourImpression?'font-size:10.5pt;line-height:1.4':'font-size:13px;line-height:1.5';
+  var out='';
+  var regles=(reglesCurrent||[]).filter(function(r){return r&&(r.titre||r.texte);});
+  var conds=(conditionsCurrent||[]).filter(function(c){return c&&String(c).trim();});
+  var note=(document.getElementById('cond-note-input')||{}).value||'';
+  var rappels=(confirmRappelsCurrent||[]).filter(function(r){return r&&(r.titre||r.texte);});
+  if(regles.length){
+    out+='<h2 style="'+h2+'">Règles importantes</h2>';
+    out+=regles.map(function(r){
+      return '<div style="margin-bottom:8px;break-inside:avoid"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_escHtml(r.texte)+'</div>':'')+'</div>';
+    }).join('');
+  }
+  if(conds.length){
+    out+='<h2 style="'+h2+'">Conditions de participation</h2><ul style="margin:0 0 6px 18px;padding:0;'+tx+'">'
+      +conds.map(function(c){return '<li style="margin-bottom:4px">'+_escHtml(c)+'</li>';}).join('')+'</ul>';
+    if(note.trim())out+='<div style="'+tx+';font-style:italic;white-space:pre-wrap">'+_escHtml(note)+'</div>';
+  }
+  if(rappels.length){
+    out+='<h2 style="'+h2+'">Rappels (email de confirmation)</h2>';
+    out+=rappels.map(function(r){
+      return '<div style="margin-bottom:8px;break-inside:avoid"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_escHtml(r.texte)+'</div>':'')+'</div>';
+    }).join('');
+  }
+  if(!out)out='<div style="text-align:center;color:#aaa;padding:2rem">Aucune règle enregistrée pour le moment.</div>';
+  return out;
+}
+function reglementOuvrir(){
+  document.getElementById('reglement-contenu').innerHTML=reglementHtml(false);
+  document.getElementById('mReglement').style.display='flex';
+}
+function reglementFermer(){document.getElementById('mReglement').style.display='none';}
+function reglementImprimer(){
+  var w=window.open('','_blank');
+  if(!w){alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site.");return;}
+  var d=new Date().toLocaleDateString('fr-CH');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Règlement Fri-Time Intyamon</title>'
+    +'<style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:6px}</style></head><body>'
+    +'<h1>Règlement Fri-Time Intyamon</h1><div class="sub">Mis à jour le '+d+'</div>'
+    +reglementHtml(true)
+    +'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  w.document.close();
+}
 // ═══ MODULE RAPPELS EMAIL CONFIRMATION ═══
 var confirmRappelsCurrent=[], confirmRappelsLoaded=false;
 var _RAPPELS_DEFAULT=[
