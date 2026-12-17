@@ -20,7 +20,8 @@ h1{font-size:20px;font-weight:600}
 /* Top-level module tabs */
 .module-tabs{display:flex;border-bottom:2px solid #eee;margin-bottom:1.5rem}
 .module-tab{padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer;color:#888;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;font-family:inherit;display:flex;align-items:center;gap:8px;transition:all .15s}
-.module-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a}
+.module-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;background:#f5f3ee;font-weight:700}
+.module-tab{font-size:15px!important;font-weight:600}
 .module-section{display:none}
 .module-section.active{display:block}
 /* Inner tabs */
@@ -281,7 +282,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <div class="header">
   <div>
     <h1>Inscriptions</h1>
-    <div class="subtitle">Gestion des participants et de leurs inscriptions — Fri-Time</div>
+    <div class="subtitle">Les enfants, leurs inscriptions aux activités et le règlement</div>
   </div>
   <div style="display:flex;gap:8px" id="header-actions">
     <button class="btn btn-primary" id="btn-nouvel-enfant" onclick="openEnfCreate()">+ Nouvel enfant</button>
@@ -290,19 +291,24 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 
 <!-- Onglets principaux -->
 <div class="module-tabs">
-  <button class="module-tab active" id="mtab-enfants" onclick="switchModuleTab('enfants',this)">👦 Enfants</button>
-  <button class="module-tab" id="mtab-inscriptions" onclick="switchModuleTab('inscriptions',this)">📋 Inscriptions</button>
-  <button class="module-tab" id="mtab-regles" onclick="switchModuleTab('regles',this)">⚠️ Règles</button>
+  <button class="module-tab active" id="mtab-enfants" onclick="switchModuleTab('enfants',this)">👦 Les enfants</button>
+  <button class="module-tab" id="mtab-inscriptions" onclick="switchModuleTab('inscriptions',this)">📋 Inscriptions aux activités</button>
+  <button class="module-tab" id="mtab-regles" onclick="switchModuleTab('regles',this)">⚠️ Règlement</button>
 </div>
 
 <!-- ===================== SECTION ENFANTS ===================== -->
 <div class="module-section active" id="section-enfants">
 
+<div class="ft-intro"><span class="ico">👦</span><div><strong>Ici tu trouves tous les enfants inscrits au moins une fois à Fri-Time.</strong>
+  <ul><li>Clique sur une ligne pour ouvrir le <strong>dossier de l'enfant</strong> : coordonnées des parents, allergies, autorisation photo, historique.</li>
+  <li><strong>Actif</strong> = l'enfant peut s'inscrire. <strong>Banni</strong> = il ne peut plus s'inscrire.</li>
+  <li>La colonne 📸 indique si les parents acceptent que leur enfant soit photographié.</li>
+  <li>Pour ajouter un enfant à la main : bouton <strong>+ Nouvel enfant</strong>, en haut à droite.</li></ul></div></div>
 <div class="metrics" id="enf-metrics"></div>
 
 <div class="tabs">
-  <button class="tab active" onclick="switchEnfTab('liste',this)">Liste des enfants</button>
-  <button class="tab" onclick="switchEnfTab('selection',this)">Sélection par activité</button>
+  <button class="tab active" onclick="switchEnfTab('liste',this)">📒 Tous les enfants</button>
+  <button class="tab" onclick="switchEnfTab('selection',this)">🎲 Simulation de sélection</button>
 </div>
 
 <div id="panel-enf-liste" class="panel active">
@@ -323,8 +329,9 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 </div>
 
 <div id="panel-enf-selection" class="panel">
+  <div class="ft-intro ambre"><span class="ico">🎲</span><div><strong>Cet onglet sert à essayer.</strong> Il montre qui serait retenu pour une activité, sans rien enregistrer ni envoyer. Pour faire la vraie sélection, va dans l'onglet <strong>Inscriptions aux activités</strong> et clique sur « 🎯 Lancer la sélection ».</div></div>
   <div class="algo-box">
-    <div style="font-size:13px;font-weight:600;margin-bottom:8px">Algorithme de sélection</div>
+    <div style="font-size:14px;font-weight:700;margin-bottom:8px">Comment les enfants sont choisis</div>
     <div style="font-size:12px;color:#555;line-height:1.8">
       1. Priorité aux enfants ayant le moins de participations<br>
       2. En cas d'égalité, ordre de préférence déclaré par les parents<br>
@@ -355,6 +362,12 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <div class="module-section" id="section-inscriptions">
 
 
+<div class="ft-intro"><span class="ico">📋</span><div><strong>Ici tu gères les inscriptions, activité par activité.</strong>
+  <div class="ft-steps">
+    <div class="ft-step"><span class="n">1</span><span>Choisis une activité dans les cartes ci-dessous.</span></div>
+    <div class="ft-step"><span class="n">2</span><span>Regarde la liste des inscrits. Quand il y a plus de demandes que de places, clique sur <strong>🎯 Lancer la sélection</strong>.</span></div>
+    <div class="ft-step"><span class="n">3</span><span>Les enfants non retenus passent automatiquement dans l'onglet <strong>Liste d'attente</strong>.</span></div>
+  </div></div></div>
 <!-- Boutons actions inscriptions -->
 <div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
   <button class="btn btn-primary" onclick="openAddInscription()">+ Inscrire un enfant</button>
@@ -364,10 +377,11 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <!-- Lien feuille de présence -->
 <div style="background:#e6f1fb;border-radius:10px;padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:#0c447c">
   <span style="font-size:16px">👥</span>
-  <span>La <strong>feuille de présence</strong> se trouve dans  — ouvre la fiche de l'activité pour y accéder.</span>
+  <span>La <strong>feuille de présence</strong> se trouve dans le module <strong>Activités</strong>, onglet « Planning et fiches » : ouvre la fiche de l'activité pour y accéder.</span>
 </div>
 
 <!-- Flux de statut -->
+<div style="font-size:13px;font-weight:600;margin:0 0 4px">Les étapes d'une inscription :</div>
 <div class="status-flow">
   <span class="flow-step badge-inscrit">Inscrit</span> →
   <span class="flow-step badge-attente">En attente</span> →
@@ -412,8 +426,8 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 
 <!-- Onglets inscriptions -->
 <div class="tabs">
-  <button class="tab active" onclick="switchInscTab('liste',this)">Liste <span class="tab-count" id="count-liste">0</span></button>
-  <button class="tab" onclick="switchInscTab('attente',this)">En attente <span class="tab-count" id="count-attente">0</span></button>
+  <button class="tab active" onclick="switchInscTab('liste',this)">✅ Inscrits <span class="tab-count" id="count-liste">0</span></button>
+  <button class="tab" onclick="switchInscTab('attente',this)">⏳ Liste d'attente <span class="tab-count" id="count-attente">0</span></button>
 </div>
 
 <div id="panel-liste"></div>
@@ -805,7 +819,7 @@ function renderEnfants(){
   renderEnfMetrics();
   var rows=getEnfFiltered();
   var tb=document.getElementById('enf-tbody');
-  if(!rows.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucun enfant trouvé</td></tr>';return;}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="ft-vide"><span class="ico">👦</span><strong>Aucun enfant à afficher</strong>Efface la recherche ou les filtres. Les enfants apparaissent ici dès qu\'une famille remplit le formulaire d\'inscription.</td></tr>';return;}
   tb.innerHTML=rows.map(function(e){
     var aConf=(e.activitesConfirmees||[]);
     return '<tr onclick="openEnfDetail('+e.id+')" style="'+(e.statut==='banni'?'opacity:.55':'')+'">'+
@@ -1031,7 +1045,7 @@ function renderListe(){
   var inscs=getInscForAct(selectedActId);
   var sorted=[...inscs].sort(function(a,b){return STATUT_ORDER.indexOf(a.statut)-STATUT_ORDER.indexOf(b.statut);});
   var p=document.getElementById("panel-liste");
-  if(!inscs.length){p.innerHTML='<div class="empty">Aucune inscription pour cette activité</div>';return;}
+  if(!inscs.length){p.innerHTML='<div class="ft-vide"><span class="ico">📋</span><strong>Personne n\'est encore inscrit à cette activité</strong>Les inscriptions arrivent toutes seules quand les familles remplissent le formulaire. Tu peux aussi inscrire un enfant à la main avec « + Inscrire un enfant ».</div>';return;}
   p.innerHTML='<div class="table-wrap"><table>'+
     '<thead><tr><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Préférence</th><th>Statut</th><th>Actions</th></tr></thead>'+
     '<tbody>'+sorted.map(function(i){
@@ -1058,7 +1072,7 @@ function renderListe(){
 function renderAttente(){
   var inscs=getInscForAct(selectedActId).filter(function(i){return i.statut==="attente";});
   var p=document.getElementById("panel-attente");
-  if(!inscs.length){p.innerHTML='<div class="empty">Aucun enfant en liste d\'attente</div>';return;}
+  if(!inscs.length){p.innerHTML='<div class="ft-vide"><span class="ico">🎉</span><strong>Personne n\'est en liste d\'attente</strong>Tous les enfants inscrits ont une place.</div>';return;}
   p.innerHTML='<div class="info-box bleu" style="margin-bottom:1rem">Les enfants en liste d\'attente seront contactés si une place se libère. Ordre basé sur la préférence déclarée.</div>'+
     '<div class="table-wrap"><table>'+
     '<thead><tr><th>Rang</th><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Préférence</th><th>Actions</th></tr></thead>'+
