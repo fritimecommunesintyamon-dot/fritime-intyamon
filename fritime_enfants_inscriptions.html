@@ -494,7 +494,17 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
     <div style="font-size:16px;font-weight:600">👁 Règlement Fri-Time</div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-primary btn-sm" onclick="reglementImprimer()">🖨 Imprimer</button>
+      <button class="btn btn-outline btn-sm" onclick="reglementMailToggle()">✉️ Envoyer par email</button>
       <button class="btn btn-outline btn-sm" onclick="reglementFermer()">Fermer</button>
+    </div>
+  </div>
+  <div id="reglement-mail" style="display:none;background:#f5f5f5;border-radius:10px;padding:12px 14px;margin-bottom:1rem">
+    <div style="font-size:13px;font-weight:600;margin-bottom:8px">Envoyer le règlement par email</div>
+    <input type="email" id="reglement-mail-dest" placeholder="Adresse email du destinataire" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;margin-bottom:8px">
+    <textarea id="reglement-mail-msg" rows="2" placeholder="Petit message d'accompagnement (facultatif)" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:6px;font-size:13px;box-sizing:border-box;font-family:inherit;resize:vertical;margin-bottom:8px"></textarea>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary btn-sm" id="reglement-mail-btn" onclick="reglementEnvoyer()">Envoyer</button>
+      <span id="reglement-mail-res" style="font-size:13px"></span>
     </div>
   </div>
   <div id="reglement-contenu"></div>
@@ -1494,6 +1504,34 @@ function reglementOuvrir(){
   document.getElementById('mReglement').style.display='flex';
 }
 function reglementFermer(){document.getElementById('mReglement').style.display='none';}
+function reglementMailToggle(){
+  var el=document.getElementById('reglement-mail');
+  el.style.display=el.style.display==='none'?'block':'none';
+  if(el.style.display==='block')document.getElementById('reglement-mail-dest').focus();
+}
+async function reglementEnvoyer(){
+  var dest=document.getElementById('reglement-mail-dest').value.trim();
+  var msg=document.getElementById('reglement-mail-msg').value.trim();
+  var res=document.getElementById('reglement-mail-res');
+  var btn=document.getElementById('reglement-mail-btn');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dest)){res.style.color='#a32d2d';res.textContent='Adresse email invalide.';return;}
+  if(typeof FriBrevo==='undefined'){res.style.color='#a32d2d';res.textContent="Service d'envoi non disponible.";return;}
+  btn.disabled=true;btn.textContent='Envoi…';res.textContent='';
+  var html='<div style="font-family:system-ui,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#1a1a1a">'
+    +'<div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center">'
+    +'<div style="font-size:18px;font-weight:600">Fri-Time Intyamon</div><div style="opacity:.6;font-size:12px;margin-top:4px">Règlement</div></div>'
+    +'<div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.6;font-size:14px">'
+    +(msg?'<p style="margin:0 0 16px;white-space:pre-wrap">'+_escHtml(msg)+'</p>':'')
+    +reglementHtml(false)
+    +'</div></div>';
+  try{
+    await FriBrevo.sendEmail(dest,'Fri-Time Intyamon : règlement',html);
+    res.style.color='#1a6b3a';res.textContent='✅ Envoyé à '+dest;
+    document.getElementById('reglement-mail-dest').value='';
+    document.getElementById('reglement-mail-msg').value='';
+  }catch(e){res.style.color='#a32d2d';res.textContent='Erreur : '+e.message;}
+  btn.disabled=false;btn.textContent='Envoyer';
+}
 function reglementImprimer(){
   var w=window.open('','_blank');
   if(!w){alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site.");return;}
