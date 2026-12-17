@@ -1467,20 +1467,20 @@ function reglementHtml(pourImpression){
   var note=(document.getElementById('cond-note-input')||{}).value||'';
   var rappels=(confirmRappelsCurrent||[]).filter(function(r){return r&&(r.titre||r.texte);});
   if(regles.length){
-    out+='<h2 style="'+h2+'">Règles importantes</h2>';
+    out+='<h2 class="rg-h" style="'+h2+'">Règles importantes</h2>';
     out+=regles.map(function(r){
-      return '<div style="margin-bottom:8px;break-inside:avoid"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_escHtml(r.texte)+'</div>':'')+'</div>';
+      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_escHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(conds.length){
-    out+='<h2 style="'+h2+'">Conditions de participation</h2><ul style="margin:0 0 6px 18px;padding:0;'+tx+'">'
+    out+='<h2 class="rg-h" style="'+h2+'">Conditions de participation</h2><ul style="margin:0 0 6px 18px;padding:0;'+tx+'">'
       +conds.map(function(c){return '<li style="margin-bottom:4px">'+_escHtml(c)+'</li>';}).join('')+'</ul>';
     if(note.trim())out+='<div style="'+tx+';font-style:italic;white-space:pre-wrap">'+_escHtml(note)+'</div>';
   }
   if(rappels.length){
-    out+='<h2 style="'+h2+'">Rappels (email de confirmation)</h2>';
+    out+='<h2 class="rg-h" style="'+h2+'">Rappels (email de confirmation)</h2>';
     out+=rappels.map(function(r){
-      return '<div style="margin-bottom:8px;break-inside:avoid"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_escHtml(r.texte)+'</div>':'')+'</div>';
+      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_escHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(!out)out='<div style="text-align:center;color:#aaa;padding:2rem">Aucune règle enregistrée pour le moment.</div>';
@@ -1496,7 +1496,7 @@ function reglementImprimer(){
   if(!w){alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site.");return;}
   var d=new Date().toLocaleDateString('fr-CH');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Règlement Fri-Time Intyamon</title>'
-    +'<style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:6px}</style></head><body>'
+    +'<style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:6px}.rg-h{break-after:avoid;page-break-after:avoid}.rg-it,li{break-inside:avoid;page-break-inside:avoid}.rg-h+.rg-it,.rg-h+ul{break-before:avoid}@media print{.rg-h{break-after:avoid}}</style></head><body>'
     +'<h1>Règlement Fri-Time Intyamon</h1><div class="sub">Mis à jour le '+d+'</div>'
     +reglementHtml(true)
     +'<script>window.onload=function(){window.print();}<\/script></body></html>');
