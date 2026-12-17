@@ -1472,10 +1472,10 @@ function _richHtml(s){
   return _escHtml(s).replace(/&lt;(\/?)(strong|b|em|i)&gt;/gi,'<$1$2>').replace(/&lt;br\s*\/?&gt;/gi,'<br>');
 }
 function reglementHtml(pourImpression){
-  var h2=pourImpression?'font-size:14pt;margin:18px 0 8px;border-bottom:1px solid #999;padding-bottom:3px':'font-size:15px;margin:20px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px';
+  var h2=pourImpression?'font-size:14pt;margin:18px 0 8px;color:#791f1f;background:#fcebeb;border-left:5px solid #791f1f;padding:5px 10px;border-radius:3px':'font-size:15px;margin:20px 0 8px;color:#791f1f;background:#fcebeb;border-left:5px solid #791f1f;padding:6px 12px;border-radius:4px';
   var tx=pourImpression?'font-size:10.5pt;line-height:1.4':'font-size:13px;line-height:1.5';
-  var sub=pourImpression?'font-size:9.5pt;color:#555;margin:0 0 8px;font-style:italic':'font-size:12px;color:#666;margin:0 0 8px;font-style:italic';
-  var box=pourImpression?'border:1px solid #999;border-radius:4px;padding:8px 10px;font-size:10.5pt;line-height:1.4':'background:#f5f5f5;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5';
+  var sub=pourImpression?'font-size:9.5pt;color:#0c447c;margin:0 0 8px;font-style:italic':'font-size:12px;color:#0c447c;margin:0 0 8px;font-style:italic';
+  var box=pourImpression?'background:#e6f1fb;color:#0c447c;border:1px solid #a8caed;border-left:5px solid #0c447c;border-radius:4px;padding:8px 12px;font-size:10.5pt;line-height:1.4':'background:#e6f1fb;color:#0c447c;border:1px solid #a8caed;border-left:5px solid #0c447c;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5';
   var out='<div style="'+box+'"><strong>À quoi sert ce règlement ?</strong><br>'
     +'Il fixe les règles de fonctionnement des activités Fri-Time Intyamon. Il s\'adresse aux parents et responsables légaux qui inscrivent leurs enfants, et sert de référence au comité pour le faire appliquer.</div>';
   var regles=(reglesCurrent||[]).filter(function(r){return r&&(r.titre||r.texte);});
@@ -1485,7 +1485,7 @@ function reglementHtml(pourImpression){
   if(regles.length){
     out+='<h2 class="rg-h" style="'+h2+'">Règles importantes</h2><div style="'+sub+'">Pour les parents : affichées dans le formulaire d\'inscription public.</div>';
     out+=regles.map(function(r){
-      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_richHtml(r.texte)+'</div>':'')+'</div>';
+      return '<div class="rg-it" style="margin-bottom:8px;padding-left:10px;border-left:3px solid #e8b4b4"><strong style="color:#791f1f">'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_richHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(conds.length){
@@ -1496,7 +1496,7 @@ function reglementHtml(pourImpression){
   if(rappels.length){
     out+='<h2 class="rg-h" style="'+h2+'">Rappels (email de confirmation)</h2><div style="'+sub+'">Pour les parents : ajoutés à l\'email envoyé quand la participation de leur enfant est confirmée.</div>';
     out+=rappels.map(function(r){
-      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_richHtml(r.texte)+'</div>':'')+'</div>';
+      return '<div class="rg-it" style="margin-bottom:8px;padding-left:10px;border-left:3px solid #e8b4b4"><strong style="color:#791f1f">'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_richHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(!out)out='<div style="text-align:center;color:#aaa;padding:2rem">Aucune règle enregistrée pour le moment.</div>';
@@ -1540,7 +1540,7 @@ function reglementImprimer(){
   if(!w){alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site.");return;}
   var d=new Date().toLocaleDateString('fr-CH');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Règlement Fri-Time Intyamon</title>'
-    +'<style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:6px}.rg-h{break-after:avoid;page-break-after:avoid}.rg-it,li{break-inside:avoid;page-break-inside:avoid}.rg-h+.rg-it,.rg-h+ul{break-before:avoid}@media print{.rg-h{break-after:avoid}}</style></head><body>'
+    +'<style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:6px}.rg-h{break-after:avoid;page-break-after:avoid}.rg-it,li{break-inside:avoid;page-break-inside:avoid}.rg-h+.rg-it,.rg-h+ul{break-before:avoid}@media print{.rg-h{break-after:avoid}}</style></head><body>'
     +'<h1>Règlement Fri-Time Intyamon</h1><div class="sub">Mis à jour le '+d+'</div>'
     +reglementHtml(true)
     +'<script>window.onload=function(){window.print();}<\/script></body></html>');
