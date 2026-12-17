@@ -421,13 +421,17 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <!-- ===================== SECTION RÈGLES ===================== -->
 <div class="module-section" id="section-regles">
   <div style="max-width:760px">
+    <div style="background:#e6f1fb;color:#0c447c;border:1px solid #a8caed;border-left:5px solid #0c447c;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.5;margin-bottom:1rem">
+      <strong>À quoi sert ce règlement ?</strong><br>
+      Il fixe les règles de fonctionnement des activités Fri-Time Intyamon. Il s'adresse aux parents et responsables légaux qui inscrivent leurs enfants, et sert de référence au comité pour le faire appliquer.
+    </div>
     <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
       <button class="btn btn-outline btn-sm" id="btn-reglement-apercu" onclick="reglementOuvrir()">👁 Vue d'ensemble et impression</button>
     </div>
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:10px">
       <div>
-        <h2 style="font-size:18px;font-weight:600;margin:0">⚠️ Règles importantes</h2>
-        <div style="font-size:13px;color:#666;margin-top:3px">Ces règles s'affichent automatiquement dans le formulaire d'inscription.</div>
+        <h2 style="font-size:16px;font-weight:600;margin:0;color:#791f1f;background:#fcebeb;border-left:5px solid #791f1f;padding:6px 12px;border-radius:4px">⚠️ Règles importantes</h2>
+        <div style="font-size:13px;color:#0c447c;margin-top:6px;font-style:italic">Pour les parents : ces règles s'affichent dans le formulaire d'inscription public.</div>
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-outline btn-sm" onclick="reglesAjouter()">+ Ajouter une règle</button>
@@ -445,8 +449,8 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
     <hr style="border:none;border-top:1px solid #e5e5e5;margin:2rem 0">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
       <div>
-        <h2 style="font-size:18px;font-weight:600;margin:0">📋 Conditions de participation</h2>
-        <div style="font-size:13px;color:#666;margin-top:3px">Ces conditions apparaissent dans le récapitulatif avant validation de l'inscription.</div>
+        <h2 style="font-size:16px;font-weight:600;margin:0;color:#791f1f;background:#fcebeb;border-left:5px solid #791f1f;padding:6px 12px;border-radius:4px">📋 Conditions de participation</h2>
+        <div style="font-size:13px;color:#0c447c;margin-top:6px;font-style:italic">Pour les parents : ces conditions apparaissent dans le récapitulatif avant validation de l'inscription.</div>
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-outline btn-sm" onclick="conditionsAjouter()">+ Ajouter</button>
@@ -465,8 +469,8 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
     <hr style="border:none;border-top:1px solid #e5e5e5;margin:2rem 0">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
       <div>
-        <h2 style="font-size:18px;font-weight:600;margin:0">📧 Rappels — Email de confirmation</h2>
-        <div style="font-size:13px;color:#666;margin-top:3px">Ces rappels apparaissent dans l'email de confirmation envoyé aux parents quand une participation est validée.</div>
+        <h2 style="font-size:16px;font-weight:600;margin:0;color:#791f1f;background:#fcebeb;border-left:5px solid #791f1f;padding:6px 12px;border-radius:4px">📧 Rappels — Email de confirmation</h2>
+        <div style="font-size:13px;color:#0c447c;margin-top:6px;font-style:italic">Pour les parents : ces rappels apparaissent dans l'email de confirmation envoyé quand une participation est validée.</div>
       </div>
       <div style="display:flex;gap:8px">
         <button class="btn btn-outline btn-sm" onclick="confirmRappelsAjouter()">+ Ajouter</button>
