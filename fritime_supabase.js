@@ -125,10 +125,15 @@ const FriDB = {
 
   // ─── TÂCHES MODÈLES ──────────────────────────
   async getTachesModeles() {
-    return await this.query('taches_modeles', 'GET', null, '?order=role,titre');
+    // Tri par ordre choisi (colonne 'ordre'). Si la colonne n'existe pas encore, retour à l'ancien tri.
+    try {
+      return await this.query('taches_modeles', 'GET', null, '?order=role,ordre.asc.nullslast,titre');
+    } catch(e) {
+      return await this.query('taches_modeles', 'GET', null, '?order=role,titre');
+    }
   },
   async saveTacheModele(t) {
-    const allowed = ['titre','role','description','suppleant_id'];
+    const allowed = ['titre','role','description','suppleant_id','ordre'];
     const clean = {};
     allowed.forEach(function(k){ if(k in t && t[k] !== undefined && t[k] !== null) clean[k] = t[k]; });
     if (t.id) {
@@ -336,7 +341,7 @@ FriDB.COLUMNS = {
     'notes','parts','statut','ban_motif','photo_accord','urg_nom','urg_tel'],
   inscriptions: ['id','enfant_id','activite_id','statut','pref','notes','presence'],
   taches: ['id','titre','description','assignee','priorite','activite_id','date_limite','statut','notes','type'],
-  taches_modeles: ['id','titre','role','description','suppleant_id'],
+  taches_modeles: ['id','titre','role','description','suppleant_id','ordre'],
   prestataires: ['id','nom','type','statut','cat','cp','cn','email','tel','url',
     'adresse','gratuit','acts','notes'],
   entrees_budget: ['id','source','description','prevu','recu','statut','annee','notes'],

@@ -842,7 +842,7 @@ function renderModeles(){
   var container = document.getElementById('modeles-container');
   if(!container) return;
   var html = ROLES.map(function(role){
-    var items = modeles.filter(function(m){ return m.role === role; });
+    var items = modelesDuRole(role);
     return '<div class="role-section">'+
       '<div class="role-header" style="background:'+ROLE_COLOR[role]+'">'+
         '<div class="role-title">'+ROLE_ICO[role]+' '+role+
@@ -850,7 +850,7 @@ function renderModeles(){
         '</div>'+
         '<button class="btn btn-sm" onclick="openCreateModele(\''+role+'\')">+ Ajouter</button>'+
       '</div>'+
-      (items.length ? items.map(function(m){
+      (items.length ? items.map(function(m, idx){
         var suppNom = nomSuppleant(m.suppleant_id);
         var suppHtml = suppNom
           ? '<span style="font-size:11px;color:#0c447c;margin-left:6px;background:#e6f1fb;padding:1px 7px;border-radius:20px">↪ '+escHtml(suppNom)+'</span>'
@@ -861,6 +861,8 @@ function renderModeles(){
             (m.description ? '<div class="modele-desc">'+escHtml(m.description)+'</div>' : '')+
           '</div>'+
           '<div class="modele-actions">'+
+            (idx>0 ? '<button class="btn btn-sm" onclick="deplacerModele('+m.id+',-1)" title="Monter">▲</button>' : '<span style="display:inline-block;width:30px"></span>')+
+            (idx<items.length-1 ? '<button class="btn btn-sm" onclick="deplacerModele('+m.id+',1)" title="Descendre">▼</button>' : '<span style="display:inline-block;width:30px"></span>')+
             '<button class="btn btn-sm" onclick="openEditModele('+m.id+')" title="Modifier">✏️</button>'+
           '</div>'+
         '</div>';
@@ -872,12 +874,51 @@ function renderModeles(){
 
 function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
+// Modèles d'un rôle, dans l'ordre choisi (puis alphabétique pour ceux sans ordre)
+function modelesDuRole(role){
+  return modeles.filter(function(m){ return m.role === role; }).sort(function(a,b){
+    var oa = (a.ordre==null) ? 1e9 : a.ordre, ob = (b.ordre==null) ? 1e9 : b.ordre;
+    if(oa !== ob) return oa - ob;
+    return (a.titre||'').localeCompare(b.titre||'','fr');
+  });
+}
+function ordreDisponible(){ return modeles.some(function(m){ return 'ordre' in m; }); }
+
+async function deplacerModele(id, sens){
+  var m = modeles.find(function(x){ return x.id===id; });
+  if(!m) return;
+  if(!ordreDisponible()){
+    alert("Pour pouvoir changer l'ordre, une mise à jour de la base de données est nécessaire (ajout de la colonne « ordre »). Le script à exécuter dans Supabase est fourni par Claude.");
+    return;
+  }
+  var liste = modelesDuRole(m.role);
+  var i = liste.findIndex(function(x){ return x.id===id; });
+  var j = i + sens;
+  if(i < 0 || j < 0 || j >= liste.length) return;
+  var t = liste[i]; liste[i] = liste[j]; liste[j] = t;
+  // Renumérote tout le rôle (1..n) et ne sauvegarde que ce qui change
+  var aSauver = [];
+  liste.forEach(function(x, k){
+    if(x.ordre !== k+1){ aSauver.push({id:x.id, ordre:k+1}); }
+  });
+  var anciens = {};
+  aSauver.forEach(function(o){ var x = modeles.find(function(y){return y.id===o.id;}); anciens[o.id] = x.ordre; x.ordre = o.ordre; });
+  renderModeles();
+  try{
+    await Promise.all(aSauver.map(function(o){ return FriDB.saveTacheModele(o); }));
+  }catch(e){
+    aSauver.forEach(function(o){ var x = modeles.find(function(y){return y.id===o.id;}); x.ordre = anciens[o.id]; });
+    renderModeles();
+    alert("Erreur lors du changement d'ordre : " + e.message);
+  }
+}
+
 function imprimerModeles(){
   if(!modeles.length){ alert('Aucun modèle à imprimer pour le moment.'); return; }
   var w = window.open('', '_blank');
   if(!w){ alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site."); return; }
   var corps = ROLES.map(function(role){
-    var items = modeles.filter(function(m){ return m.role === role; });
+    var items = modelesDuRole(role);
     if(!items.length) return '';
     return '<div class="role">'+
       '<h2 style="background:'+ROLE_COLOR[role]+'">'+ROLE_ICO[role]+' '+escHtml(role)+
@@ -950,6 +991,13 @@ async function saveModele(){
     description: document.getElementById('mm-desc').value.trim() || null
   };
   if(modeleSelId) obj.id = modeleSelId;
+  if(ordreDisponible()){
+    var ancien = modeleSelId ? modeles.find(function(x){ return x.id===modeleSelId; }) : null;
+    if(!ancien || ancien.role !== obj.role){
+      var fin = modelesDuRole(obj.role).reduce(function(mx,x){ return Math.max(mx, x.ordre||0); }, 0);
+      obj.ordre = fin + 1;
+    }
+  }
 
   try{
     var res = await FriDB.saveTacheModele(obj);
