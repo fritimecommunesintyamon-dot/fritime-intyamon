@@ -1458,6 +1458,9 @@ async function conditionsSauvegarder(){
 
 
 // ═══ VUE D'ENSEMBLE / IMPRESSION DU RÈGLEMENT ═══
+function _richHtml(s){
+  return _escHtml(s).replace(/&lt;(\/?)(strong|b|em|i)&gt;/gi,'<$1$2>').replace(/&lt;br\s*\/?&gt;/gi,'<br>');
+}
 function reglementHtml(pourImpression){
   var h2=pourImpression?'font-size:14pt;margin:18px 0 8px;border-bottom:1px solid #999;padding-bottom:3px':'font-size:15px;margin:20px 0 8px;border-bottom:1px solid #ddd;padding-bottom:4px';
   var tx=pourImpression?'font-size:10.5pt;line-height:1.4':'font-size:13px;line-height:1.5';
@@ -1469,18 +1472,18 @@ function reglementHtml(pourImpression){
   if(regles.length){
     out+='<h2 class="rg-h" style="'+h2+'">Règles importantes</h2>';
     out+=regles.map(function(r){
-      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_escHtml(r.texte)+'</div>':'')+'</div>';
+      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml(r.titre||'')+'</strong>'+(r.texte?'<div style="'+tx+';white-space:pre-wrap">'+_richHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(conds.length){
     out+='<h2 class="rg-h" style="'+h2+'">Conditions de participation</h2><ul style="margin:0 0 6px 18px;padding:0;'+tx+'">'
-      +conds.map(function(c){return '<li style="margin-bottom:4px">'+_escHtml(c)+'</li>';}).join('')+'</ul>';
-    if(note.trim())out+='<div style="'+tx+';font-style:italic;white-space:pre-wrap">'+_escHtml(note)+'</div>';
+      +conds.map(function(c){return '<li style="margin-bottom:4px">'+_richHtml(c)+'</li>';}).join('')+'</ul>';
+    if(note.trim())out+='<div style="'+tx+';font-style:italic;white-space:pre-wrap">'+_richHtml(note)+'</div>';
   }
   if(rappels.length){
     out+='<h2 class="rg-h" style="'+h2+'">Rappels (email de confirmation)</h2>';
     out+=rappels.map(function(r){
-      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_escHtml(r.texte)+'</div>':'')+'</div>';
+      return '<div class="rg-it" style="margin-bottom:8px"><strong>'+_escHtml((r.icone?r.icone+' ':'')+(r.titre||''))+'</strong>'+(r.texte?'<div style="'+tx+'">'+_richHtml(r.texte)+'</div>':'')+'</div>';
     }).join('');
   }
   if(!out)out='<div style="text-align:center;color:#aaa;padding:2rem">Aucune règle enregistrée pour le moment.</div>';
