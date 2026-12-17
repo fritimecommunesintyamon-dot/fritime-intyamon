@@ -11,6 +11,11 @@ const FriDB = {
 
   // ─── REQUÊTE GÉNÉRIQUE ───────────────────────
   async query(table, method='GET', body=null, filters='') {
+    // Droits par rôle : bloque toute écriture non autorisée (pages publiques exclues)
+    if (method !== 'GET' && typeof window !== 'undefined' && window.FTAuth && typeof window.FTAuth.verifierEcriture === 'function' &&
+        !(window.FTAuth.PUBLIC_PAGES || []).includes(window.location.pathname.split('/').pop())) {
+      window.FTAuth.verifierEcriture(table, method, body, filters);
+    }
     const url = `${SUPABASE_URL}/rest/v1/${table}${filters}`;
     const headers = {
       'Content-Type': 'application/json',

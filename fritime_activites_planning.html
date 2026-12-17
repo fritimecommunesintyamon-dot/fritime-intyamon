@@ -1675,7 +1675,7 @@ async function saveChecklistTemplate(){
   try{
     var existing=await FriDB.query('parametres','GET',null,'?cle=eq.checklist_template&limit=1');
     if(existing&&existing[0]&&existing[0].id){
-      await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?id=eq.'+existing[0].id);
+      await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.checklist_template');
     } else {
       await FriDB.query('parametres','POST',{cle:'checklist_template',valeur:json},'');
     }

@@ -1478,6 +1478,8 @@ function reglesAjouter(){
 }
 
 async function reglesSauvegarder(){
+  if(window.FTAuth&&!window.FTAuth.isPresident()){alert("⛔ Le règlement est décidé par le comité : seuls le président ou la vice-présidente peuvent le modifier.");return;}
+
   if(!confirm('Enregistrer les modifications des règles ? Le formulaire d\'inscription public sera mis à jour immédiatement.'))return;
   var btn=document.getElementById('regles-save-btn');
   var okEl=document.getElementById('regles-save-ok');
@@ -1552,6 +1554,8 @@ function conditionsAjouter(){
 }
 
 async function conditionsSauvegarder(){
+  if(window.FTAuth&&!window.FTAuth.isPresident()){alert("⛔ Le règlement est décidé par le comité : seuls le président ou la vice-présidente peuvent le modifier.");return;}
+
   if(!confirm('Enregistrer les modifications des conditions ? Le formulaire d\'inscription public sera mis à jour immédiatement.'))return;
   var btn=document.getElementById('cond-save-btn');
   var okEl=document.getElementById('cond-save-ok');
@@ -1718,6 +1722,8 @@ function confirmRappelsAjouter(){
 }
 
 async function confirmRappelsSauvegarder(){
+  if(window.FTAuth&&!window.FTAuth.peutEcrire('parametres','PATCH',{cle:'confirmation_rappels'})){alert("⛔ Ton rôle ne permet pas de modifier ces rappels.");return;}
+
   if(!confirm('Enregistrer les rappels ? Ils apparaîtront dans tous les prochains emails de confirmation.'))return;
   var btn=document.getElementById('conf-rappels-save-btn');
   var okEl=document.getElementById('conf-rappels-save-ok');
