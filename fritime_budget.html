@@ -440,6 +440,12 @@ let depenses=[];
 let nEntree=5,nDepense=6,editEntreeId=null,editDepenseId=null;
 
 function getAnnee(){return document.getElementById("annee-select").value;}
+function memeAnnee(x,annee){return String(x&&x.annee!=null?x.annee:"").trim().replace(/[–—]/g,"-")===String(annee).trim().replace(/[–—]/g,"-");}
+function afficherAnnee(annee){
+  var sel=document.getElementById("annee-select");
+  if(!sel)return;
+  for(var i=0;i<sel.options.length;i++){if(memeAnnee({annee:sel.options[i].value},annee)){sel.value=sel.options[i].value;return;}}
+}
 
 function switchTab(name,btn){
   document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
@@ -457,8 +463,8 @@ function renderAll(){
 
 function renderGlobal(){
   const annee=getAnnee();
-  const E=entrees.filter(e=>e.annee===annee);
-  const D=depenses.filter(d=>d.annee===annee);
+  const E=entrees.filter(e=>memeAnnee(e,annee));
+  const D=depenses.filter(d=>memeAnnee(d,annee));
   const totalEntreesPrevu=E.reduce((s,e)=>s+(e.prevu||0),0);
   const totalEntreesRecu=E.reduce((s,e)=>s+(e.recu||0),0);
   const totalDepPrevu=D.reduce((s,d)=>s+(d.prevu||0),0);
@@ -522,7 +528,7 @@ function renderGlobal(){
 
 function renderActivites(){
   const annee=getAnnee();
-  const D=depenses.filter(d=>d.annee===annee&&d.activite);
+  const D=depenses.filter(d=>memeAnnee(d,annee)&&d.activite);
   const acts=[...new Set(D.map(d=>d.activite))];
   const tbody=document.getElementById("act-tbody");
   if(!acts.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune dépense par activité</td></tr>`;return;}
@@ -549,7 +555,7 @@ function renderActivites(){
 
 function renderEntrees(){
   const annee=getAnnee();
-  const E=entrees.filter(e=>e.annee===annee);
+  const E=entrees.filter(e=>memeAnnee(e,annee));
   const sources={};
   E.forEach(e=>{if(!sources[e.source])sources[e.source]={prevu:0,recu:0};sources[e.source].prevu+=e.prevu||0;sources[e.source].recu+=e.recu||0;});
   document.getElementById("cards-entrees").innerHTML=Object.entries(sources).map(([s,v])=>`
@@ -572,7 +578,7 @@ function renderEntrees(){
 
 function renderDepenses(){
   const annee=getAnnee();
-  const D=depenses.filter(d=>d.annee===annee);
+  const D=depenses.filter(d=>memeAnnee(d,annee));
   const tbody=document.getElementById("dep-tbody");
   if(!D.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune dépense</td></tr>`;return;}
   const rows=D.map(d=>`<tr>
@@ -626,7 +632,7 @@ function deleteEntree(){if(confirm("Supprimer cette entrée ?")){
   if(typeof FriDB!=="undefined"){
     FriDB.query("entrees_budget","DELETE",null,"?id=eq."+_eid)
       .then(function(){console.log("[Budget] Supprimé dans Supabase ✓");})
-      .catch(function(e){console.warn("Delete erreur:",e);});
+      .catch(function(e){console.warn("Delete erreur:",e);alert("La suppression n'a pas pu être enregistrée dans la base : "+e.message+"\nRechargez la page pour revoir l'état réel.");});
   }
 }}
 
@@ -638,31 +644,32 @@ async function deleteDepense(){if(confirm("Supprimer cette dépense ?")){
   if(typeof FriDB!=="undefined"){
     FriDB.query("depenses_budget","DELETE",null,"?id=eq."+_did)
       .then(function(){console.log("[Budget] Dépense supprimée dans Supabase ✓");})
-      .catch(function(e){console.warn("Delete erreur:",e);});
+      .catch(function(e){console.warn("Delete erreur:",e);alert("La suppression n'a pas pu être enregistrée dans la base : "+e.message+"\nRechargez la page pour revoir l'état réel.");});
   }
 }}
 
 async function saveEntree(){
   const data={source:document.getElementById("e-source").value,description:document.getElementById("e-desc").value.trim(),prevu:parseFloat(document.getElementById("e-prevu").value)||0,recu:parseFloat(document.getElementById("e-recu").value)||0,statut:document.getElementById("e-statut").value,annee:document.getElementById("e-annee").value,notes:document.getElementById("e-notes").value.trim()};
-  if(editEntreeId){
-    console.log("[saveEntree] PATCH id:", editEntreeId, "data:", JSON.stringify(data).substring(0,100));
-    entrees=entrees.map(e=>e.id===editEntreeId?{...e,...data}:e);
-    if(typeof FriDB!=="undefined"){
-      try{
-        var patchRes=await FriDB.query("entrees_budget","PATCH",data,"?id=eq."+editEntreeId);
-        console.log("[saveEntree] PATCH result:", patchRes);
-      }catch(e){console.warn("[saveEntree] PATCH error:",e);}
+  if(typeof FriDB==="undefined"){alert("La base de données n'est pas disponible. Rechargez la page et réessayez.");return;}
+  var btnE=document.querySelector("#mEntree .btn-primary");if(btnE)btnE.disabled=true;
+  try{
+    if(editEntreeId){
+      await FriDB.query("entrees_budget","PATCH",data,"?id=eq."+editEntreeId);
+      entrees=entrees.map(e=>e.id===editEntreeId?{...e,...data,desc:data.description}:e);
+    } else {
+      var _r=await FriDB.quickSave("entrees_budget",{id:nEntree++,...data});
+      if(!(_r&&_r[0]&&_r[0].id))throw new Error("la base n'a pas confirmé l'enregistrement");
+      var newE={...data,desc:data.description,id:_r[0].id};
+      entrees.push(newE);
     }
-  } else {
-    var newE={id:nEntree++,...data};
-    if(typeof FriDB!=="undefined"){
-      try{
-        var _r=await FriDB.quickSave("entrees_budget",newE);
-        if(_r&&_r[0]&&_r[0].id) newE.id=_r[0].id;
-      }catch(e){console.warn(e);}
-    }
-    entrees.push(newE);
+  }catch(e){
+    console.warn("[saveEntree]",e);
+    alert("L'entrée n'a PAS été enregistrée : "+e.message+"\n\nRien n'a été ajouté. Réessayez, ou envoyez ce message à Claude.");
+    if(btnE)btnE.disabled=false;
+    return;
   }
+  if(btnE)btnE.disabled=false;
+  afficherAnnee(data.annee);
   closeMEntree();renderAll();
 }
 
@@ -710,19 +717,26 @@ function openDepenseEdit(id){
 function closeMDepense(){document.getElementById("mDepense").style.display="none";}
 async function saveDepense(){
   const data={description:document.getElementById("d-desc").value.trim(),activite:document.getElementById("d-activite").value,prevu:parseFloat(document.getElementById("d-prevu").value)||0,reel:parseFloat(document.getElementById("d-reel").value)||0,realise:parseFloat(document.getElementById("d-realise").value)||0,type:document.getElementById("d-type").value,facture:document.getElementById("d-facture").value,annee:document.getElementById("d-annee").value,notes:document.getElementById("d-notes").value.trim()};
-  if(editDepenseId){
-    depenses=depenses.map(d=>d.id===editDepenseId?{...d,...data}:d);
-    if(typeof FriDB!=="undefined") try{const {id:_di,...dd}={id:editDepenseId,...data};await FriDB.query("depenses_budget","PATCH",dd,"?id=eq."+editDepenseId);}catch(e){console.warn(e);}
-  } else {
-    var newD={id:nDepense++,...data};
-    if(typeof FriDB!=="undefined"){
-      try{
-        var _r=await FriDB.quickSave("depenses_budget",newD);
-        if(_r&&_r[0]&&_r[0].id) newD.id=_r[0].id;
-      }catch(e){console.warn(e);}
+  if(typeof FriDB==="undefined"){alert("La base de données n'est pas disponible. Rechargez la page et réessayez.");return;}
+  var btnD=document.querySelector("#mDepense .btn-primary");if(btnD)btnD.disabled=true;
+  try{
+    if(editDepenseId){
+      await FriDB.query("depenses_budget","PATCH",data,"?id=eq."+editDepenseId);
+      depenses=depenses.map(d=>d.id===editDepenseId?{...d,...data,desc:data.description}:d);
+    } else {
+      var _r=await FriDB.quickSave("depenses_budget",{id:nDepense++,...data});
+      if(!(_r&&_r[0]&&_r[0].id))throw new Error("la base n'a pas confirmé l'enregistrement");
+      var newD={...data,desc:data.description,id:_r[0].id};
+      depenses.push(newD);
     }
-    depenses.push(newD);
+  }catch(e){
+    console.warn("[saveDepense]",e);
+    alert("La dépense n'a PAS été enregistrée : "+e.message+"\n\nRien n'a été ajouté. Réessayez, ou envoyez ce message à Claude.");
+    if(btnD)btnD.disabled=false;
+    return;
   }
+  if(btnD)btnD.disabled=false;
+  afficherAnnee(data.annee);
   closeMDepense();renderAll();
 }
 
@@ -735,7 +749,7 @@ function confirmDeleteEntree(id){
     if(typeof FriDB!=="undefined"){
       FriDB.query("entrees_budget","DELETE",null,"?id=eq."+id)
         .then(function(){console.log("Entrée supprimée dans Supabase ✓ id:",id);})
-        .catch(function(e){console.warn("Delete erreur:",e);});
+        .catch(function(e){console.warn("Delete erreur:",e);alert("La suppression n'a pas pu être enregistrée dans la base : "+e.message+"\nRechargez la page pour revoir l'état réel.");});
     }
   }
 }
@@ -744,7 +758,7 @@ function confirmDeleteDepense(id){
   if(confirm("Supprimer la dépense \""+d.desc+"\" ("+chf(d.prevu)+") ?")){
     depenses=depenses.filter(function(x){return String(x.id)!==String(id);});
     renderAll();
-    if(typeof FriDB!=="undefined"){FriDB.query("depenses_budget","DELETE",null,"?id=eq."+id).then(function(){console.log("Supprimé Supabase ✓",id);}).catch(function(e){console.warn(e);});}
+    if(typeof FriDB!=="undefined"){FriDB.query("depenses_budget","DELETE",null,"?id=eq."+id).then(function(){console.log("Supprimé Supabase ✓",id);}).catch(function(e){console.warn(e);alert("La suppression n'a pas pu être enregistrée dans la base : "+e.message+"\nRechargez la page pour revoir l'état réel.");});}
   }
 }
 renderAll();
