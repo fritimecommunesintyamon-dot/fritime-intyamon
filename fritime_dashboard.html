@@ -758,9 +758,8 @@ function render(){
   if(inscAttente.length) alertes.push({ico:"📋",titre:inscAttente.length+" inscription(s) en attente de validation",sub:"",urgent:false,date:""});
   // Budget déficitaire
   if(solde<0) alertes.push({ico:"💸",titre:"Budget déficitaire",sub:"Solde : "+chf(solde),urgent:true,date:""});
-  // Comptes en attente (localStorage)
-  var comptes=JSON.parse(localStorage.getItem("ft_comptes")||"[]");
-  var pending=comptes.filter(function(c){return !c.actif;});
+  // Demandes d'accès en attente (table comptes, visibles par la présidence)
+  var pending=window._comptesPending||[];
   if(pending.length) alertes.unshift({ico:"🔴",titre:"Demande d'accès en attente — "+pending.length+" compte(s)",sub:"À valider : "+pending.slice(0,3).map(function(c){return c.prenom+" "+c.nom;}).join(", "),urgent:true,date:""});
 
   document.getElementById("alertes-count").textContent=alertes.length+" point(s)";
@@ -780,7 +779,17 @@ function updateTimestamp(){
   if(el) el.textContent="aujourd'hui à "+h+":"+m;
 }
 
+async function chargerDemandesAcces(){
+  window._comptesPending=[];
+  try{
+    var u=(typeof FriAuth!=='undefined')?FriAuth.getUser():null;
+    if(!u||u.droits!=='president'||typeof FriDB==='undefined')return;
+    var r=await FriDB.query('comptes','GET',null,'?actif=eq.false&order=id');
+    window._comptesPending=(Array.isArray(r)?r:[]).filter(function(c){return c.statut!=='retire';});
+  }catch(e){console.warn('Demandes d\'accès non disponibles:',e);}
+}
 async function refreshDashboard(){
+  await chargerDemandesAcces();
   await loadDashboardDB();
   updateTimestamp();
 }

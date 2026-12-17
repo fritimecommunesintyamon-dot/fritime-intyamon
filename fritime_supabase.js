@@ -354,7 +354,7 @@ FriDB.COLUMNS = {
   sondages: ['id','activite','date_activite','date_envoi','statut'],
   reponses_sondage: ['id','sondage_id','nom','email','note','refaire','comment'],
   campagnes: ['id','titre','type','duree','periode','deadline','message','activites','statut','date_envoi'],
-  comptes: ['id','prenom','nom','email','role','actif'],
+  comptes: ['id','prenom','nom','email','role','actif','statut','pwd_hash','created_at'],
   contacts: ['id','nom','prenom','role','organisation','email','tel','notes'],
   parametres: ['id','cle','valeur','updated_at'],
 };

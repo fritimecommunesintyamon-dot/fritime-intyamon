@@ -81,6 +81,7 @@ textarea.fi{resize:vertical;min-height:60px}
   <script src="fritime_sync.js"></script>
   <script src="fritime_auth.js"></script>
   <script src="fritime_supabase.js"></script>
+  <script src="fritime_brevo.js"></script>
 
 <style id="sidebar-css">
 .ft-wrap{display:flex;min-height:calc(100vh - 52px)}
@@ -279,6 +280,16 @@ function doLogout(){
     <div id="pending-list" style="padding:12px 16px"></div>
   </div>
 </div>
+<div id="access-section" style="display:none;margin-bottom:1.25rem">
+  <div style="background:#fff;border:1px solid #e0ddd4;border-radius:12px;overflow:hidden">
+    <div style="padding:12px 16px;background:#f5f3ee;border-bottom:1px solid #e0ddd4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <span style="font-size:13px;font-weight:600;color:#333">🔑 Accès à l'application</span>
+      <span id="access-count" style="font-size:12px;color:#666"></span>
+    </div>
+    <div id="access-list" style="padding:8px 16px 12px"></div>
+  </div>
+</div>
+
 <div class="metrics" id="metrics"></div>
 
 <div class="toolbar">
@@ -958,78 +969,130 @@ render();
 })();
 </script>
 <script>
+var comptesDB=[];
+function _esc(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function peutGererAcces(){
+  var u=(typeof FriAuth!=='undefined')?FriAuth.getUser():null;
+  return !!u && u.droits==='president';
+}
+async function chargerComptes(){
+  if(typeof FriDB==='undefined' || !peutGererAcces()) return;
+  try{ comptesDB=await FriDB.query('comptes','GET',null,'?order=id'); if(!Array.isArray(comptesDB))comptesDB=[]; }
+  catch(e){ console.warn('Comptes non disponibles:',e); comptesDB=[]; }
+  renderPendingAccounts();
+  renderAccesActifs();
+}
 function renderPendingAccounts(){
-  var comptes = JSON.parse(localStorage.getItem("ft_comptes")||"[]");
-  var pending = comptes.filter(function(c){return !c.actif;});
-  var section = document.getElementById("pending-section");
-  var list = document.getElementById("pending-list");
-  var count = document.getElementById("pending-count");
-  
+  var section=document.getElementById("pending-section");
+  var list=document.getElementById("pending-list");
+  var count=document.getElementById("pending-count");
   if(!section) return;
-  
-  if(pending.length === 0){
-    section.style.display = "none";
-    return;
-  }
-  
-  section.style.display = "block";
-  count.textContent = pending.length + " demande(s)";
-  
-  list.innerHTML = pending.map(function(c, i){
-    return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f7c1c1">' +
-      '<div style="flex:1">' +
-        '<div style="font-weight:500;font-size:13px">' + c.prenom + ' ' + c.nom + '</div>' +
-        '<div style="font-size:12px;color:#888;margin-top:2px">' + c.email + ' · ' + c.role + '</div>' +
-      '</div>' +
-      '<button onclick="validerCompte('+i+')" style="padding:5px 12px;background:#275a0a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500">✓ Valider</button>' +
-      '<button onclick="refuserCompte('+i+')" style="padding:5px 12px;background:#fff;color:#791f1f;border:1px solid #f7c1c1;border-radius:6px;cursor:pointer;font-size:12px;margin-left:4px">✗ Refuser</button>' +
+  var pending=peutGererAcces()?comptesDB.filter(function(c){return c.actif!==true&&c.statut!=='retire';}):[];
+  if(!pending.length){section.style.display="none";return;}
+  section.style.display="block";
+  count.textContent=pending.length+" demande(s)";
+  list.innerHTML=pending.map(function(c){
+    return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f7c1c1">'+
+      '<div style="flex:1">'+
+        '<div style="font-weight:500;font-size:13px">'+_esc(c.prenom)+' '+_esc(c.nom)+'</div>'+
+        '<div style="font-size:12px;color:#888;margin-top:2px">'+_esc(c.email)+' · '+_esc(c.role)+'</div>'+
+      '</div>'+
+      '<button onclick="validerCompte('+c.id+')" style="padding:5px 12px;background:#275a0a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500">✓ Valider</button>'+
+      '<button onclick="refuserCompte('+c.id+')" style="padding:5px 12px;background:#fff;color:#791f1f;border:1px solid #f7c1c1;border-radius:6px;cursor:pointer;font-size:12px;margin-left:4px">✗ Refuser</button>'+
     '</div>';
   }).join("");
 }
-
-function validerCompte(idx){
-  var comptes = JSON.parse(localStorage.getItem("ft_comptes")||"[]");
-  var pending = comptes.filter(function(c){return !c.actif;});
-  var compte = pending[idx];
-  if(!compte)return;
-  
-  // Activer le compte
-  comptes = comptes.map(function(c){
-    if(c.email === compte.email) return Object.assign({}, c, {actif: true});
-    return c;
-  });
-  localStorage.setItem("ft_comptes", JSON.stringify(comptes));
-  
-  // Ajouter comme membre du comité
-  membres.push({
-    id: Date.now(),
-    prenom: compte.prenom,
-    nom: compte.nom,
-    role: compte.role,
-    statut: "actif",
-    email: compte.email,
-    tel: "",
-    commune: "",
-    dateEntree: new Date().toISOString().split("T")[0],
-    finEngagement: "",
-    notes: ""
-  });
-  
-  alert("✓ Compte de " + compte.prenom + " " + compte.nom + " validé. Il peut maintenant se connecter.");
-  renderPendingAccounts();
-  render()
-renderPendingAccounts();;
+function renderAccesActifs(){
+  var section=document.getElementById("access-section");
+  var list=document.getElementById("access-list");
+  var count=document.getElementById("access-count");
+  if(!section) return;
+  if(!peutGererAcces()){section.style.display="none";return;}
+  section.style.display="block";
+  var me=(FriAuth.getUser()||{}).email;
+  var actifs=comptesDB.filter(function(c){return c.actif===true;});
+  var retires=comptesDB.filter(function(c){return c.actif!==true&&c.statut==='retire';});
+  count.textContent=actifs.length+" accès actif(s)";
+  var html='<div style="font-size:12px;color:#888;padding:6px 0 4px">Compte administrateur principal : toujours actif (non modifiable ici).</div>';
+  if(!actifs.length) html+='<div style="font-size:13px;color:#aaa;padding:8px 0">Aucun autre accès enregistré.</div>';
+  html+=actifs.map(function(c){
+    var moi=(c.email||'').toLowerCase()===String(me||'').toLowerCase();
+    return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0ede6">'+
+      '<div style="flex:1"><div style="font-weight:500;font-size:13px">'+_esc(c.prenom)+' '+_esc(c.nom)+(moi?' <span style="font-size:11px;color:#888">(vous)</span>':'')+'</div>'+
+      '<div style="font-size:12px;color:#888;margin-top:2px">'+_esc(c.email)+' · '+_esc(c.role)+'</div></div>'+
+      (moi?'':'<button onclick="retirerAcces('+c.id+')" style="padding:5px 12px;background:#fff;color:#791f1f;border:1px solid #f7c1c1;border-radius:6px;cursor:pointer;font-size:12px">Retirer l\'accès</button>')+
+    '</div>';
+  }).join("");
+  if(retires.length){
+    html+='<div style="font-size:12px;font-weight:600;color:#666;margin:12px 0 4px">Accès retirés</div>'+retires.map(function(c){
+      return '<div style="display:flex;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid #f0ede6;opacity:.75">'+
+        '<div style="flex:1"><div style="font-size:13px">'+_esc(c.prenom)+' '+_esc(c.nom)+'</div><div style="font-size:12px;color:#888">'+_esc(c.email)+' · '+_esc(c.role)+'</div></div>'+
+        '<button onclick="retablirAcces('+c.id+')" style="padding:5px 12px;background:#fff;color:#275a0a;border:1px solid #c0dd97;border-radius:6px;cursor:pointer;font-size:12px">Rétablir</button>'+
+      '</div>';
+    }).join("");
+  }
+  list.innerHTML=html;
 }
-
-function refuserCompte(idx){
-  var comptes = JSON.parse(localStorage.getItem("ft_comptes")||"[]");
-  var pending = comptes.filter(function(c){return !c.actif;});
-  var compte = pending[idx];
+async function _majCompte(id,patch){
+  await FriDB.query('comptes','PATCH',patch,'?id=eq.'+id);
+  comptesDB=comptesDB.map(function(c){return c.id===id?Object.assign({},c,patch):c;});
+  renderPendingAccounts();renderAccesActifs();
+}
+async function validerCompte(id){
+  if(!peutGererAcces())return;
+  var compte=comptesDB.find(function(c){return c.id===id;});
   if(!compte)return;
-  if(!confirm("Refuser la demande de " + compte.prenom + " " + compte.nom + " ?"))return;
-  comptes = comptes.filter(function(c){return c.email !== compte.email;});
-  localStorage.setItem("ft_comptes", JSON.stringify(comptes));
-  renderPendingAccounts();
+  try{ await _majCompte(id,{actif:true,statut:'actif'}); }
+  catch(e){ alert("Impossible de valider cette demande : "+e.message); return; }
+  // Ajouter comme membre du comité si l'email n'y est pas déjà
+  var deja=membres.some(function(m){return (m.email||'').toLowerCase()===(compte.email||'').toLowerCase();});
+  if(!deja){
+    var nm={prenom:compte.prenom,nom:compte.nom,role:compte.role,statut:"actif",email:compte.email,tel:"",commune:"",
+      dateEntree:new Date().toISOString().split("T")[0],finEngagement:"",notes:""};
+    try{
+      var res=await FriDB.saveMembre(nm);
+      nm.id=(res&&res[0]&&res[0].id)?res[0].id:Date.now();
+    }catch(e){ console.warn('Ajout du membre:',e); nm.id=Date.now(); }
+    membres.push(nm);
+    render();
+  }
+  var msg="✓ Accès de "+compte.prenom+" "+compte.nom+" validé.";
+  try{
+    await FriBrevo.sendEmail(compte.email,"Fri-Time Intyamon : ton accès est activé",
+      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">'+
+      '<p>Bonjour '+_esc(compte.prenom)+',</p>'+
+      '<p>Ton accès à l\'application Fri-Time Intyamon est activé. Tu peux te connecter avec l\'email et le mot de passe que tu as choisis :</p>'+
+      '<p><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html">Ouvrir la page de connexion</a></p></div>');
+    msg+=" Un email de confirmation lui a été envoyé.";
+  }catch(e){ console.warn('Email non envoyé:',e); msg+=" L'email de confirmation n'a pas pu être envoyé : préviens la personne toi-même."; }
+  alert(msg);
+}
+async function refuserCompte(id){
+  if(!peutGererAcces())return;
+  var compte=comptesDB.find(function(c){return c.id===id;});
+  if(!compte)return;
+  if(!confirm("Refuser la demande de "+compte.prenom+" "+compte.nom+" ?"))return;
+  try{
+    await FriDB.query('comptes','DELETE',null,'?id=eq.'+id);
+    comptesDB=comptesDB.filter(function(c){return c.id!==id;});
+    renderPendingAccounts();renderAccesActifs();
+  }catch(e){ alert("Impossible de refuser cette demande : "+e.message); }
+}
+async function retirerAcces(id){
+  if(!peutGererAcces())return;
+  var compte=comptesDB.find(function(c){return c.id===id;});
+  if(!compte)return;
+  if(!confirm("Retirer l'accès de "+compte.prenom+" "+compte.nom+" ?\n\nCette personne ne pourra plus se connecter, et sera déconnectée à l'ouverture de sa prochaine page. Sa fiche de membre n'est pas supprimée."))return;
+  try{ await _majCompte(id,{actif:false,statut:'retire'}); }
+  catch(e){ alert("Impossible de retirer cet accès : "+e.message); }
+}
+async function retablirAcces(id){
+  if(!peutGererAcces())return;
+  var compte=comptesDB.find(function(c){return c.id===id;});
+  if(!compte)return;
+  if(!confirm("Rétablir l'accès de "+compte.prenom+" "+compte.nom+" ?"))return;
+  try{ await _majCompte(id,{actif:true,statut:'actif'}); }
+  catch(e){ alert("Impossible de rétablir cet accès : "+e.message); }
 }
 
 
@@ -1055,6 +1118,7 @@ async function loadFromDB(){
     if(mData) modelesDB = mData;
   } catch(e){ console.warn('Supabase modeles non dispo:', e); }
   render();
+  chargerComptes();
 }
 
 async function saveMembre_DB(m){

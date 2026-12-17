@@ -21,6 +21,8 @@ const FriAuth = {
   ROLES_DROITS: {
     "Présidente":               "president",
     "Vice-présidente":          "president",
+    "Président/e":              "president",
+    "Vice-président/e":         "president",
     "Trésorière":               "comite",
     "Trésorier":                "comite",
     "Secrétaire":               "comite",
@@ -61,6 +63,50 @@ const FriAuth = {
 
     // Afficher les infos utilisateur dans la nav
     this.updateNavUI(user);
+
+    // Compte enregistré en base : vérifier qu'il est toujours actif (accès retiré = déconnexion)
+    if (user.source === "db") this.verifierCompteActif(user);
+  },
+
+  // Hash du mot de passe (SHA-256 salé avec l'email). Jamais de mot de passe en clair en base.
+  async hashPwd(email, pwd) {
+    const data = new TextEncoder().encode("fritime:" + String(email).trim().toLowerCase() + ":" + pwd);
+    const buf = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  },
+
+  // Vérifie en base que le compte de la session est toujours actif.
+  // En cas de panne réseau on ne déconnecte pas (seule une réponse « compte absent ou désactivé » déconnecte).
+  async verifierCompteActif(user) {
+    try {
+      let n = 0;
+      while (typeof FriDB === "undefined" && n < 30) { await new Promise(r => setTimeout(r, 100)); n++; }
+      if (typeof FriDB === "undefined") return;
+      const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(user.email) + "&select=actif");
+      if (Array.isArray(r) && (!r.length || r[0].actif !== true)) {
+        alert("Votre accès à l'application a été retiré. Vous allez être déconnecté.");
+        this.logout();
+      }
+    } catch (e) { console.warn("Vérification du compte impossible :", e); }
+  },
+
+  // Connexion avec un compte enregistré en base (actif + mot de passe correct)
+  async loginDB(email, pwd) {
+    if (typeof FriDB === "undefined") return null;
+    const h = await this.hashPwd(email, pwd);
+    const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(email.trim().toLowerCase()) + "&actif=eq.true&select=prenom,nom,email,role,pwd_hash");
+    if (!Array.isArray(r) || !r.length || r[0].pwd_hash !== h) return null;
+    const c = r[0];
+    const user = {
+      nom: ((c.prenom || "") + " " + (c.nom || "")).trim(),
+      email: c.email,
+      role: c.role,
+      droits: this.ROLES_DROITS[c.role] || "comite",
+      source: "db",
+      loginTime: Date.now(),
+    };
+    this.saveUser(user);
+    return user;
   },
 
   // ─────────────────────────────────────────────

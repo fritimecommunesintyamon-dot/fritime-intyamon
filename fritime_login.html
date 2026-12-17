@@ -70,6 +70,8 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 </style>
   <script src="fritime_data.js"></script>
   <script src="fritime_auth.js"></script>
+  <script src="fritime_supabase.js"></script>
+  <script src="fritime_brevo.js"></script>
 </head>
 <body>
 
@@ -252,7 +254,7 @@ function chkField(id,eid,condition){
   return ok;
 }
 
-function doLogin(){
+async function doLogin(){
   const email=document.getElementById("l-email").value.trim();
   const pwd=document.getElementById("l-pwd").value;
   let ok=true;
@@ -272,6 +274,7 @@ function doLogin(){
   }
   if(!ok)return;
 
+  var errBox=document.getElementById("login-err");
   var COMPTES=[
     {email:"karine_rebelo@hotmail.fr",pwd:"Fritim2026!",nom:"Karine Rebelo",role:"Présidente"}
   ];
@@ -281,23 +284,42 @@ function doLogin(){
     if(COMPTES[i].email===email && COMPTES[i].pwd===pwd){compte=COMPTES[i];break;}
   }
 
-  if(!compte){
-    document.getElementById("login-err").classList.add("on");
+  var user=null;
+  if(compte){
+    user={nom:compte.nom,email:compte.email,role:compte.role,droits:compte.role==="Présidente"?"president":"comite",loginTime:Date.now()};
+    sessionStorage.setItem("ft_user",JSON.stringify(user));
+  } else {
+    // Comptes enregistrés en base (membres validés par la présidence ou la vice-présidence)
+    try{
+      user=await FriAuth.loginDB(email,pwd);
+      if(!user){
+        var msg="Email ou mot de passe incorrect. Veuillez réessayer.";
+        var r=await FriDB.query("comptes","GET",null,"?email=eq."+encodeURIComponent(email.toLowerCase())+"&select=actif,statut");
+        if(Array.isArray(r)&&r.length&&r[0].actif!==true){
+          msg=r[0].statut==="retire"?"Votre accès a été retiré. Contactez la présidence du comité.":"Votre demande d'accès est en attente de validation par la présidence.";
+        }
+        errBox.textContent=msg;
+      }
+    }catch(e){
+      console.warn("Connexion base:",e);
+      errBox.textContent="Connexion impossible pour le moment. Réessayez dans un instant.";
+    }
+  }
+
+  if(!user){
+    errBox.classList.add("on");
     document.getElementById("login-ok").classList.remove("on");
     return;
   }
 
-  var user={nom:compte.nom,email:compte.email,role:compte.role,droits:compte.role==="Présidente"?"president":"comite",loginTime:Date.now()};
-  sessionStorage.setItem("ft_user",JSON.stringify(user));
-
-  document.getElementById("login-err").classList.remove("on");
+  errBox.classList.remove("on");
   document.getElementById("login-ok").classList.add("on");
-  document.getElementById("login-ok").textContent="Connexion réussie ! Bienvenue "+compte.nom;
+  document.getElementById("login-ok").textContent="Connexion réussie ! Bienvenue "+user.nom;
 
   setTimeout(function(){window.location.href="fritime_dashboard.html";},800);
 }
 
-function doRegister(){
+async function doRegister(){
   let ok=true;
   ok=chkField("r-prenom","err-r-prenom",v=>!!v)&&ok;
   ok=chkField("r-nom","err-r-nom",v=>!!v)&&ok;
@@ -315,10 +337,42 @@ function doRegister(){
   if(!pwd2Ok)ok=false;
   if(!ok)return;
 
-  const email=document.getElementById("r-email").value.trim();
-  document.getElementById("reg-email-confirm").textContent=email;
-  document.getElementById("reg-form").style.display="none";
-  document.getElementById("reg-success").style.display="block";
+  const prenom=document.getElementById("r-prenom").value.trim();
+  const nom=document.getElementById("r-nom").value.trim();
+  const email=document.getElementById("r-email").value.trim().toLowerCase();
+  const role=document.getElementById("r-role").value;
+  const errBox=document.getElementById("reg-err");
+  const btn=document.querySelector("#reg-form .btn-submit");
+  errBox.classList.remove("on");
+  if(btn){btn.disabled=true;btn.textContent="Envoi en cours...";}
+  try{
+    if(email==="karine_rebelo@hotmail.fr")throw new Error("DEJA");
+    const ex=await FriDB.query("comptes","GET",null,"?email=eq."+encodeURIComponent(email)+"&select=id,actif,statut");
+    if(Array.isArray(ex)&&ex.length){
+      throw new Error(ex[0].actif===true?"DEJA_ACTIF":(ex[0].statut==="retire"?"RETIRE":"DEJA"));
+    }
+    const hash=await FriAuth.hashPwd(email,pwd);
+    await FriDB.query("comptes","POST",{prenom:prenom,nom:nom,email:email,role:role,actif:false,statut:"en_attente",pwd_hash:hash});
+    // Prévenir la présidence par email (n'empêche pas la demande si l'envoi échoue)
+    try{
+      await FriBrevo.sendEmail("fritimecommunesintyamon@gmail.com","Fri-Time : nouvelle demande d'accès",
+        '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">'+
+        '<p><strong>'+prenom.replace(/</g,"&lt;")+' '+nom.replace(/</g,"&lt;")+'</strong> ('+email.replace(/</g,"&lt;")+') demande un accès à l\'application Fri-Time Intyamon.</p>'+
+        '<p>Rôle indiqué : <strong>'+role+'</strong></p>'+
+        '<p>Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p></div>');
+    }catch(e){console.warn("Email de notification non envoyé:",e);}
+    document.getElementById("reg-email-confirm").textContent=email;
+    document.getElementById("reg-form").style.display="none";
+    document.getElementById("reg-success").style.display="block";
+  }catch(e){
+    var m="Impossible d'envoyer la demande pour le moment. Réessayez plus tard ou écrivez à fritimecommunesintyamon@gmail.com.";
+    if(e.message==="DEJA")m="Une demande existe déjà avec cet email : elle est en attente de validation.";
+    else if(e.message==="DEJA_ACTIF")m="Cet email a déjà un accès. Utilisez l'onglet Connexion.";
+    else if(e.message==="RETIRE")m="Un accès existait avec cet email et a été retiré. Contactez la présidence du comité.";
+    else console.warn("Demande d'accès:",e);
+    errBox.textContent=m;errBox.classList.add("on");
+    if(btn){btn.disabled=false;btn.textContent="Envoyer ma demande d'accès";}
+  }
 }
 
 function showForgot(){
