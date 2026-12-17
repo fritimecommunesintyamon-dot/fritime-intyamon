@@ -624,8 +624,8 @@ function render(){
       </div>
       <div class="vote-bar" onclick="event.stopPropagation()">
         <div style="font-size:12px;color:#888">${i.votes.length?i.votes.slice(0,2).join(", ")+(i.votes.length>2?" +"+( i.votes.length-2):""):"Aucun vote"}</div>
-        <button class="vote-btn${i._voted?" voted":""}" onclick="openVote(${i.id})">
-          👍 ${i._voted?"Voté":"Voter"}
+        <button class="vote-btn${aVote(i)?" voted":""}" onclick="openVote(${i.id})" title="${aVote(i)?"Clique pour retirer ton vote":"Voter pour cette idée"}">
+          👍 ${aVote(i)?"Voté":"Voter"}
         </button>
       </div>
     </div>`).join("");
@@ -773,9 +773,9 @@ async function saveIdee(){
     utilise:document.getElementById('f-utilise').checked
   };
   if(editId){
-    idees=idees.map(function(x){return String(x.id)===String(editId)?Object.assign({},x,data):x;});
+    idees=idees.map(function(x){return String(x.id)===String(editId)?Object.assign({},x,data,{votes:x.votes}):x;});
     if(typeof FriDB!=='undefined'){
-      try{await FriDB.saveIdee(Object.assign({id:editId},data));console.log('Idée modifiée ✓');}catch(e){console.warn(e);}
+      try{var _d2=Object.assign({},data);delete _d2.votes;await FriDB.saveIdee(Object.assign({id:editId},_d2));console.log('Idée modifiée ✓');}catch(e){console.warn(e);}
     }
   } else {
     var newObj=Object.assign({},data);
@@ -837,7 +837,7 @@ function renderDet(){
     <div class="mf" style="flex-wrap:wrap;gap:8px">
       <button class="btn btn-sm btn-danger" onclick="closeDetail();editId=selId;deleteIdee()">Supprimer</button>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-sm" onclick="openVote(${i.id})">👍 Voter</button>
+        <button class="btn btn-sm" onclick="openVote(${i.id})">👍 ${aVote(i)?"Retirer mon vote":"Voter"}</button>
         <button class="btn btn-sm" onclick="openEdit(${i.id})">Modifier</button>
         <button class="btn btn-sm btn-primary" onclick="closeDetail()">Fermer</button>
       </div>
@@ -849,8 +849,12 @@ function changeStatut(s){
   renderDet();render();
 }
 
+function aVote(i){var u=(window.FTAuth&&window.FTAuth.getUser&&window.FTAuth.getUser())||null;return !!(i&&((u&&u.nom&&i.votes&&i.votes.includes(u.nom))||(!u&&i._voted)));}
 async function openVote(id){
   selId=id;
+  // Connecté : on vote avec son propre nom (lié à son compte), sans rien choisir
+  var _u=(window.FTAuth&&window.FTAuth.getUser&&window.FTAuth.getUser())||null;
+  if(_u&&_u.nom){await enregistrerVote(_u.nom);return;}
   const sel=document.getElementById("vote-membre");
   sel.innerHTML='<option value="">— Choisir un membre —</option>';
   if(typeof FriDB!=="undefined"){
@@ -870,12 +874,24 @@ function closeMVote(){document.getElementById("mVote").style.display="none";}
 function saveVote(){
   const membre=document.getElementById("vote-membre").value;
   if(!membre){alert("Choisis un membre");return;}
-  const idee=idees.find(x=>x.id===selId);
-  if(idee.votes.includes(membre)){alert(membre+" a déjà voté pour cette idée.");closeMVote();return;}
-  idees=idees.map(i=>i.id===selId?{...i,votes:[...i.votes,membre],_voted:true}:i);
   closeMVote();
+  enregistrerVote(membre);
+}
+// Ajoute le vote de cette personne, ou le retire si elle avait déjà voté (second clic = retirer)
+async function enregistrerVote(membre){
+  const idee=idees.find(x=>x.id===selId);if(!idee)return;
+  const dejaVote=idee.votes.includes(membre);
+  const nouveaux=dejaVote?idee.votes.filter(function(v){return v!==membre;}):[...idee.votes,membre];
+  idees=idees.map(i=>i.id===selId?{...i,votes:nouveaux,_voted:!dejaVote}:i);
   if(document.getElementById("mDetail").style.display==="flex")renderDet();
   render();
+  if(typeof FriDB!=="undefined"){
+    try{await FriDB.saveIdee({id:selId,votes:nouveaux});}
+    catch(e){
+      try{await FriDB.saveIdee({id:selId,votes:JSON.stringify(nouveaux)});}
+      catch(e2){console.warn("Vote non enregistré:",e2);alert("⚠️ Ton vote est affiché mais n'a pas pu être enregistré. Réessaie dans un instant.");}
+    }
+  }
 }
 
 function switchMainTab(name, btn){
