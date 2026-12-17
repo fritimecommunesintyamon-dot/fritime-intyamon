@@ -71,6 +71,37 @@ tr.total-row td{font-weight:600;background:#fafaf8}
 .mf{display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #eee}
 .annee-select{padding:5px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;background:#fff}
 .solde-box{padding:16px;text-align:center;border-radius:10px;margin-bottom:1.5rem}
+/* Lisibilité */
+.tabs{gap:4px;border-bottom:2px solid #eee}
+.tab{padding:10px 16px;font-size:14px;color:#666;border-radius:8px 8px 0 0}
+.tab:hover{background:#faf9f6;color:#222}
+.tab.active{color:#1a1a1a;font-weight:700;background:#f5f3ee;border-bottom-color:#1a1a1a;border-bottom-width:3px}
+.tab-in.active{border-bottom-color:#275a0a;background:#eaf3de;color:#275a0a}
+.tab-out.active{border-bottom-color:#a32d2d;background:#fcebeb;color:#a32d2d}
+.intro{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 14px;margin-bottom:1rem;font-size:13px;line-height:1.55;background:#f0f7ff;border:1px solid #bfdbfe;color:#173a63}
+.intro .ico{font-size:20px;line-height:1.2}
+.intro.in{background:#f1f8e9;border-color:#c0dd97;color:#275a0a}
+.intro.out{background:#fdf0f0;border-color:#f4c0c0;color:#791f1f}
+.legende{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.legende b{font-weight:700}
+.section-in .section-header{background:#eaf3de;border-bottom-color:#c0dd97}
+.section-in .section-title{color:#275a0a}
+.section-out .section-header{background:#fcebeb;border-bottom-color:#f4c0c0}
+.section-out .section-title{color:#791f1f}
+th{background:#fcfbf8;font-size:11.5px}
+tbody tr:hover td{background:#faf9f5}
+tr.total-row:hover td{background:#fafaf8}
+.btn-in{background:#275a0a;color:#fff;border-color:#275a0a}
+.btn-in:hover{background:#1d4508}
+.btn-out{background:#a32d2d;color:#fff;border-color:#a32d2d}
+.btn-out:hover{background:#862222}
+.card-stat{border-left:5px solid #ccc}
+.card-stat.in{border-left-color:#275a0a}
+.card-stat.out{border-left-color:#a32d2d}
+.card-stat.neutre{border-left-color:#0c447c}
+.eq{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:#666}
+.amount-in{color:#275a0a;font-weight:600}
+.amount-out{color:#a32d2d;font-weight:600}
 
 
 }
@@ -278,14 +309,15 @@ function doLogout(){
 </div>
 
 <div class="tabs">
-  <button class="tab active" onclick="switchTab('global',this)">Vue globale</button>
-  <button class="tab" onclick="switchTab('activites',this)">Par activité</button>
-  <button class="tab" onclick="switchTab('entrees',this)">Entrées</button>
-  <button class="tab" onclick="switchTab('depenses',this)">Dépenses</button>
+  <button class="tab active" onclick="switchTab('global',this)">📊 Vue d'ensemble</button>
+  <button class="tab" onclick="switchTab('activites',this)">🎯 Par activité</button>
+  <button class="tab tab-in" onclick="switchTab('entrees',this)">⬇️ Entrées (argent reçu)</button>
+  <button class="tab tab-out" onclick="switchTab('depenses',this)">⬆️ Dépenses (argent payé)</button>
 </div>
 
 <!-- VUE GLOBALE -->
 <div id="panel-global" class="panel active">
+  <div class="intro"><span class="ico">📊</span><div><strong>Vue d'ensemble de l'année choisie.</strong> Le solde = ce qui a été reçu moins ce qui a été dépensé. Pour ajouter ou modifier un montant, passe par les onglets <strong>Entrées</strong> ou <strong>Dépenses</strong>.</div></div>
   <div id="solde-box"></div>
   <div class="cards-row" id="cards-global"></div>
   <div class="section">
@@ -294,7 +326,7 @@ function doLogout(){
       <span class="section-sub" id="recap-annee"></span>
     </div>
     <table>
-      <thead><tr><th>Catégorie</th><th class="right">Prévisionnel</th><th class="right">Réel</th><th class="right">Écart</th><th>Réalisé</th></tr></thead>
+      <thead><tr><th>Catégorie</th><th class="right" title="Coût prévu">Prévisionnel</th><th class="right" title="Coût réel">Réel</th><th class="right">Écart</th><th>Réalisé</th></tr></thead>
       <tbody id="recap-tbody"></tbody>
     </table>
   </div>
@@ -302,13 +334,15 @@ function doLogout(){
 
 <!-- PAR ACTIVITÉ -->
 <div id="panel-activites" class="panel">
+  <div class="intro"><span class="ico">🎯</span><div><strong>Coût de chaque activité.</strong> Cet onglet regroupe les dépenses liées à une activité. Pour qu'une dépense apparaisse ici, choisis l'activité au moment de l'ajouter.
+    <div class="legende"><span><b>Prévisionnel</b> : coût prévu</span><span><b>Réel</b> : coût réel</span><span><b>Réalisé</b> : coût payé</span></div></div></div>
   <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
-    <button class="btn btn-primary btn-sm" onclick="openDepense()">+ Dépense activité</button>
+    <button class="btn btn-out btn-sm" onclick="openDepense()">+ Ajouter une dépense d'activité</button>
   </div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">Dépenses par activité</span></div>
+  <div class="section section-out">
+    <div class="section-header"><span class="section-title">🎯 Dépenses par activité</span></div>
     <table>
-      <thead><tr><th>Activité</th><th class="right">Prévisionnel</th><th class="right">Réel</th><th class="right">Réalisé</th><th>Type</th><th>Facturé à</th><th>Avancement</th></tr></thead>
+      <thead><tr><th>Activité</th><th class="right" title="Coût prévu">Prévisionnel</th><th class="right" title="Coût réel">Réel</th><th class="right" title="Coût réalisé / payé">Réalisé</th><th>Type</th><th>Facturé à</th><th>Avancement</th></tr></thead>
       <tbody id="act-tbody"></tbody>
     </table>
   </div>
@@ -316,12 +350,14 @@ function doLogout(){
 
 <!-- ENTRÉES -->
 <div id="panel-entrees" class="panel">
+  <div class="intro in"><span class="ico">⬇️</span><div><strong>L'argent qui arrive</strong> : subventions, communes, dons, recherche de fonds.
+    <div class="legende"><span><b>Montant prévu</b> : ce qu'on attend</span><span><b>Montant reçu</b> : ce qui est déjà arrivé</span></div></div></div>
   <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
-    <button class="btn btn-primary btn-sm" onclick="openEntree()">+ Entrée</button>
+    <button class="btn btn-in btn-sm" onclick="openEntree()">+ Ajouter une entrée</button>
   </div>
   <div class="cards-row" id="cards-entrees"></div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">Détail des entrées</span></div>
+  <div class="section section-in">
+    <div class="section-header"><span class="section-title">⬇️ Détail des entrées</span></div>
     <table>
       <thead><tr><th>Date</th><th>Source</th><th>Description</th><th class="right">Montant prévu</th><th class="right">Montant reçu</th><th>Statut</th><th></th></tr></thead>
       <tbody id="entrees-tbody"></tbody>
@@ -331,13 +367,15 @@ function doLogout(){
 
 <!-- DÉPENSES -->
 <div id="panel-depenses" class="panel">
+  <div class="intro out"><span class="ico">⬆️</span><div><strong>L'argent qui sort</strong> : prestataires, matériel, frais généraux.
+    <div class="legende"><span><b>Prévisionnel</b> : coût prévu</span><span><b>Réel</b> : coût réel</span><span><b>Réalisé</b> : coût payé</span></div></div></div>
   <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
-    <button class="btn btn-primary btn-sm" onclick="openDepense()">+ Dépense</button>
+    <button class="btn btn-out btn-sm" onclick="openDepense()">+ Ajouter une dépense</button>
   </div>
-  <div class="section">
-    <div class="section-header"><span class="section-title">Toutes les dépenses</span></div>
+  <div class="section section-out">
+    <div class="section-header"><span class="section-title">⬆️ Toutes les dépenses</span></div>
     <table>
-      <thead><tr><th>Date</th><th>Description</th><th>Activité</th><th class="right">Prévisionnel</th><th class="right">Réel</th><th class="right">Réalisé</th><th>Facturé à</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Description</th><th>Activité</th><th class="right" title="Coût prévu">Prévisionnel</th><th class="right" title="Coût réel">Réel</th><th class="right" title="Coût réalisé / payé">Réalisé</th><th>Facturé à</th><th></th></tr></thead>
       <tbody id="dep-tbody"></tbody>
     </table>
   </div>
@@ -500,6 +538,7 @@ function renderGlobal(){
         <div style="font-size:22px;font-weight:700;color:#275a0a">${chf(totalEntreesRecu)}</div>
       </div>
     </div>
+    <div class="eq"><span class="amount-in">Entrées reçues</span> <b>−</b> <span class="amount-out">Dépenses réelles</span> <b>=</b> <b>Solde</b></div>
     <div style="border-top:1px solid ${isPos?"#c0dd97":"#f4c0c0"};padding-top:10px">
       <div style="font-size:11px;color:${isPos?"#275a0a":"#791f1f"};text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px">Solde disponible</div>
       <div style="font-size:32px;font-weight:700;color:${isPos?"#275a0a":"#791f1f"}">${chf(soldeReel)}</div>
@@ -512,7 +551,7 @@ function renderGlobal(){
     {val:chf(totalEntreesPrevu),lbl:"Entrées prévues",sub:chf(totalEntreesRecu)+" reçues"},
     {val:chf(totalDepPrevu),lbl:"Dépenses prévues",sub:chf(totalDepReel)+" réelles"},
     {val:pct(totalDepRealise,totalEntreesRecu),lbl:"Budget consommé",sub:chf(totalDepRealise)+" sur "+chf(totalEntreesRecu)},
-  ].map(x=>`<div class="card-stat"><div class="card-stat-val">${x.val}</div><div class="card-stat-lbl">${x.lbl}</div><div class="card-stat-sub">${x.sub}</div></div>`).join("");
+  ].map((x,i)=>`<div class="card-stat ${["in","out","neutre"][i]}"><div class="card-stat-val">${x.val}</div><div class="card-stat-lbl">${x.lbl}</div><div class="card-stat-sub">${x.sub}</div></div>`).join("");
 
   // Recap table
   document.getElementById("recap-annee").textContent=annee;
@@ -544,7 +583,7 @@ function renderActivites(){
   const D=depenses.filter(d=>memeAnnee(d,annee)&&d.activite);
   const acts=[...new Set(D.map(d=>d.activite))];
   const tbody=document.getElementById("act-tbody");
-  if(!acts.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune dépense par activité</td></tr>`;return;}
+  if(!acts.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune dépense liée à une activité pour cette année.</td></tr>`;return;}
   tbody.innerHTML=acts.map(act=>{
     const items=D.filter(d=>d.activite===act);
     const p=items.reduce((s,d)=>s+(d.prevu||0),0);
@@ -578,13 +617,13 @@ function renderEntrees(){
       <div class="card-stat-sub">prévu : ${chf(v.prevu)}</div>
     </div>`).join("");
   const tbody=document.getElementById("entrees-tbody");
-  if(!E.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune entrée</td></tr>`;return;}
+  if(!E.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune entrée pour cette année. Clique sur « + Ajouter une entrée » pour commencer.</td></tr>`;return;}
   tbody.innerHTML=E.map(e=>`<tr>
     <td style="white-space:nowrap">${fmtDateBudget(e.date_mouvement)}</td>
     <td><span class="badge badge-commune">${e.source}</span></td>
     <td>${e.desc||"—"}${e.reference?`<div style="font-size:11px;color:#888">Réf. : ${e.reference}</div>`:""}</td>
     <td class="right">${chf(e.prevu)}</td>
-    <td class="right ${e.recu>0?"positive":""}">${chf(e.recu)}</td>
+    <td class="right ${e.recu>0?"amount-in":""}">${chf(e.recu)}</td>
     <td><span class="badge ${e.statut==="recu"?"badge-realise":e.statut==="partiel"?"badge-reel":"badge-prevu"}">${e.statut==="recu"?"Reçu":e.statut==="partiel"?"Partiel":"Prévu"}</span></td>
     <td style="display:flex;gap:6px"><button class="btn btn-sm" onclick="openEntreeEdit(${e.id})">Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDeleteEntree(${e.id})">Supprimer</button></td>
   </tr>`).join("");
@@ -594,14 +633,14 @@ function renderDepenses(){
   const annee=getAnnee();
   const D=depenses.filter(d=>memeAnnee(d,annee));
   const tbody=document.getElementById("dep-tbody");
-  if(!D.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:2rem;color:#888">Aucune dépense</td></tr>`;return;}
+  if(!D.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:2rem;color:#888">Aucune dépense pour cette année. Clique sur « + Ajouter une dépense » pour commencer.</td></tr>`;return;}
   const rows=D.map(d=>`<tr>
     <td style="white-space:nowrap">${fmtDateBudget(d.date_mouvement)}</td>
     <td style="font-weight:500">${d.desc}${d.reference?`<div style="font-size:11px;color:#888;font-weight:400">Réf. : ${d.reference}</div>`:""}</td>
     <td style="color:#888;font-size:12px">${d.activite||"Frais généraux"}</td>
     <td class="right">${chf(d.prevu)}</td>
     <td class="right">${chf(d.reel)}</td>
-    <td class="right ${d.realise>0?"positive":""}">${chf(d.realise)}</td>
+    <td class="right ${d.realise>0?"amount-out":""}">${chf(d.realise)}</td>
     <td><span class="badge badge-${d.facture}">${d.facture==="commune"?"Commune":d.facture==="familles"?"Familles":"Mixte"}</span></td>
     <td style="display:flex;gap:6px"><button class="btn btn-sm" onclick="openDepenseEdit(${d.id})">Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDeleteDepense(${d.id})">Supprimer</button></td>
   </tr>`).join("");
