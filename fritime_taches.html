@@ -98,9 +98,9 @@ textarea.fi{resize:vertical;min-height:60px}
 .modele-row.dragging{opacity:.4}
 .modele-row.drop-avant{box-shadow:inset 0 3px 0 #791f1f}
 .cat-header.drop-ici{background:#fcebeb;box-shadow:inset 0 0 0 2px #791f1f}
-.cat-header{padding:9px 16px 9px 26px;background:#fcebeb;border-left:5px solid #791f1f;border-bottom:1px solid #f0cfcf;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700;color:#791f1f}
-.cat-header.sans{background:#f1efea;border-left-color:#999;border-bottom-color:#e5e3dd;color:#666;font-weight:600}
-.cat-header .role-count{font-size:11px;font-weight:500;background:#fff;color:#791f1f}
+.cat-header{padding:11px 16px 11px 26px;background:#f4d9d9;border-left:8px solid #791f1f;border-bottom:1px solid #e8c4c4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:17px;font-weight:700;color:#222}
+.cat-header.sans{background:#e6e4de !important;border-left-color:#999 !important;border-bottom-color:#d6d3cb !important;color:#555 !important;font-weight:600}
+.cat-header .role-count{font-size:11px;font-weight:500;background:#fff;color:#444}
 .modele-actions{display:flex;gap:4px;flex-shrink:0}
 </style>
   <script src="fritime_data.js"></script>
@@ -1000,7 +1000,8 @@ function renderModeles(){
       corps = groupes.map(function(g){
         var entete = '';
         if(g.ci >= 0){
-          entete = '<div class="cat-header" ondragover="dragSurEntete(event,'+ri+')" ondragleave="dragQuitte(event)" ondrop="dragDepotEntete(event,'+ri+','+g.ci+')"><div>📂 '+escHtml(g.cat)+' <span class="role-count">'+g.items.length+'</span></div>'+
+          var cf = couleurForte(role);
+          entete = '<div class="cat-header" style="background:'+cf+'33;border-left-color:'+cf+';border-bottom-color:'+cf+'55" ondragover="dragSurEntete(event,'+ri+')" ondragleave="dragQuitte(event)" ondrop="dragDepotEntete(event,'+ri+','+g.ci+')"><div>📂 '+escHtml(g.cat)+' <span class="role-count">'+g.items.length+'</span></div>'+
             '<div style="display:flex;gap:4px">'+
               '<button class="btn btn-sm" onclick="openCreateModeleR('+ri+','+g.ci+')" title="Ajouter une mission dans cette catégorie">+ Ajouter</button>'+
               (g.ci>0 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',-1)" title="Monter la catégorie">▲</button>' : '')+
