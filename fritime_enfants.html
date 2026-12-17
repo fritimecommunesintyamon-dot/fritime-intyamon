@@ -452,6 +452,17 @@ async function saveCreate(){
   enfants.push(newE);
   closeCreate();render();
 }
+async function setPhotoAccord(id,val){
+  const e=enfants.find(x=>x.id===id);
+  if(!e)return;
+  const ancien=e.photo_accord;
+  e.photo_accord=val;
+  renderDet();render();
+  if(typeof FriDB!=='undefined'){
+    try{await FriDB.query('enfants','PATCH',{photo_accord:val},'?id=eq.'+id);}
+    catch(err){e.photo_accord=ancien;renderDet();render();alert("Erreur lors de l'enregistrement de l'autorisation photo : "+err.message);}
+  }
+}
 function openDetail(id){selId=id;renderDet();document.getElementById('mDetail').style.display='flex';}
 function closeDetail(){document.getElementById('mDetail').style.display='none';}
 function renderDet(){
@@ -478,7 +489,12 @@ function renderDet(){
     </div>
     ${e.notes?`<div class="note-box">${e.notes}</div>`:''}
     ${(e.urg_nom||e.urg_tel)?`<div style="background:#fff8e6;border:1px solid #f6c84b;border-radius:8px;padding:10px 12px;margin-bottom:12px"><div class="dl">🆘 Contact d'urgence</div><div style="font-weight:500;font-size:13px;margin-top:4px">${e.urg_nom||'—'}</div><div style="font-size:12px;color:#888;margin-top:2px">${e.urg_tel||'—'}</div></div>`:''}
-    ${e.photo_accord!==null&&e.photo_accord!==undefined?`<div style="background:#f5f5f3;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px">📸 Photos/vidéos : <strong>${e.photo_accord?'✅ Autorisé':'❌ Refusé'}</strong></div>`:''}
+    <div style="background:#f5f5f3;border-radius:8px;padding:8px 12px;margin-bottom:12px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">📸 Photos/vidéos : <strong>${e.photo_accord===true?'✅ Autorisé':e.photo_accord===false?'❌ Refusé':'Non renseigné'}</strong>
+      <span style="margin-left:auto;display:flex;gap:4px">
+        <button class="btn btn-sm" style="${e.photo_accord===true?'background:#e8f5e0;border-color:#3f7d20;font-weight:700':''}" onclick="setPhotoAccord(${e.id},true)">✅ Autoriser</button>
+        <button class="btn btn-sm" style="${e.photo_accord===false?'background:#fcebeb;border-color:#a32d2d;font-weight:700':''}" onclick="setPhotoAccord(${e.id},false)">❌ Refuser</button>
+        <button class="btn btn-sm" style="${(e.photo_accord===null||e.photo_accord===undefined)?'font-weight:700;border-color:#888':''}" onclick="setPhotoAccord(${e.id},null)">Non renseigné</button>
+      </span></div>
     ${(function(){
       var inscs=inscriptions.filter(function(i){return i.enfant_id==e.id && i.statut!=='annule';});
       if(!inscs.length) return '<div style="font-size:12px;color:#aaa;margin-bottom:12px">Aucune inscription en cours.</div>';
