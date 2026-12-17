@@ -354,6 +354,12 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 // ═══════════════════════════════════════════════════
 var ACTS = [];
 var CAMP_ID = null;
+var CAMP_DEADLINE = '';
+function estEchu(a){
+  if(!a||!a.deadline)return false;
+  var t=new Date();var auj=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
+  return auj>String(a.deadline).slice(0,10);
+}
 var SB_URL = 'https://pixktldfpjtnimngvgqz.supabase.co';
 var SB_KEY = 'sb_publishable_ZV04eYw85SDFQi43SwZJTg_igofPU8X';
 var SB_HDR = {'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
@@ -623,7 +629,8 @@ function getAgeErrors(){
 function renderActs(){
   var errors=getAgeErrors();
   document.getElementById('activites-list').innerHTML=ACTS.map(function(a){
-    var rest=(parseInt(a.places)||0)-(parseInt(a.inscrits)||0),complet=rest<=0,sel=selIds.includes(a.id);
+    var echu=estEchu(a);
+    var rest=(parseInt(a.places)||0)-(parseInt(a.inscrits)||0),complet=rest<=0||echu,sel=selIds.includes(a.id)&&!echu;
     var ageErr=childAge!==null&&sel&&errors.includes(a.id);
     return '<div class="act-card'+(sel?' selected':'')+(complet?' complet':'')+(ageErr?' age-error':'')+'" id="act-'+a.id+'" onclick="toggleAct('+a.id+')">'
       +'<div class="act-card-header">'
@@ -631,11 +638,11 @@ function renderActs(){
       +'<div style="flex:1">'
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">'
       +'<div class="act-title">'+a.nom+'</div>'
-      +'<span class="places-badge '+(complet?'pb-complet':rest<=5?'pb-limite':'pb-dispo')+'">'+(complet?'Complet':rest<=5?rest+' places dispo':'Places disponibles : '+rest)+'</span>'
+      +'<span class="places-badge '+(complet?'pb-complet':rest<=5?'pb-limite':'pb-dispo')+'">'+(echu?'Inscriptions terminées':complet?'Complet':rest<=5?rest+' places dispo':'Places disponibles : '+rest)+'</span>'
       +'</div>'
       +'<div class="badges-row">'
       +'<span class="badge-hl bh-age">👥 '+a.ageMin+'–'+a.ageMax+' ans</span>'
-      +'<span class="badge-hl bh-deadline">⏰ Date limite : '+fd(a.deadline)+'</span>'
+      +(a.deadline?'<span class="badge-hl bh-deadline">⏰ Date limite : '+fd(a.deadline)+'</span>':'')
       +(a.coutParticipant===0?'<span class="badge-hl bh-gratuit">🆓 Gratuit</span>':'<span class="badge-hl bh-payant">💰 '+a.coutParticipant+' CHF / enfant</span>')
       +(a.tMeteo&&a.statut!=='annule'?'<span class="badge-hl" style="background:#e6f1fb;color:#0c447c">🌧️ Peut être annulée si mauvais temps</span>':'')
       +(a.tMeteo&&a.statut==='annule'?'<span class="badge-hl" style="background:#fcebeb;color:#791f1f">⛔ Annulée – mauvais temps</span>':'')
@@ -661,6 +668,7 @@ function renderActs(){
 function toggleAct(id){
   var a=ACTS.find(function(x){return x.id===id;});
   if(((parseInt(a.places)||0)-(parseInt(a.inscrits)||0))<=0)return;
+  if(estEchu(a)){alert('Les inscriptions pour cette activité sont terminées (date limite : '+fd(a.deadline)+').');return;}
   if(selIds.includes(id)){selIds=selIds.filter(function(x){return x!==id;});}
   else{selIds.push(id);}
   // Sync to current child
@@ -772,6 +780,9 @@ function submitForm(){
   }
   document.getElementById('err-cond-consent').classList.remove('on');
 
+  var echues=[];
+  children.forEach(function(ch){(ch.selIds||[]).forEach(function(id){var a=ACTS.find(function(x){return x.id===id;});if(a&&estEchu(a)&&echues.indexOf(a.nom)<0)echues.push(a.nom);});});
+  if(echues.length){alert('Les inscriptions sont terminées pour : '+echues.join(', ')+'. Retire cette activité de ta sélection pour continuer.');return;}
   var btnNext=document.getElementById('btn-next');
   btnNext.disabled=true;btnNext.textContent='Vérification…';
 
@@ -931,11 +942,12 @@ async function loadActivitesFromSupabase(){
 
   if(CAMP_ID){
     try{
-      var cr=await fetch(SB_URL+'/rest/v1/campagnes?id=eq.'+encodeURIComponent(CAMP_ID)+'&select=id,titre,activites',{headers:SB_HDR});
+      var cr=await fetch(SB_URL+'/rest/v1/campagnes?id=eq.'+encodeURIComponent(CAMP_ID)+'&select=id,titre,activites,deadline',{headers:SB_HDR});
       if(cr.ok){
         var cd=await cr.json();
         if(cd&&cd.length){
           var camp=cd[0];
+          if(camp.deadline)CAMP_DEADLINE=String(camp.deadline).slice(0,10);
           if(camp.titre){var ht=document.querySelector('.hero-title');if(ht)ht.textContent=camp.titre;}
           if(camp.activites){
             try{var p=typeof camp.activites==='string'?JSON.parse(camp.activites):camp.activites;if(Array.isArray(p)&&p.length)campActIds=p.map(function(x){return parseInt(x,10)||x;});}
@@ -954,7 +966,7 @@ async function loadActivitesFromSupabase(){
     if(data&&data.length){
       ACTS=data.map(function(a){
         return{id:a.id,nom:a.nom,date:a.date,deb:a.heure_debut||'',fin:a.heure_fin||'',
-          deadline:a.date_limite,lieu:a.lieu||'',desc:a.description||'',
+          deadline:(a.date_limite||CAMP_DEADLINE||''),lieu:a.lieu||'',desc:a.description||'',
           cout:a.cout||0,coutParticipant:a.cout_type||0,places:a.places||0,
           ageMin:a.age_min||null,ageMax:a.age_max||null,statut:a.statut||'ouvert',
           tenue:a.tenue||'',materiel:a.materiel||'',tMeteo:a.t_meteo||false,prest:a.prestataire||''};

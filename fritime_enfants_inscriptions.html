@@ -679,6 +679,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 var enfants=[];
 var inscriptions=[];
 var activites=[];
+var campagnes=[];
 var nEnf=7, nInsc=10;
 var enfSelId=null, enfBanId=null, enfFiltre='tous';
 var selectedActId=null;
@@ -1016,7 +1017,7 @@ function renderActSelector(){
     return '<div class="act-card'+(a.id===selectedActId?" selected":"")+'" onclick="selectAct('+a.id+')">'+
       '<div class="act-title">'+a.nom+'</div>'+
       '<div class="act-sub">'+fmtDate(a.date)+' · '+a.places+' places</div>'+
-      (a.dateLimite?'<div class="act-sub" style="color:'+(limitePassee(a)?'#275a0a':'#8a5a00')+';font-weight:600">⏰ Inscriptions jusqu\'au '+fmtDate(a.dateLimite)+(limitePassee(a)?' · terminées':'')+'</div>':'')+
+      (limiteAct(a)?'<div class="act-sub" style="color:'+(limitePassee(a)?'#275a0a':'#8a5a00')+';font-weight:600">⏰ Inscriptions jusqu\'au '+fmtDate(limiteAct(a))+(limitePassee(a)?' · terminées':'')+'</div>':'')+
       '<div class="prog-wrap"><div class="prog-bar" style="width:'+Math.min(100,pct)+'%"></div></div>'+
       '<div class="prog-label">'+confirms+' confirmé(s) / '+a.places+'</div>'+
       renderBoutonEmail(a.id)+
@@ -1275,11 +1276,25 @@ async function envoyerConfirmationsActivite(actId){
 }
 
 // ---- Modal sélection auto ----
+function limiteAct(a){
+  // date limite : celle de l'activité si elle existe, sinon la plus tardive des calendriers qui la contiennent
+  if(!a)return '';
+  if(a.dateLimite)return String(a.dateLimite).slice(0,10);
+  var best='';
+  (typeof campagnes!=='undefined'?campagnes:[]).forEach(function(c){
+    var ids=c.activites;
+    if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
+    if(!Array.isArray(ids))return;
+    var dl=c.deadline||c.dateLimite;
+    if(dl&&ids.some(function(x){return String(x)===String(a.id);})&&String(dl).slice(0,10)>best)best=String(dl).slice(0,10);
+  });
+  return best;
+}
 function limitePassee(a){
   // vrai si aucune limite définie, ou si la date limite est dépassée
-  if(!a||!a.dateLimite)return true;
+  if(!a||!limiteAct(a))return true;
   var t=new Date();var auj=t.getFullYear()+"-"+("0"+(t.getMonth()+1)).slice(-2)+"-"+("0"+t.getDate()).slice(-2);
-  return auj>String(a.dateLimite).slice(0,10);
+  return auj>limiteAct(a);
 }
 function ouvrirSelectionModal(){
   var sel=document.getElementById("sel-activite");
@@ -1297,7 +1312,7 @@ function ouvrirSelectionModal(){
   });
   var infoB=document.getElementById("sel-bloquees");
   if(!infoB){infoB=document.createElement("div");infoB.id="sel-bloquees";sel.parentNode.appendChild(infoB);}
-  infoB.innerHTML=bloquees.length?'<div style="margin-top:10px;padding:8px 12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;font-size:13px;color:#664d03">⏳ <strong>Pas encore possible :</strong><br>'+bloquees.map(function(a){return String(a.nom||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+' (inscriptions jusqu\'au '+fmtDate(a.dateLimite)+')';}).join('<br>')+'</div>':'';
+  infoB.innerHTML=bloquees.length?'<div style="margin-top:10px;padding:8px 12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;font-size:13px;color:#664d03">⏳ <strong>Pas encore possible :</strong><br>'+bloquees.map(function(a){return String(a.nom||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')+' (inscriptions jusqu\'au '+fmtDate(limiteAct(a))+')';}).join('<br>')+'</div>':'';
   if(!actsWithWaiting.length)sel.innerHTML='<option value="">— Aucune activité prête —</option>';
   document.getElementById("sel-preview").style.display="none";
   document.getElementById("sel-confirm-btn").style.display="none";
@@ -1308,7 +1323,7 @@ function previewSelection(){
   var actId=document.getElementById("sel-activite").value;
   if(!actId){document.getElementById("sel-preview").style.display="none";return;}
   var activite=activites.find(function(a){return String(a.id)===String(actId);});if(!activite)return;
-  if(!limitePassee(activite)){alert("La date limite d'inscription n'est pas encore passée ("+fmtDate(activite.dateLimite)+").");return;}
+  if(!limitePassee(activite)){alert("La date limite d'inscription n'est pas encore passée ("+fmtDate(limiteAct(activite))+").");return;}
   var places=activite.places||0;
   var confirmes=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="confirme";}).length;
   var placesDisponibles=places-confirmes;
@@ -1386,6 +1401,7 @@ async function loadAllData(){
     calcPartsFromInscriptions();renderEnfants();renderAll();return;
   }
   try{
+    try{var cg=await FriDB.getCampagnes();if(cg)campagnes=cg;}catch(e){console.warn('[Load] calendriers:',e);}
     var results=await Promise.all([FriDB.getActivites(),FriDB.getEnfants(),FriDB.getInscriptions()]);
     if(results[0]&&results[0].length){activites=results[0];await friCacheSet('activites',activites);}
     if(results[1]&&results[1].length){enfants=results[1];await friCacheSet('enfants',enfants);}

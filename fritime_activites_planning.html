@@ -827,6 +827,20 @@ function renderFilters(){
   document.getElementById('act-filters').innerHTML=cats.map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
 }
 
+function limiteAct(a){
+  // date limite : celle de l'activité si elle existe, sinon la plus tardive des calendriers qui la contiennent
+  if(!a)return '';
+  if(a.dateLimite)return String(a.dateLimite).slice(0,10);
+  var best='';
+  (typeof campaigns!=='undefined'?campaigns:[]).forEach(function(c){
+    var ids=c.activites;
+    if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
+    if(!Array.isArray(ids))return;
+    var dl=c.deadline||c.dateLimite;
+    if(dl&&ids.some(function(x){return String(x)===String(a.id);})&&String(dl).slice(0,10)>best)best=String(dl).slice(0,10);
+  });
+  return best;
+}
 function renderGrid(){
   var list=actFilter==='tous'?activites:activites.filter(a=>a.categorie===actFilter);
   list=filterByPeriode(list);
@@ -855,7 +869,7 @@ function renderGrid(){
       </div>
       <div class="card-meta">
         <span>📅 ${fd(a.date)}${a.heureDebut?' · '+fh(a.heureDebut)+(a.heureFin?' → '+fh(a.heureFin):''):''}</span>
-        ${a.dateLimite?`<span>⏰ Inscriptions jusqu'au ${fd(a.dateLimite)}</span>`:''}
+        ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:''}
         ${a.lieu?`<span>📍 ${esc(a.lieu)}</span>`:''}
         ${a.responsable_nom?`<span>👤 ${esc(a.responsable_nom)}</span>`:''}
         ${(a.ageMin||a.ageMax)?`<span>👶 ${a.ageMin||'?'}–${a.ageMax||'?'} ans</span>`:''}
@@ -2161,12 +2175,14 @@ async function loadCampagnesData(){
     }
     if(activites&&activites.length)campActivitesDispo=activites.filter(function(a){return a.statut==='complet';});
     campRenderAll();
+    if(typeof renderGrid==='function'&&activites&&activites.length)renderGrid();
   }catch(e){console.warn('[Campagnes] loadCampagnesData:',e);}
 }
 
 // ═══ HASH NAV + INIT ═══
 (function(){var h=location.hash.replace('#','');switchModuleTab(h==='planning'?'planning':h==='campagnes'?'campagnes':'activites');})();
 loadAllData();
+campDataLoaded=true;loadCampagnesData();
 </script>
 </body>
 </html>
