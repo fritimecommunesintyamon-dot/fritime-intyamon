@@ -44,8 +44,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .sync-badge.zero{background:#6c757d}
 /* ── module tabs ── */
 .mod-tabs{display:flex;gap:0;border-bottom:2px solid #eee;background:#fff;position:sticky;top:52px;z-index:100;padding:0 1rem}
-.mod-tab{padding:12px 20px;font-size:13px;font-weight:500;border:none;background:none;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
-.mod-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a}
+.mod-tab{padding:14px 22px;font-size:15px;font-weight:600;border:none;background:none;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
+.mod-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;background:#f5f3ee;font-weight:700}
+.mod-tab:hover{background:#faf9f6;color:#222}
 /* ── planning CSS ── */
 .plan-wrap{display:flex;height:calc(100vh - 108px);overflow:hidden}
 .plan-list{width:340px;min-width:260px;border-right:1px solid #e5e5e5;overflow-y:auto;background:#fff;flex-shrink:0}
@@ -252,8 +253,8 @@ textarea{resize:vertical;min-height:80px}
   <!-- module tabs -->
   <div class="mod-tabs">
     <button class="mod-tab active" id="mtab-activites" onclick="switchModuleTab('activites')">🎯 Activités</button>
-    <button class="mod-tab" id="mtab-planning" onclick="switchModuleTab('planning')">📅 Planning / Fiches</button>
-    <button class="mod-tab" id="mtab-campagnes" onclick="switchModuleTab('campagnes')">📅 Calendrier</button>
+    <button class="mod-tab" id="mtab-planning" onclick="switchModuleTab('planning')">📋 Planning et fiches</button>
+    <button class="mod-tab" id="mtab-campagnes" onclick="switchModuleTab('campagnes')">📅 Calendrier d'inscriptions</button>
   </div>
 
   <!-- ═══════════════ MODULE ACTIVITÉS ═══════════════ -->
@@ -267,6 +268,11 @@ textarea{resize:vertical;min-height:80px}
           <button class="btn btn-primary" onclick="openCreate()">+ Nouvelle activité</button>
         </div>
       </div>
+      <div class="ft-intro"><span class="ico">🎯</span><div><strong>Ici tu crées et tu suis les activités.</strong> Chaque activité avance en suivant ces étapes :
+        <div class="ft-legende"><span>1. ✏️ Brouillon</span><span>→ 2. 📢 Publié</span><span>→ 3. 🔒 Complet</span><span>→ 4. ✅ Réalisé</span></div>
+        <ul><li>Pour commencer : clique sur <strong>+ Nouvelle activité</strong> et remplis le formulaire.</li>
+        <li>Clique sur une carte pour ouvrir sa fiche : tu y vois les inscrits, la checklist et les boutons pour changer son statut.</li>
+        <li>Besoin d'un rappel ? Le bouton <strong>❓ Aide</strong>, en haut à droite, donne plus de détails.</li></ul></div></div>
       <div id="help-activites" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7">
         <div style="font-weight:700;margin-bottom:.5rem;font-size:14px">🎯 Comment utiliser cet onglet</div>
         <div style="display:grid;gap:.4rem">
@@ -355,7 +361,8 @@ textarea{resize:vertical;min-height:80px}
               <div>📁 <strong>Archives</strong> : les activités passées basculent automatiquement dans l'onglet Archives.</div>
             </div>
           </div>
-          <input class="plan-search" type="text" placeholder="Rechercher…" id="plan-search" oninput="searchVal=this.value;renderPlanList()">
+          <div style="font-size:13px;color:#555;line-height:1.5;margin-bottom:.5rem">📋 Choisis une activité dans la liste pour voir sa fiche : checklist de préparation et présences le jour J.</div>
+          <input class="plan-search" type="text" placeholder="Rechercher une activité par son nom…" id="plan-search" oninput="searchVal=this.value;renderPlanList()">
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:.4rem;font-size:12px">
             <span style="color:#888">Du</span>
             <input type="text" id="plan-periode-deb" placeholder="JJ.MM.AAAA" maxlength="10" style="width:95px;padding:3px 7px;border:1px solid #ddd;border-radius:6px;font-size:12px" oninput="applyPeriode()">
@@ -822,7 +829,7 @@ function renderFilters(){
 function renderGrid(){
   var list=actFilter==='tous'?activites:activites.filter(a=>a.categorie===actFilter);
   list=filterByPeriode(list);
-  if(!list.length){document.getElementById('act-grid').innerHTML='<div class="empty">Aucune activité</div>';return;}
+  if(!list.length){document.getElementById('act-grid').innerHTML='<div class="empty ft-vide"><span class="ico">🎯</span><strong>Aucune activité à afficher</strong>Clique sur « + Nouvelle activité » pour en créer une, ou efface la recherche et les filtres.</div>';return;}
   document.getElementById('act-grid').innerHTML=list.map(a=>{
     var allInsc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id);
     var nbConfirmes=allInsc.filter(i=>i.statut==='confirme').length;
@@ -1733,7 +1740,7 @@ function getPlanList(){
 function renderPlanList(){
   var list=getPlanList();
   var archiveStatuts=['realise','annule'];
-  if(!list.length){document.getElementById('plan-list-items').innerHTML='<div style="padding:2rem;text-align:center;color:#aaa;font-size:13px">Aucune activité</div>';return;}
+  if(!list.length){document.getElementById('plan-list-items').innerHTML='<div class="ft-vide"><span class="ico">📋</span><strong>Aucune activité dans cette liste</strong>Les activités créées dans l’onglet Activités apparaissent ici. Les activités passées sont dans « Archives ».</div>';return;}
   document.getElementById('plan-list-items').innerHTML=list.map(a=>{
     var isArch=archiveStatuts.includes(a.statut);
     var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id).length;
@@ -1916,7 +1923,7 @@ function campRenderMetrics(){
 
 function campRenderCampaigns(){
   var list=document.getElementById('camp-campaigns-list');
-  if(!campaigns.length){list.innerHTML='<div style="text-align:center;padding:2.5rem;color:#888;font-size:13px">Aucune campagne créée</div>';return;}
+  if(!campaigns.length){list.innerHTML='<div class="ft-vide"><span class="ico">📅</span><strong>Aucun calendrier d’inscriptions pour le moment</strong>Un calendrier regroupe plusieurs activités et génère un lien à envoyer aux familles. Clique sur « Nouveau calendrier » pour commencer.</div>';return;}
   list.innerHTML=[].concat(campaigns).sort(function(a,b){return b.id-a.id;}).map(function(c){
     var badgeColor={brouillon:'#f5f5f3',pret:'#faeeda',envoye:'#eaf3de',archive:'#eee'}[c.statut]||'#eee';
     var badgeTxt={brouillon:'Brouillon',pret:'Prêt à envoyer',envoye:'Envoyé',archive:'Archivé'}[c.statut]||c.statut;

@@ -339,7 +339,14 @@ function doLogout(){
         <button class="btn btn-outline btn-sm" onclick="toggleHelp('help-dashboard')" style="font-size:12px">&#x2753; Aide</button>
       </div>
       <div id="help-dashboard" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x1F3E0; Tableau de bord &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CA; <strong>M&eacute;triques</strong> : chiffres cl&eacute;s en haut (activit&eacute;s, inscriptions, budget). Cliquez sur une carte pour le d&eacute;tail.</div><div style="padding:2px 0">&#x26A1; <strong>Points d'attention</strong> : alertes automatiques &mdash; activit&eacute;s sans inscrits, pr&eacute;sences manquantes, etc.</div><div style="padding:2px 0">&#x26A1; <strong>Actions rapides</strong> : acc&egrave;s direct aux modules les plus utilis&eacute;s.</div><div style="padding:2px 0">&#x1F4C5; <strong>P&eacute;riode</strong> : s&eacute;lecteur en haut pour filtrer par ann&eacute;e. &#x2699;&#xFE0F; pour g&eacute;rer les p&eacute;riodes.</div><div style="padding:2px 0">&#x1F517; <strong>Navigation</strong> : menu &agrave; gauche (&#x2630;) pour tous les modules.</div></div></div>
-      <div class="page-sub">Année 2025–2026 · Dernière mise à jour : <span id="last-update">—</span></div>
+      <div class="page-sub">Dernière mise à jour : <span id="last-update">—</span></div>
+      <div class="ft-intro" style="margin-top:12px"><span class="ico">🏠</span><div><strong>Bienvenue sur le tableau de bord.</strong> C'est la page de départ : elle te montre en un coup d'œil où en est Fri-Time.
+        <ul>
+          <li><strong>⚡ Points d'attention</strong> : ce qui demande une action de ta part (par exemple une demande d'accès à valider).</li>
+          <li><strong>Les boutons de raccourci</strong> : ils t'emmènent directement vers les inscriptions, les incidents ou le budget.</li>
+          <li><strong>Les tableaux</strong> : activités, inscriptions et budget de la période choisie ci-dessous.</li>
+        </ul>
+        Pour tout le reste, utilise le menu à gauche. Sur téléphone, c'est le bouton ☰ en haut.</div></div>
     </div>
 
     <!-- Sélecteur période -->
@@ -693,7 +700,7 @@ function render(){
       '<div style="width:60px;height:4px;background:#eee;border-radius:20px;overflow:hidden;margin-top:3px">'+
       '<div style="width:'+pct+'%;height:4px;background:#275a0a;border-radius:20px"></div></div></td>'+
       '<td><span class="badge badge-'+(a.statut||"idee")+'">'+(STATUT[a.statut]||a.statut)+'</span></td></tr>';
-  }).join("")||'<tr><td colspan="5" style="text-align:center;color:#bbb;padding:1.5rem">Aucune activité confirmée</td></tr>';
+  }).join("")||'<tr><td colspan="5" class="ft-vide"><span class="ico">🎯</span><strong>Aucune activité confirmée pour cette période</strong>Les activités validées par le comité apparaîtront ici. Tu peux les créer dans le module Activités.</td></tr>';
 
   // Budget
   var pct2=entrees>0?Math.round(depenses/entrees*100):0;
@@ -723,7 +730,7 @@ function render(){
       '<div style="color:#eee;font-size:16px">|</div>'+
       '<div class="insc-stat"><div class="insc-stat-val" style="color:#aaa">'+places+'</div><div class="insc-stat-lbl">Places</div></div>'+
       '</div></div>';
-  }).join(""):'<div style="text-align:center;padding:1.5rem;color:#bbb;font-size:13px">Aucune inscription</div>';
+  }).join(""):'<div class="ft-vide"><span class="ico">📋</span><strong>Aucune inscription pour cette période</strong>Les inscriptions des familles apparaîtront ici dès qu’elles auront rempli le formulaire.</div>';
 
   // Prestataires
   document.getElementById("prestataires-list").innerHTML=prestActifs.slice(0,5).map(function(p){
@@ -732,7 +739,7 @@ function render(){
     return '<div class="prest-item"><div class="prest-avatar">'+(ini(nom).toUpperCase()||"?")+'</div>'+
       '<div style="flex:1"><div class="prest-name">'+nom+'</div><div class="prest-sub">'+contact+'</div></div>'+
       '<span class="prest-act">'+(p.cat||p.type||"")+'</span></div>';
-  }).join("")||'<div style="text-align:center;padding:1.5rem;color:#bbb;font-size:13px">Aucun prestataire actif</div>';
+  }).join("")||'<div class="ft-vide"><span class="ico">🤝</span><strong>Aucun prestataire actif</strong>Ajoute-les dans le module Prestataires.</div>';
 
   // Alertes
   var alertes=[];
@@ -769,7 +776,7 @@ function render(){
       '<div style="flex:1"><div class="alert-title">'+a.titre+'</div><div class="alert-sub">'+a.sub+'</div></div>'+
       (a.date?'<span class="alert-date">'+a.date+'</span>':'')+
       '</div>';
-  }).join(""):'<div style="text-align:center;padding:1.5rem;color:#bbb;font-size:13px">Aucun point d attention</div>';
+  }).join(""):'<div class="ft-vide"><span class="ico">✅</span><strong>Tout est en ordre</strong>Il n’y a rien à traiter pour le moment.</div>';
 }
 
 function updateTimestamp(){
