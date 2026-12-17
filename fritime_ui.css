@@ -45,3 +45,10 @@ h1,.page-title{font-size:22px!important;font-weight:700!important;line-height:1.
 .header{margin-bottom:1.5rem}
 .page-head h1{font-size:22px!important}
 .subtitle,.page-sub{font-size:13px;color:#777}
+
+/* ===== Bouton ☰ toujours visible ===== */
+body .ft-topbar .ft-menu-btn{display:flex!important}
+@media(min-width:769px){
+  html.ft-sb-hidden .ft-sb{display:none!important}
+  html.ft-sb-hidden .main-wrap{margin-left:0!important}
+}
