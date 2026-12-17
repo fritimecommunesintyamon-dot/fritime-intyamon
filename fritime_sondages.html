@@ -250,9 +250,10 @@ function doLogout(){
 <div class="container">
 
 <div class="header">
-  <div><h1>Sondages de satisfaction</h1><div class="subtitle">Suivi des retours des familles — Fri-Time</div></div>
+  <div><h1>Sondages de satisfaction</h1><div class="subtitle">Savoir ce que les familles ont pensé des activités</div></div>
   <div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-sondages')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openSend()">+ Envoyer un sondage</button></div>
 </div>
+<div class="ft-intro"><span class="ico">😊</span><div><strong>Ici tu demandes l'avis des familles après une activité.</strong><ul><li>Clique sur <strong>+ Envoyer un sondage</strong>, choisis l'activité : un e-mail avec un petit questionnaire part vers les parents des enfants inscrits.</li><li>Les réponses arrivent dans le tableau. Clique sur une ligne pour lire les notes et les commentaires.</li><li>Utilise les résultats pour améliorer les prochaines activités.</li></ul></div></div>
 <div id="help-sondages" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x2B50; Module Sondages &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : recueillir les retours des parents apr&egrave;s chaque activit&eacute;.</div><div style="padding:2px 0">&#x1F4E7; <strong>Envoyer</strong> : <em>+ Envoyer un sondage</em> &rarr; choisissez activit&eacute; et destinataires. Email envoy&eacute; automatiquement.</div><div style="padding:2px 0">&#x1F4CA; <strong>R&eacute;sultats</strong> : cliquez sur un sondage &rarr; taux de r&eacute;ponse, notes, commentaires.</div><div style="padding:2px 0">&#x1F4C8; <strong>Am&eacute;lioration</strong> : utilisez les r&eacute;sultats pour identifier les points forts et axes d'am&eacute;lioration.</div></div></div>
 <div class="metrics" id="metrics"></div>
 
@@ -332,7 +333,7 @@ function renderMetrics(){
 
 function renderTable(){
   const tb=document.getElementById("tbody");
-  if(!sondages.length){tb.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucun sondage</td></tr>`;return;}
+  if(!sondages.length){tb.innerHTML=`<tr><td colspan="7" class="ft-vide"><span class="ico">😊</span><strong>Aucun sondage envoyé pour l\'instant</strong>Après une activité, clique sur « + Envoyer un sondage » pour recueillir l\'avis des familles.</td></tr>`;return;}
   tb.innerHTML=sondages.map(s=>{
     const rep=(s.participants||[]).filter(p=>p.repondu).length;
     const tot=(s.participants||[]).length;
@@ -513,7 +514,7 @@ function openResults(id){
         <span style="font-size:20px">${SMILEYS[(p.note||1)-1]}</span>
       </div>
       ${p.comment?`<div class="reponse-comment">"${p.comment}"</div>`:`<div style="font-size:12px;color:#bbb;font-style:italic">Aucun commentaire</div>`}
-    </div>`).join(""):`<div style="text-align:center;padding:1.5rem;color:#bbb;font-size:13px">Aucune réponse pour l'instant</div>`}
+    </div>`).join(""):`<div class="ft-vide"><span class="ico">⏳</span><strong>Aucune réponse pour l'instant</strong>Les familles ont un peu de temps pour répondre. Les réponses apparaîtront ici.</div>`}
     ${(s.participants||[]).filter(p=>!p.repondu).length?`
       <div style="margin-top:12px;padding:10px 12px;background:#faeeda;border-radius:8px;font-size:12px;color:#633806">
         ⏳ En attente : ${(s.participants||[]).filter(p=>!p.repondu).map(p=>p.nom).join(", ")}
