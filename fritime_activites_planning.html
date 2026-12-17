@@ -481,6 +481,7 @@ textarea{resize:vertical;min-height:80px}
         <div class="sec"><label>Titre *</label><input id="f-titre" placeholder="Nom de l'activité"></div>
         <div class="sec"><label>Date *</label><input type="date" id="f-date"></div>
       </div>
+      <div class="sec"><label>⏰ Date limite d'inscription</label><input type="date" id="f-limite"><div style="font-size:12px;color:#888;margin-top:3px">Après cette date, tu pourras lancer la sélection des participants.</div></div>
       <div class="fg">
         <div class="sec"><label>Heure début</label><input type="time" id="f-hdeb"></div>
         <div class="sec"><label>Heure fin</label><input type="time" id="f-hfin"></div>
@@ -854,6 +855,7 @@ function renderGrid(){
       </div>
       <div class="card-meta">
         <span>📅 ${fd(a.date)}${a.heureDebut?' · '+fh(a.heureDebut)+(a.heureFin?' → '+fh(a.heureFin):''):''}</span>
+        ${a.dateLimite?`<span>⏰ Inscriptions jusqu'au ${fd(a.dateLimite)}</span>`:''}
         ${a.lieu?`<span>📍 ${esc(a.lieu)}</span>`:''}
         ${a.responsable_nom?`<span>👤 ${esc(a.responsable_nom)}</span>`:''}
         ${(a.ageMin||a.ageMax)?`<span>👶 ${a.ageMin||'?'}–${a.ageMax||'?'} ans</span>`:''}
@@ -881,6 +883,7 @@ function openCreate(editing){
     if(a){
       document.getElementById('f-titre').value=a.nom||'';
       document.getElementById('f-date').value=a.date||'';
+      document.getElementById('f-limite').value=a.dateLimite||'';
       document.getElementById('f-hdeb').value=a.heureDebut||'';
       document.getElementById('f-hfin').value=a.heureFin||'';
       document.getElementById('f-lieu').value=a.lieu||'';
@@ -917,6 +920,7 @@ function openCreate(editing){
   } else {
     document.getElementById('f-titre').value='';
     document.getElementById('f-date').value='';
+    document.getElementById('f-limite').value='';
     document.getElementById('f-hdeb').value='';
     document.getElementById('f-hfin').value='';
     document.getElementById('f-lieu').value='';
@@ -1099,6 +1103,7 @@ async function saveActivite(){
   errBox.style.display='none';
   var data={
     nom:nom,date:date,
+    date_limite:document.getElementById('f-limite').value||null,
     heure_debut:document.getElementById('f-hdeb').value||null,
     heure_fin:document.getElementById('f-hfin').value||null,
     lieu:document.getElementById('f-lieu').value.trim()||null,
