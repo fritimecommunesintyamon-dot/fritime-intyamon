@@ -323,7 +323,7 @@ function doLogout(){
   <div class="section">
     <div class="section-header"><span class="section-title">Détail des entrées</span></div>
     <table>
-      <thead><tr><th>Source</th><th>Description</th><th class="right">Montant prévu</th><th class="right">Montant reçu</th><th>Statut</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Source</th><th>Description</th><th class="right">Montant prévu</th><th class="right">Montant reçu</th><th>Statut</th><th></th></tr></thead>
       <tbody id="entrees-tbody"></tbody>
     </table>
   </div>
@@ -337,7 +337,7 @@ function doLogout(){
   <div class="section">
     <div class="section-header"><span class="section-title">Toutes les dépenses</span></div>
     <table>
-      <thead><tr><th>Description</th><th>Activité</th><th class="right">Prévisionnel</th><th class="right">Réel</th><th class="right">Réalisé</th><th>Facturé à</th><th></th></tr></thead>
+      <thead><tr><th>Date</th><th>Description</th><th>Activité</th><th class="right">Prévisionnel</th><th class="right">Réel</th><th class="right">Réalisé</th><th>Facturé à</th><th></th></tr></thead>
       <tbody id="dep-tbody"></tbody>
     </table>
   </div>
@@ -377,6 +377,10 @@ function doLogout(){
       <option value="2025-2026">2025–2026</option>
       <option value="2026-2027">2026–2027</option>
     </select>
+  </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Date exacte</label><input class="fi" type="date" id="e-date" /></div>
+    <div class="fg"><label class="fl">Référence / justificatif</label><input class="fi" id="e-ref" placeholder="Ex: n° de virement, facture..." /></div>
   </div>
   <div class="fg"><label class="fl">Notes</label><input class="fi" id="e-notes" placeholder="Remarques..." /></div>
   <div class="mf">
@@ -422,6 +426,10 @@ function doLogout(){
       </select>
     </div>
   </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Date exacte</label><input class="fi" type="date" id="d-date" /></div>
+    <div class="fg"><label class="fl">Référence / justificatif</label><input class="fi" id="d-ref" placeholder="Ex: n° de facture, ticket..." /></div>
+  </div>
   <div class="fg"><label class="fl">Notes</label><input class="fi" id="d-notes" placeholder="Remarques..." /></div>
   <div class="mf">
     <div><button class="btn btn-danger btn-sm" id="d-del-btn" style="display:none" onclick="deleteDepense()">Supprimer</button></div>
@@ -439,6 +447,11 @@ let entrees=[];
 let depenses=[];
 let nEntree=5,nDepense=6,editEntreeId=null,editDepenseId=null;
 
+function fmtDateBudget(v){
+  if(!v)return '<span style="color:#bbb">—</span>';
+  var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m?m[3]+"."+m[2]+"."+m[1]:String(v);
+}
 function getAnnee(){return document.getElementById("annee-select").value;}
 function memeAnnee(x,annee){return String(x&&x.annee!=null?x.annee:"").trim().replace(/[–—]/g,"-")===String(annee).trim().replace(/[–—]/g,"-");}
 function afficherAnnee(annee){
@@ -565,10 +578,11 @@ function renderEntrees(){
       <div class="card-stat-sub">prévu : ${chf(v.prevu)}</div>
     </div>`).join("");
   const tbody=document.getElementById("entrees-tbody");
-  if(!E.length){tbody.innerHTML=`<tr><td colspan="6" style="text-align:center;padding:2rem;color:#888">Aucune entrée</td></tr>`;return;}
+  if(!E.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune entrée</td></tr>`;return;}
   tbody.innerHTML=E.map(e=>`<tr>
+    <td style="white-space:nowrap">${fmtDateBudget(e.date_mouvement)}</td>
     <td><span class="badge badge-commune">${e.source}</span></td>
-    <td>${e.desc||"—"}</td>
+    <td>${e.desc||"—"}${e.reference?`<div style="font-size:11px;color:#888">Réf. : ${e.reference}</div>`:""}</td>
     <td class="right">${chf(e.prevu)}</td>
     <td class="right ${e.recu>0?"positive":""}">${chf(e.recu)}</td>
     <td><span class="badge ${e.statut==="recu"?"badge-realise":e.statut==="partiel"?"badge-reel":"badge-prevu"}">${e.statut==="recu"?"Reçu":e.statut==="partiel"?"Partiel":"Prévu"}</span></td>
@@ -580,9 +594,10 @@ function renderDepenses(){
   const annee=getAnnee();
   const D=depenses.filter(d=>memeAnnee(d,annee));
   const tbody=document.getElementById("dep-tbody");
-  if(!D.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune dépense</td></tr>`;return;}
+  if(!D.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:2rem;color:#888">Aucune dépense</td></tr>`;return;}
   const rows=D.map(d=>`<tr>
-    <td style="font-weight:500">${d.desc}</td>
+    <td style="white-space:nowrap">${fmtDateBudget(d.date_mouvement)}</td>
+    <td style="font-weight:500">${d.desc}${d.reference?`<div style="font-size:11px;color:#888;font-weight:400">Réf. : ${d.reference}</div>`:""}</td>
     <td style="color:#888;font-size:12px">${d.activite||"Frais généraux"}</td>
     <td class="right">${chf(d.prevu)}</td>
     <td class="right">${chf(d.reel)}</td>
@@ -593,7 +608,7 @@ function renderDepenses(){
   const totP=D.reduce((s,d)=>s+(d.prevu||0),0);
   const totR=D.reduce((s,d)=>s+(d.reel||0),0);
   const totRl=D.reduce((s,d)=>s+(d.realise||0),0);
-  tbody.innerHTML=rows+`<tr class="total-row"><td colspan="2">Total</td><td class="right">${chf(totP)}</td><td class="right">${chf(totR)}</td><td class="right">${chf(totRl)}</td><td colspan="2"></td></tr>`;
+  tbody.innerHTML=rows+`<tr class="total-row"><td colspan="3">Total</td><td class="right">${chf(totP)}</td><td class="right">${chf(totR)}</td><td class="right">${chf(totRl)}</td><td colspan="2"></td></tr>`;
 }
 
 // Entrée CRUD
@@ -601,7 +616,7 @@ function openEntree(){
   editEntreeId=null;
   document.getElementById("entree-modal-title").textContent="Nouvelle entrée";
   document.getElementById("e-del-btn").style.display="none";
-  ["e-desc","e-notes"].forEach(id=>document.getElementById(id).value="");
+  ["e-desc","e-notes","e-date","e-ref"].forEach(id=>document.getElementById(id).value="");
   ["e-prevu","e-recu"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("e-source").selectedIndex=0;
   document.getElementById("e-statut").selectedIndex=0;
@@ -620,6 +635,8 @@ function openEntreeEdit(id){
   document.getElementById("e-recu").value=e.recu||"";
   document.getElementById("e-annee").value=e.annee;
   document.getElementById("e-notes").value=e.notes||"";
+  document.getElementById("e-date").value=e.date_mouvement||"";
+  document.getElementById("e-ref").value=e.reference||"";
   document.getElementById("mEntree").style.display="flex";
 }
 function closeMEntree(){document.getElementById("mEntree").style.display="none";}
@@ -650,6 +667,11 @@ async function deleteDepense(){if(confirm("Supprimer cette dépense ?")){
 
 async function saveEntree(){
   const data={source:document.getElementById("e-source").value,description:document.getElementById("e-desc").value.trim(),prevu:parseFloat(document.getElementById("e-prevu").value)||0,recu:parseFloat(document.getElementById("e-recu").value)||0,statut:document.getElementById("e-statut").value,annee:document.getElementById("e-annee").value,notes:document.getElementById("e-notes").value.trim()};
+  var _oe=editEntreeId?entrees.find(x=>x.id===editEntreeId):null;
+  [["date_mouvement","e-date"],["reference","e-ref"]].forEach(function(f){
+    var v=document.getElementById(f[1]).value.trim();
+    if(v)data[f[0]]=v;else if(_oe&&_oe[f[0]])data[f[0]]=null;
+  });
   if(typeof FriDB==="undefined"){alert("La base de données n'est pas disponible. Rechargez la page et réessayez.");return;}
   var btnE=document.querySelector("#mEntree .btn-primary");if(btnE)btnE.disabled=true;
   try{
@@ -685,7 +707,7 @@ function openDepense(){
   editDepenseId=null;
   document.getElementById("dep-modal-title").textContent="Nouvelle dépense";
   document.getElementById("d-del-btn").style.display="none";
-  ["d-desc","d-notes"].forEach(id=>document.getElementById(id).value="");
+  ["d-desc","d-notes","d-date","d-ref"].forEach(id=>document.getElementById(id).value="");
   ["d-prevu","d-reel","d-realise"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("d-activite").selectedIndex=0;
   document.getElementById("d-type").selectedIndex=0;
@@ -712,11 +734,18 @@ function openDepenseEdit(id){
   document.getElementById("d-facture").value=d.facture;
   document.getElementById("d-annee").value=d.annee;
   document.getElementById("d-notes").value=d.notes||"";
+  document.getElementById("d-date").value=d.date_mouvement||"";
+  document.getElementById("d-ref").value=d.reference||"";
   document.getElementById("mDepense").style.display="flex";
 }
 function closeMDepense(){document.getElementById("mDepense").style.display="none";}
 async function saveDepense(){
   const data={description:document.getElementById("d-desc").value.trim(),activite:document.getElementById("d-activite").value,prevu:parseFloat(document.getElementById("d-prevu").value)||0,reel:parseFloat(document.getElementById("d-reel").value)||0,realise:parseFloat(document.getElementById("d-realise").value)||0,type:document.getElementById("d-type").value,facture:document.getElementById("d-facture").value,annee:document.getElementById("d-annee").value,notes:document.getElementById("d-notes").value.trim()};
+  var _od=editDepenseId?depenses.find(x=>x.id===editDepenseId):null;
+  [["date_mouvement","d-date"],["reference","d-ref"]].forEach(function(f){
+    var v=document.getElementById(f[1]).value.trim();
+    if(v)data[f[0]]=v;else if(_od&&_od[f[0]])data[f[0]]=null;
+  });
   if(typeof FriDB==="undefined"){alert("La base de données n'est pas disponible. Rechargez la page et réessayez.");return;}
   var btnD=document.querySelector("#mDepense .btn-primary");if(btnD)btnD.disabled=true;
   try{
