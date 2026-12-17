@@ -544,7 +544,7 @@ function renderTable(){
     }
     var estTerminee=t.statut==='terminee'||t.statut==='archivee'||t.statut==='done';
     html+=`<tr style="${estTerminee?'opacity:0.55;':''}">
-      <td onclick="openDetail(${t.id})" style="cursor:pointer"><div style="font-weight:500${estTerminee?';text-decoration:line-through;color:#999':''}">${t.titre}</div>${t.desc?`<div style="font-size:12px;color:#888;margin-top:2px">${t.desc.substring(0,60)}${t.desc.length>60?'…':''}</div>`:''}</td>
+      <td onclick="openDetail(${t.id})" style="cursor:pointer"><div style="font-weight:500${estTerminee?';text-decoration:line-through;color:#999':''}">${t.titre}</div>${t.desc?`<div style="font-size:12px;color:#888;margin-top:2px">${t.desc.substring(0,60)}${t.desc.length>60?'…':''}</div>`:''}${t.notes?`<div style="font-size:12.5px;color:#222;background:#fff8d6;border-left:4px solid #e0a800;border-radius:4px;padding:4px 8px;margin-top:5px;white-space:pre-wrap">📝 ${escHtml(t.notes)}</div>`:''}</td>
       <td onclick="openDetail(${t.id})" style="cursor:pointer">${t.assignee?`<div style="display:flex;align-items:center;gap:6px"><div class="avatar-sm">${ini(t.assignee)}</div><span style="font-size:12px">${t.assignee}</span></div>`:'<span style="color:#bbb;font-size:12px">—</span>'}</td>
       <td onclick="openDetail(${t.id})" style="cursor:pointer">${t.activite?`<span class="act-badge">${ACTES[t.activite]}</span>`:'<span style="color:#bbb;font-size:12px">—</span>'}</td>
       <td onclick="openDetail(${t.id})" style="cursor:pointer"><span class="${prioCls(t.priorite)}">${prioLabel(t.priorite)}</span></td>
@@ -568,6 +568,7 @@ function renderKanban(){
       <div class="kanban-body">
         ${cards.length?cards.map(t=>`<div class="kanban-card" onclick="openDetail(${t.id})">
           <div class="kanban-card-title">${t.titre}</div>
+          ${t.notes?`<div style="font-size:11.5px;color:#222;background:#fff8d6;border-left:3px solid #e0a800;border-radius:4px;padding:3px 6px;margin-top:5px;white-space:pre-wrap">📝 ${escHtml(t.notes.length>90?t.notes.substring(0,90)+'…':t.notes)}</div>`:''}
           ${t.assignee?`<div style="display:flex;align-items:center;gap:4px;margin-top:4px"><div class="avatar-sm">${ini(t.assignee)}</div><span style="font-size:11px;color:#888">${t.assignee.split(' ')[0]}</span></div>`:''}
           ${t.dateLimite?`<div style="font-size:11px;margin-top:4px" class="${isOverdue(t.dateLimite)&&s!=='terminee'&&s!=='archivee'?'overdue':''}">📅 ${fmtDate(t.dateLimite)}</div>`:''}
           ${t.activite?`<div style="font-size:11px;color:#888;margin-top:3px">🔗 ${ACTES[t.activite]}</div>`:''}
@@ -640,7 +641,7 @@ function renderDet(){
       <div><div class="dl">Activité liée</div><div class="dv">${t.activite?`<span class="act-badge">${ACTES[t.activite]}</span>`:'—'}</div></div>
       <div><div class="dl">Date limite</div><div class="dv ${isOverdue(t.dateLimite)&&t.statut!=='terminee'?'overdue':''}">${t.dateLimite?fmtDate(t.dateLimite):'—'}</div></div>
     </div>
-    ${t.notes?`<div class="dl">Notes</div><div style="font-size:13px;background:#fafaf8;padding:8px 10px;border-radius:8px;margin-bottom:10px">${t.notes}</div>`:''}
+    ${t.notes?`<div style="background:#fff8d6;border:1px solid #f0d96b;border-left:5px solid #e0a800;border-radius:8px;padding:10px 12px;margin-bottom:12px"><div style="font-size:12px;font-weight:700;color:#7a5a00;margin-bottom:4px">📝 Note</div><div style="font-size:14px;color:#222;line-height:1.5;white-space:pre-wrap">${escHtml(t.notes)}</div></div>`:''}
     <div class="mf">
       <button class="btn btn-sm" onclick="openEdit(${t.id})">Modifier</button>
       <button class="btn btn-sm btn-primary" onclick="closeDetail()">Fermer</button>
