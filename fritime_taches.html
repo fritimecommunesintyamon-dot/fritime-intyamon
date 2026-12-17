@@ -98,7 +98,9 @@ textarea.fi{resize:vertical;min-height:60px}
 .modele-row.dragging{opacity:.4}
 .modele-row.drop-avant{box-shadow:inset 0 3px 0 #791f1f}
 .cat-header.drop-ici{background:#fcebeb;box-shadow:inset 0 0 0 2px #791f1f}
-.cat-header{padding:7px 16px;background:#f7f6f2;border-bottom:1px solid #eee;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:700;color:#791f1f;text-transform:uppercase;letter-spacing:.03em}
+.cat-header{padding:9px 16px 9px 26px;background:#fcebeb;border-left:5px solid #791f1f;border-bottom:1px solid #f0cfcf;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:15px;font-weight:700;color:#791f1f}
+.cat-header.sans{background:#f1efea;border-left-color:#999;border-bottom-color:#e5e3dd;color:#666;font-weight:600}
+.cat-header .role-count{font-size:11px;font-weight:500;background:#fff;color:#791f1f}
 .modele-actions{display:flex;gap:4px;flex-shrink:0}
 </style>
   <script src="fritime_data.js"></script>
@@ -1007,7 +1009,7 @@ function renderModeles(){
               '<button class="btn btn-sm" onclick="supprimerCategorie('+ri+','+g.ci+')" title="Supprimer la catégorie" style="color:#c0392b">🗑</button>'+
             '</div></div>';
         } else if(cats.length){
-          entete = '<div class="cat-header" ondragover="dragSurEntete(event,'+ri+')" ondragleave="dragQuitte(event)" ondrop="dragDepotEntete(event,'+ri+',-1)"><div>Sans catégorie <span class="role-count">'+g.items.length+'</span></div></div>';
+          entete = '<div class="cat-header sans" ondragover="dragSurEntete(event,'+ri+')" ondragleave="dragQuitte(event)" ondrop="dragDepotEntete(event,'+ri+',-1)"><div>Sans catégorie <span class="role-count">'+g.items.length+'</span></div></div>';
         }
         var lignes = g.items.length
           ? g.items.map(function(m, idx){ return htmlMission(m, idx, g.items.length); }).join('')
