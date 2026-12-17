@@ -180,92 +180,64 @@ const FriAuth = {
   },
 
   // ─────────────────────────────────────────────
-  // DROITS PAR RÔLE (qui peut modifier / supprimer quoi)
+  // DROITS : tout le monde modifie tout, sauf :
+  //  - supprimer une activité            → président/e et vice-président/e
+  //  - gérer le module Inscriptions      → président/e et vice-président/e
+  //    (enfants, inscriptions, sélection, règlement, rappels). Les présences restent ouvertes à tous.
+  //  - gérer les accès (comptes)         → président/e et vice-président/e
   // ─────────────────────────────────────────────
-  // Le président et la vice-présidence peuvent tout faire.
-  // Les autres rôles modifient uniquement leur domaine. Tout le monde peut consulter.
-  DOMAINES: [
-    { mot: "trésor",          tables: ["entrees_budget", "depenses_budget"] },
-    { mot: "secrétaire",      tables: ["documents", "contacts", "taches", "incidents", "sondages", "idees"] },
-    { mot: "responsable activit", tables: ["activites", "campagnes", "taches", "idees", "prestataires"], cles: ["checklist_template"] },
-    { mot: "communication",   tables: ["documents", "contacts", "sondages", "campagnes", "idees"] },
-    { mot: "responsable inscriptions", tables: ["enfants", "inscriptions", "sondages", "campagnes"], cles: ["confirmation_rappels"] },
-    { mot: "prestataires",    tables: ["prestataires", "idees"] },
-  ],
+  TABLES_INSCRIPTIONS: ["enfants", "inscriptions"],
+  CLES_INSCRIPTIONS: ["regles_inscription", "conditions_participation", "confirmation_rappels"],
 
-  // Page → tables qu'elle gère. « souple » = la page garde des actions ouvertes à tous (présences, incident, statut d'une tâche, idée, vote)
-  PAGES: {
-    "fritime_activites_planning.html":   { tables: ["activites", "campagnes"], souple: true },
-    "fritime_enfants_inscriptions.html": { tables: ["enfants", "inscriptions"], souple: true },
-    "fritime_taches.html":               { tables: ["taches"], souple: true },
-    "fritime_comite.html":               { tables: ["membres", "comptes"], souple: false },
-    "fritime_sondages.html":             { tables: ["sondages"], souple: false },
-    "fritime_budget.html":               { tables: ["entrees_budget", "depenses_budget"], souple: false },
-    "fritime_contacts.html":             { tables: ["contacts"], souple: false },
-    "fritime_prestataires.html":         { tables: ["prestataires"], souple: false },
-    "fritime_idees.html":                { tables: ["idees", "prestataires"], souple: true },
-    "fritime_documents.html":            { tables: ["documents"], souple: false },
-    "fritime_incidents.html":            { tables: ["incidents"], souple: true },
-  },
-
-  _domaine(user) {
-    const r = String((user && user.role) || "").toLowerCase();
-    const tables = new Set(), cles = new Set();
-    this.DOMAINES.forEach(d => { if (r.indexOf(d.mot) >= 0) { d.tables.forEach(t => tables.add(t)); (d.cles || []).forEach(c => cles.add(c)); } });
-    return { tables, cles };
-  },
-
-  // Peut-on écrire (créer / modifier / supprimer) dans cette table ?
   peutEcrire(table, method, body, filters) {
     const u = this.getUser();
     if (!u) return table === "comptes" && method === "POST"; // demande d'accès depuis la page de connexion
     if (u.droits === "president") return true;
-    const d = this._domaine(u);
+    if (table === "comptes") return false;
+    if (table === "activites" && method === "DELETE") return false;
+    if (this.TABLES_INSCRIPTIONS.includes(table)) {
+      // seule exception : cocher les présences le jour J
+      return table === "inscriptions" && method === "PATCH" && !!body && body.presence !== undefined;
+    }
     if (table === "parametres") {
       const cle = (body && body.cle) || (String(filters || "").match(/cle=eq\.([a-z_]+)/) || [])[1] || "";
-      return d.cles.has(cle);
+      return !this.CLES_INSCRIPTIONS.includes(cle);
     }
-    if (d.tables.has(table)) return true;
-    // Actions ouvertes à tous les membres
-    const cles = body && typeof body === "object" ? Object.keys(body) : [];
-    const seulement = (liste) => cles.length > 0 && cles.every(k => liste.includes(k));
-    if (table === "incidents" && method === "POST") return true;                                  // déclarer un incident
-    if (table === "taches" && method === "PATCH" && seulement(["statut", "notes", "updated_at"])) return true; // marquer une tâche terminée
-    if (table === "inscriptions" && method === "PATCH" && seulement(["presence", "statut"]) && body.presence !== undefined &&
-        (body.statut === undefined || ["present", "absent", "confirme"].includes(body.statut))) return true;  // présences
-    if (table === "idees" && method === "POST") return true;                                      // proposer une idée
-    if (table === "idees" && method === "PATCH" && seulement(["votes"])) return true;            // voter
-    return false;
+    return true;
   },
 
   // Appelé par FriDB avant chaque écriture. Bloque et prévient si le rôle n'a pas le droit.
   verifierEcriture(table, method, body, filters) {
     if (this.peutEcrire(table, method, body, filters)) return;
-    const u = this.getUser();
-    const msg = "⛔ Ton rôle (" + ((u && u.role) || "non connecté") + ") ne permet pas de modifier ou supprimer ici. " +
-      "Demande au président, à la vice-présidente ou à la personne responsable. Rien n'a été enregistré.";
+    const msg = "⛔ Cette action est réservée au président et à la vice-présidente " +
+      "(supprimer une activité, gérer les inscriptions ou les accès). Rien n'a été enregistré.";
     const now = Date.now();
     if (!this._lastRefus || now - this._lastRefus > 1500) { this._lastRefus = now; try { alert(msg); } catch (e) {} }
     throw new Error("Droit refusé : " + table + " " + method);
   },
 
-  // Masque les boutons de modification sur les pages où le rôle n'a aucun droit
+  // Masque les boutons réservés à la présidence
   appliquerDroits(user) {
+    if (!user || user.droits === "president") return;
     const page = window.location.pathname.split("/").pop();
-    const cfg = this.PAGES[page];
-    if (!cfg || !user || user.droits === "president") return;
-    const d = this._domaine(user);
-    if (cfg.tables.some(t => d.tables.has(t))) return;       // il a des droits sur cette page
     const st = document.createElement("style");
-    st.textContent =
-      ".ft-ro .btn-danger,.ft-ro [onclick*='delete'],.ft-ro [onclick*='Delete'],.ft-ro [onclick*='supprim'],.ft-ro [onclick*='Supprim'],.ft-ro [onclick*='edit'],.ft-ro [onclick*='Edit'],.ft-ro [onclick*='ban'],.ft-ro [onclick*='Ban'],.ft-ro [onclick*='retirer'],.ft-ro [onclick*='Retirer'],.ft-ro [onclick*='ouvrirSelection'],.ft-ro [onclick*='openAddInscription'],.ft-ro #btn-nouvel-enfant,.ft-ro [onclick*='regles'],.ft-ro [onclick*='conditions']{display:none!important}" +
-      (cfg.souple ? "" : ".ft-ro .btn-primary,.ft-ro [onclick*='openCreate'],.ft-ro [onclick*='openAdd'],.ft-ro [onclick*='openNew'],.ft-ro [onclick*='openSend']{display:none!important}");
+    let css = ".ft-ro [onclick*='deleteActivite']{display:none!important}";
+    if (page === "fritime_enfants_inscriptions.html") {
+      css += ".ft-ro .btn-primary,.ft-ro .btn-danger,.ft-ro #btn-nouvel-enfant,.ft-ro #header-actions," +
+        ".ft-ro [onclick*='ouvrirSelection'],.ft-ro [onclick*='openAdd'],.ft-ro [onclick*='openEnf'],.ft-ro [onclick*='delete'],.ft-ro [onclick*='supprim']," +
+        ".ft-ro [onclick*='regles'],.ft-ro [onclick*='conditions'],.ft-ro [onclick*='Ban'],.ft-ro [onclick*='ban'],.ft-ro [onclick*='setPhotoAccord']," +
+        ".ft-ro [onclick*='confirmerSelection'],.ft-ro [onclick*='runEnfSelection'],.ft-ro [onclick*='changeStatut']{display:none!important}";
+      this._bandeau("👁 <strong>Module réservé à la présidence :</strong> tu peux consulter les inscriptions et cocher les présences, mais pas les modifier.");
+    }
+    st.textContent = css;
     document.head.appendChild(st);
     document.body.classList.add("ft-ro");
+  },
+
+  _bandeau(html) {
     const bar = document.createElement("div");
     bar.style.cssText = "background:#fff8e1;border-bottom:1px solid #f0d78a;color:#664d03;padding:8px 16px;font-size:13px;text-align:center;font-family:inherit";
-    bar.innerHTML = "👁 <strong>Consultation :</strong> avec ton rôle (" + user.role + ") tu peux voir cette page" +
-      (cfg.souple ? ", mais seules certaines actions te sont ouvertes (présences, incident, tes tâches, idées)." : ", mais pas la modifier.");
+    bar.innerHTML = html;
     document.body.insertBefore(bar, document.body.firstChild);
   },
 
