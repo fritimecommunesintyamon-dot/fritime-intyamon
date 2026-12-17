@@ -302,8 +302,9 @@ function doLogout(){
   </div>
   <div style="display:flex;align-items:center;gap:10px">
     <select class="annee-select" id="annee-select" onchange="renderAll()">
-      <option value="2025-2026">Année 2025–2026</option>
-      <option value="2026-2027">Année 2026–2027</option>
+      <option value="2025">Année 2025</option>
+      <option value="2026">Année 2026</option>
+      <option value="2027">Année 2027</option>
     </select>
   </div>
 </div>
@@ -405,7 +406,7 @@ function doLogout(){
       </select>
     </div>
   </div>
-  <div class="fg"><label class="fl">Description</label><input class="fi" id="e-desc" placeholder="Ex: Subvention cantonale 2025-2026" /></div>
+  <div class="fg"><label class="fl">Description</label><input class="fi" id="e-desc" placeholder="Ex: Subvention cantonale 2026" /></div>
   <div class="fr">
     <div class="fg"><label class="fl">Montant prévu (CHF)</label><input class="fi" type="number" id="e-prevu" min="0" step="0.05" placeholder="0.00" /></div>
     <div class="fg"><label class="fl">Montant reçu (CHF)</label><input class="fi" type="number" id="e-recu" min="0" step="0.05" placeholder="0.00" /></div>
@@ -414,8 +415,9 @@ function doLogout(){
     <div style="background:#fff3cd;border:1px solid #ecd37a;border-radius:8px;padding:8px 10px;margin-bottom:6px;font-size:12px;line-height:1.5;color:#664d03">⚠️ <strong>Attention à l'année</strong> : vérifie toujours dans quelle année tu enregistres ce montant. Il ne comptera que dans l'année choisie.</div>
     <select class="fi" id="e-annee">
       <option value="">— Choisir l'année —</option>
-      <option value="2025-2026">2025–2026</option>
-      <option value="2026-2027">2026–2027</option>
+      <option value="2025">2025</option>
+      <option value="2026">2026</option>
+      <option value="2027">2027</option>
     </select>
   </div>
   <div class="fr">
@@ -463,8 +465,9 @@ function doLogout(){
     <div class="fg"><label class="fl">Année *</label>
       <select class="fi" id="d-annee">
         <option value="">— Choisir l'année —</option>
-        <option value="2025-2026">2025–2026</option>
-        <option value="2026-2027">2026–2027</option>
+        <option value="2025">2025</option>
+        <option value="2026">2026</option>
+        <option value="2027">2027</option>
       </select>
     </div>
   </div>
@@ -489,16 +492,18 @@ let entrees=[];
 let depenses=[];
 let nEntree=5,nDepense=6,editEntreeId=null,editDepenseId=null;
 
-var PERIODES={"2025-2026":"du 01.01.2025 au 31.12.2025","2026-2027":"du 01.01.2026 au 31.12.2026"};
-function libelleAnnee(v){return v+(PERIODES[v]?" ("+PERIODES[v]+")":"");}
+function libelleAnnee(v){var a=normAn(v);return a?"Année civile "+a+" (du 01.01."+a+" au 31.12."+a+")":String(v);}
 function appliquerLibellesAnnees(){
   ["annee-select","e-annee","d-annee"].forEach(function(id){
     var sel=document.getElementById(id);if(!sel)return;
     for(var i=0;i<sel.options.length;i++){
       var o=sel.options[i];
-      if(PERIODES[o.value])o.textContent=(id==="annee-select"?"Année ":"")+libelleAnnee(o.value);
+      if(normAn(o.value))o.textContent=libelleAnnee(o.value);
     }
   });
+  // Année affichée par défaut : l'année civile en cours
+  var cur=document.getElementById("annee-select");
+  if(cur){var y=String(new Date().getFullYear());for(var k=0;k<cur.options.length;k++){if(cur.options[k].value===y){cur.value=y;break;}}}
 }
 function fmtDateBudget(v){
   if(!v)return '<span style="color:#bbb">—</span>';
@@ -506,7 +511,8 @@ function fmtDateBudget(v){
   return m?m[3]+"."+m[2]+"."+m[1]:String(v);
 }
 function getAnnee(){return document.getElementById("annee-select").value;}
-function memeAnnee(x,annee){return String(x&&x.annee!=null?x.annee:"").trim().replace(/[–—]/g,"-")===String(annee).trim().replace(/[–—]/g,"-");}
+function normAn(v){var m=String(v==null?"":v).match(/\d{4}/);return m?m[0]:"";}
+function memeAnnee(x,annee){return normAn(x&&x.annee)===normAn(annee)&&normAn(annee)!=="";}
 function afficherAnnee(annee){
   var sel=document.getElementById("annee-select");
   if(!sel)return;
@@ -539,7 +545,7 @@ function reportAvant(annee){
   let r=0;
   for(let i=0;i<sel.options.length;i++){
     const a=sel.options[i].value;
-    if(a<annee)r+=soldeAnnee(a);
+    if(normAn(a)<normAn(annee))r+=soldeAnnee(a);
   }
   return Math.round(r*100)/100;
 }
@@ -706,7 +712,7 @@ function openEntreeEdit(id){
   document.getElementById("e-desc").value=e.desc||"";
   document.getElementById("e-prevu").value=e.prevu||"";
   document.getElementById("e-recu").value=e.recu||"";
-  document.getElementById("e-annee").value=e.annee;document.getElementById("e-annee").style.borderColor="";
+  document.getElementById("e-annee").value=normAn(e.annee);document.getElementById("e-annee").style.borderColor="";
   document.getElementById("e-notes").value=e.notes||"";
   document.getElementById("e-date").value=e.date_mouvement||"";
   document.getElementById("e-ref").value=e.reference||"";
@@ -807,7 +813,7 @@ function openDepenseEdit(id){
   document.getElementById("d-realise").value=d.realise||"";
   document.getElementById("d-type").value=d.type;
   document.getElementById("d-facture").value=d.facture;
-  document.getElementById("d-annee").value=d.annee;document.getElementById("d-annee").style.borderColor="";
+  document.getElementById("d-annee").value=normAn(d.annee);document.getElementById("d-annee").style.borderColor="";
   document.getElementById("d-notes").value=d.notes||"";
   document.getElementById("d-date").value=d.date_mouvement||"";
   document.getElementById("d-ref").value=d.reference||"";
