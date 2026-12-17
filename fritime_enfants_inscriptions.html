@@ -761,14 +761,31 @@ function imprimerPhotosNonAutorisees(){
   if(!refuses.length&&!inconnus.length){alert('Tous les enfants actifs ont une autorisation photo.');return;}
   var esc=function(t){return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');};
   var tri=function(a,b){return ((a.nom||'')+(a.prenom||'')).localeCompare((b.nom||'')+(b.prenom||''),'fr');};
+  var actsEnfant=function(e){
+    var arch=['realise','annule'];
+    var vus={},res=[];
+    inscriptions.filter(function(i){return (i.enfant_id==e.id||i.enfantId==e.id)&&["inscrit","selectionne","confirme","present"].includes(i.statut);}).forEach(function(i){
+      var aid=i.activiteId||i.activite_id;
+      var a=activites.find(function(x){return x.id==aid;});
+      if(!a||arch.includes(a.statut)||vus[a.id])return;
+      vus[a.id]=1;res.push(a);
+    });
+    res.sort(function(x,y){return String(x.date||'').localeCompare(String(y.date||''));});
+    return res;
+  };
   var bloc=function(titre,liste,couleur){
     if(!liste.length)return '';
-    return '<h2 style="border-left-color:'+couleur+'">'+titre+' <span class="n">'+liste.length+'</span></h2><table><thead><tr><th>Enfant</th><th>Âge</th><th>Commune</th></tr></thead><tbody>'+
-      liste.slice().sort(tri).map(function(e){var a=calcAgeFrom(e.ddn);return '<tr><td>'+esc(e.prenom)+' '+esc(e.nom)+'</td><td>'+(a!==null?a:esc(e.age))+' ans</td><td>'+esc(e.commune)+'</td></tr>';}).join('')+'</tbody></table>';
+    return '<h2 style="border-left-color:'+couleur+'">'+titre+' <span class="n">'+liste.length+'</span></h2><table><thead><tr><th>Enfant</th><th>Âge</th><th>Commune</th><th>Activités de la période en cours</th></tr></thead><tbody>'+
+      liste.slice().sort(tri).map(function(e){
+        var a=calcAgeFrom(e.ddn);
+        var acts=actsEnfant(e);
+        var cell=acts.length?acts.map(function(x){return esc(x.nom)+(x.date?' <span class="dt">('+esc(fmtDate(x.date))+')</span>':'');}).join('<br>'):'<span class="dt">Aucune activité confirmée</span>';
+        return '<tr><td>'+esc(e.prenom)+' '+esc(e.nom)+'</td><td>'+(a!==null?a:esc(e.age))+' ans</td><td>'+esc(e.commune)+'</td><td>'+cell+'</td></tr>';
+      }).join('')+'</tbody></table>';
   };
   var w=window.open('','_blank');
   if(!w){alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site.");return;}
-  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Photos non autorisées - Fri-Time Intyamon</title><style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:12px}h2{font-size:13pt;margin:18px 0 6px;padding:5px 10px;background:#f5f5f3;border-left:6px solid #791f1f;break-after:avoid;page-break-after:avoid}.n{font-size:10pt;font-weight:400;color:#555;margin-left:8px}table{width:100%;border-collapse:collapse;font-size:10.5pt}th{text-align:left;font-size:9pt;color:#555;border-bottom:1.5px solid #999;padding:3px 6px}td{padding:4px 6px;border-bottom:1px solid #eee}tr{break-inside:avoid;page-break-inside:avoid}</style></head><body><h1>Photos et vidéos : enfants à ne pas publier</h1><div class="sub">Fri-Time Intyamon · Enfants actifs · Imprimé le '+new Date().toLocaleDateString('fr-CH')+'</div>'+bloc('Photos refusées',refuses,'#c0392b')+bloc('Autorisation non renseignée',inconnus,'#b9650e')+'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Photos non autorisées - Fri-Time Intyamon</title><style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:12px}h2{font-size:13pt;margin:18px 0 6px;padding:5px 10px;background:#f5f5f3;border-left:6px solid #791f1f;break-after:avoid;page-break-after:avoid}.n{font-size:10pt;font-weight:400;color:#555;margin-left:8px}table{width:100%;border-collapse:collapse;font-size:10.5pt}th{text-align:left;font-size:9pt;color:#555;border-bottom:1.5px solid #999;padding:3px 6px}td{padding:4px 6px;border-bottom:1px solid #eee}tr{break-inside:avoid;page-break-inside:avoid}.dt{color:#666;font-size:9pt}</style></head><body><h1>Photos et vidéos : enfants à ne pas publier</h1><div class="sub">Fri-Time Intyamon · Enfants actifs · Imprimé le '+new Date().toLocaleDateString('fr-CH')+'</div>'+bloc('Photos refusées',refuses,'#c0392b')+bloc('Autorisation non renseignée',inconnus,'#b9650e')+'<script>window.onload=function(){window.print();}<\/script></body></html>');
   w.document.close();
 }
 async function setPhotoAccord(id,val){
