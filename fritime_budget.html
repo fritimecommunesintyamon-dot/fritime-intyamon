@@ -755,7 +755,8 @@ async function saveEntree(){
     if(v)data[f[0]]=v;else if(_oe&&_oe[f[0]])data[f[0]]=null;
   });
   if(typeof FriDB==="undefined"){alert("La base de données n'est pas disponible. Rechargez la page et réessayez.");return;}
-  var btnE=document.querySelector("#mEntree .btn-primary");if(btnE)btnE.disabled=true;
+  if(editEntreeId&&!confirm('Enregistrer les modifications de cette entrée ?\n\nLes anciennes informations seront remplacées.'))return;
+    var btnE=document.querySelector("#mEntree .btn-primary");if(btnE)btnE.disabled=true;
   try{
     if(editEntreeId){
       await FriDB.query("entrees_budget","PATCH",data,"?id=eq."+editEntreeId);
@@ -831,7 +832,8 @@ async function saveDepense(){
     if(v)data[f[0]]=v;else if(_od&&_od[f[0]])data[f[0]]=null;
   });
   if(typeof FriDB==="undefined"){alert("La base de données n'est pas disponible. Rechargez la page et réessayez.");return;}
-  var btnD=document.querySelector("#mDepense .btn-primary");if(btnD)btnD.disabled=true;
+  if(editDepenseId&&!confirm('Enregistrer les modifications de cette dépense ?\n\nLes anciennes informations seront remplacées.'))return;
+    var btnD=document.querySelector("#mDepense .btn-primary");if(btnD)btnD.disabled=true;
   try{
     if(editDepenseId){
       await FriDB.query("depenses_budget","PATCH",data,"?id=eq."+editDepenseId);

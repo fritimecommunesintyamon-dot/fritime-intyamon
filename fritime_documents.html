@@ -557,8 +557,9 @@ async function saveDoc(){
   if(!nom){alert("Le nom est obligatoire");return;}
   if(!url){alert("Le lien Google Drive est obligatoire.\n\nSuis la procédure pour obtenir le lien de partage depuis drive.google.com");return;}
   const data={nom:nom,cat:parseInt(document.getElementById("d-cat").value)||null,type:document.getElementById("d-type").value,desc:document.getElementById("d-desc").value.trim(),url:document.getElementById("d-url").value.trim(),date:new Date().toISOString().split("T")[0],taille:""};
-  if(editDocId){
-    docs=docs.map(function(d){return String(d.id)===String(editDocId)?Object.assign({},d,data):d;});
+  if(editDocId&&!confirm('Enregistrer les modifications de ce document ?\n\nLes anciennes informations seront remplacées.'))return;
+    if(editDocId){
+      docs=docs.map(function(d){return String(d.id)===String(editDocId)?Object.assign({},d,data):d;});
     if(typeof FriDB!=='undefined') try{await FriDB.quickSave('documents',Object.assign({id:editDocId},data));}catch(e){console.warn(e);}
   } else {
     var newD=Object.assign({id:nDoc++},data);

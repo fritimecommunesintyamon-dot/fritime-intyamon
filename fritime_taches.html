@@ -733,6 +733,7 @@ function closeEdit(){document.getElementById('mEdit').style.display='none';}
 async function saveEdit(){
   const titre=document.getElementById('et').value.trim();
   if(!titre){alert('Le titre est obligatoire');return;}
+  if(!confirm('Enregistrer les modifications de cette tâche ?\n\nLes anciennes informations seront remplacées.'))return;
   const assignee=document.getElementById('ea').value;
   var updated=null;
   taches=taches.map(t=>{
@@ -1416,6 +1417,7 @@ function closeModele(){
 async function saveModele(){
   var titre = document.getElementById('mm-titre').value.trim();
   if(!titre){ alert('Le titre est obligatoire'); return; }
+  if(modeleSelId&&!confirm('Enregistrer les modifications de cette mission ?\n\nLes anciennes informations seront remplacées.'))return;
   var suppVal = document.getElementById('mm-suppleant').value;
   var catVal = document.getElementById('mm-cat').value;
   var obj = {

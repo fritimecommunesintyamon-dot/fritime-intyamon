@@ -1168,6 +1168,7 @@ async function saveActivite(){
     age_min:document.getElementById('f-age-min').value?parseInt(document.getElementById('f-age-min').value)||null:null,
     age_max:document.getElementById('f-age-max').value?parseInt(document.getElementById('f-age-max').value)||null:null
   };
+  if(actEditId&&!confirm('Enregistrer les modifications de cette activité ?\n\nLes anciennes informations seront remplacées.'))return;
   try {
     if(actEditId){
       data.id=actEditId;
@@ -1372,6 +1373,7 @@ async function confirmerAnnulation(){
   var id=annulationActId;
   var a=activites.find(function(x){return x.id===id;});
   if(!a)return;
+  if(!confirm('Annuler « '+a.nom+' » ?\n\nLe statut passera à « Annulé » et les familles inscrites recevront un email. Cette action est irréversible.'))return;
   var btn=document.getElementById('annulation-confirm-btn');
   btn.disabled=true;btn.textContent='Annulation en cours…';
   try{await FriDB.query('activites','PATCH',{statut:'annule',t_meteo:false},'?id=eq.'+id);}catch(e){console.warn(e);}
@@ -1541,7 +1543,8 @@ function openModifResponsable(id){
 
 async function confirmerModifResponsable(){
   var val=document.getElementById('resp-input').value.trim();
-  if(!modifRespActId)return;
+    if(!modifRespActId)return;
+    if(!confirm('Changer le responsable de cette activité ?'))return;
   try{await FriDB.query('activites','PATCH',{responsable_nom:val},'?id=eq.'+modifRespActId);}catch(e){console.warn(e);}
   var idx=activites.findIndex(function(a){return a.id===modifRespActId;});
   if(idx>=0)activites[idx].responsable_nom=val;
@@ -1695,10 +1698,11 @@ function removeEckGroup(gi){
 
 async function saveChecklistTemplate(){
   var newCL=getEckCurrentState();
-  if(!newCL.length||!newCL[0].items.length){
-    alert('La section "Avant le jour J" doit contenir au moins un élément.');
-    return;
-  }
+    if(!newCL.length||!newCL[0].items.length){
+      alert('La section "Avant le jour J" doit contenir au moins un élément.');
+      return;
+    }
+    if(!confirm('Enregistrer cette liste de contrôle ?\n\nElle remplacera le modèle utilisé pour toutes les activités.'))return;
   var btn=document.getElementById('eck-save-btn');
   btn.disabled=true;btn.textContent='Enregistrement…';
   var json=JSON.stringify(newCL);
@@ -2078,6 +2082,7 @@ async function campSaveCampaign(statut){
     return;
   }
   errBox.style.display='none';
+  if(campEditId&&!confirm('Enregistrer les modifications de ce calendrier ?\n\nLes anciennes informations seront remplacées.'))return;
   var data={titre:titre,type:document.getElementById('cc-type').value,duree:campGetDuree(),periode:periode,deadline:deadline,message:message,activites:actsSelected,statut:statut};
   if(campEditId){
     campaigns=campaigns.map(function(c){return c.id===campEditId?Object.assign({},c,data):c;});
@@ -2131,6 +2136,7 @@ async function campConfirmEnvoi(){
   var campaign=campaigns.find(function(c){return c.id===campEnvoiTargetId;});if(!campaign)return;
   var emailVal=document.getElementById('camp-envoi-email').value.trim();
   if(!emailVal){alert('Veuillez saisir l\'adresse email de l\'école.');return;}
+    if(!confirm('Envoyer ce calendrier d\'inscriptions à '+emailVal+' ?\n\nUn email va partir, il ne pourra pas être rappelé.'))return;
   var messageEcole=document.getElementById('camp-envoi-message').value.trim();
   var inscriptionLink='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id='+campaign.id;
   campaign._messageEcole=messageEcole;campaign._inscriptionLink=inscriptionLink;

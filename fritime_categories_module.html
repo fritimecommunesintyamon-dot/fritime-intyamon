@@ -209,6 +209,7 @@ async function renameCategorie(oldNom){
   if(!inp) return;
   var newNom = inp.value.trim();
   if(!newNom || newNom === oldNom) return;
+  if(!confirm('Renommer la catégorie « '+oldNom+' » en « '+newNom+' » ?\n\nLe nom changera aussi dans toutes les activités, idées et prestataires qui l\'utilisent.')){ inp.value = oldNom; return; }
   var idx = categories.indexOf(oldNom);
   if(idx > -1) categories[idx] = newNom;
   if(typeof FriDB !== "undefined"){
@@ -289,6 +290,7 @@ async function renameSousCat(oldNom, cat){
   if(!inp) return;
   var newNom = inp.value.trim();
   if(!newNom || newNom === oldNom) return;
+  if(!confirm('Renommer la sous-catégorie « '+oldNom+' » en « '+newNom+' » ?')){ inp.value = oldNom; return; }
   var sc = sousCategories.find(function(x){ return x.nom===oldNom&&x.cat===cat; });
   if(sc) sc.nom = newNom;
   if(typeof FriDB !== "undefined"){

@@ -773,6 +773,7 @@ async function saveIdee(){
     votes:[],
     utilise:document.getElementById('f-utilise').checked
   };
+  if(editId&&!confirm('Enregistrer les modifications de cette idée ?\n\nLes anciennes informations seront remplacées.'))return;
   if(editId){
     idees=idees.map(function(x){return String(x.id)===String(editId)?Object.assign({},x,data,{votes:x.votes}):x;});
     if(typeof FriDB!=='undefined'){

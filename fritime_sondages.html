@@ -416,6 +416,7 @@ async function saveSend(){
   const actEl=document.getElementById("s-activite");
   if(!actEl.value){alert("Choisissez une activité");return;}
   const actId=actEl.value;
+  if(!confirm('Envoyer ce sondage aux familles cochées ?\n\nUn email va partir à chacune, il ne pourra pas être rappelé.'))return;
   const act=activites.find(function(a){return String(a.id)===String(actId);});
   const actNom=act?act.nom:"Activité #"+actId;
   const actDate=act?act.date:null;

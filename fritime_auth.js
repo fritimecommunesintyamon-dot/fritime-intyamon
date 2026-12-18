@@ -194,6 +194,7 @@ const FriAuth = {
     if (!u) return table === "comptes" && method === "POST"; // demande d'accès depuis la page de connexion
     if (u.droits === "president") return true;
     if (table === "comptes") return false;
+    if (table === "demandes" && method !== "POST") return false; // tout le monde peut demander, seule la présidence décide
     if (table === "activites" && method === "DELETE") return false;
     if (this.TABLES_INSCRIPTIONS.includes(table)) {
       // seule exception : cocher les présences le jour J
@@ -210,7 +211,7 @@ const FriAuth = {
   verifierEcriture(table, method, body, filters) {
     if (this.peutEcrire(table, method, body, filters)) return;
     const msg = "⛔ Cette action est réservée au président et à la vice-présidente " +
-      "(supprimer une activité, gérer les inscriptions ou les accès). Rien n'a été enregistré.";
+      "(supprimer une activité, gérer les inscriptions ou les accès). Rien n'a été enregistré.\n\nSi tu penses que ce changement est nécessaire, fais une demande dans le module 🔄 Demandes.";
     const now = Date.now();
     if (!this._lastRefus || now - this._lastRefus > 1500) { this._lastRefus = now; try { alert(msg); } catch (e) {} }
     throw new Error("Droit refusé : " + table + " " + method);

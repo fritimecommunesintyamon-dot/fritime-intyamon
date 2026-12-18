@@ -274,18 +274,17 @@ function doLogout(){
   <div><h1>Demandes de modification</h1><div class="subtitle">Les changements importants qui demandent l'accord du comité</div></div>
   <div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-modifications')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openCreate()">+ Nouvelle demande</button></div>
 </div>
-<div class="ft-intro"><span class="ico">🔄</span><div><strong>Ici tu valides ou tu refuses les changements importants.</strong><ul><li><strong>Demandes</strong> : quelqu'un souhaite par exemple changer le statut d'une activité ou supprimer des données. Personne ne peut le faire seul : il faut ton accord.</li><li><strong>Notifications</strong> : simples informations, rien à faire. Elles te tiennent au courant de ce qui a changé.</li></ul></div></div>
-<div id="help-modifications" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x1F504; Module Demandes &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : g&eacute;rer les demandes de changement des familles (modification, d&eacute;sistement).</div><div style="padding:2px 0">&#x2795; <strong>Cr&eacute;er</strong> : si une famille vous contacte directement, cr&eacute;ez la demande manuellement.</div><div style="padding:2px 0">&#x1F4CB; <strong>Onglet Demandes</strong> : modifications en attente &rarr; approuver ou refuser.</div><div style="padding:2px 0">&#x1F514; <strong>Onglet Notifications</strong> : confirmations envoy&eacute;es aux familles.</div><div style="padding:2px 0">&#x2705; <strong>Approuver</strong> : met &agrave; jour l'inscription et envoie email de confirmation.</div></div></div>
+<div class="ft-intro"><span class="ico">🔄</span><div><strong>Ici, on demande l'accord de la présidence avant un changement important.</strong><ul><li><strong>Tout le monde</strong> peut faire une demande (bouton « Nouvelle demande »).</li><li><strong>La présidence et la vice-présidence</strong> approuvent ou refusent. La décision est enregistrée avec le nom de la personne et la date.</li><li>Approuver ne change <u>rien</u> tout seul dans l'application : une fois la demande approuvée, c'est la présidence qui fait le changement (ou le fait faire).</li></ul></div></div>
+<div id="help-modifications" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">🔄 Module Demandes : mode d'emploi</div><div style="display:grid;gap:.3rem"><div>📌 <strong>À quoi ça sert ?</strong> À garder une trace écrite des changements importants et à éviter de dérégler l'application par erreur.</div><div>➕ <strong>Faire une demande</strong> : choisis le type, explique pourquoi, puis envoie.</div><div>📋 <strong>Onglet « À traiter »</strong> : les demandes en attente. La présidence approuve ou refuse.</div><div>🗂️ <strong>Onglet « Déjà traitées »</strong> : l'historique des décisions.</div><div>⚠️ <strong>Important</strong> : approuver une demande n'applique pas le changement automatiquement.</div></div></div>
 <div class="info-box bleu">
-  <strong>Demandes de validation</strong> — requises pour : changer le statut d'une activité · supprimer des données.<br>
-  <strong>Notifications simples</strong> — envoyées automatiquement à la présidente, vice-présidente et responsable des activités pour toute autre modification importante.
+  <strong>Quand faire une demande ?</strong> Pour tout changement qui touche les familles ou qui est difficile à annuler : changer le statut d'une activité, la modifier alors que des familles sont inscrites, l'annuler, supprimer des données, envoyer un email à toutes les familles, changer le règlement, corriger le budget.
 </div>
 
 <div class="metrics" id="metrics"></div>
 
 <div class="tabs">
-  <button class="tab active" onclick="switchTab('demandes',this)">Demandes <span class="tab-count" id="count-dem">0</span></button>
-  <button class="tab" onclick="switchTab('notifications',this)">Notifications <span class="tab-count" id="count-notif">0</span></button>
+  <button class="tab active" onclick="switchTab('demandes',this)">À traiter <span class="tab-count" id="count-dem">0</span></button>
+  <button class="tab" onclick="switchTab('notifications',this)">Déjà traitées <span class="tab-count" id="count-notif">0</span></button>
 </div>
 
 <div id="panel-demandes"></div>
@@ -301,9 +300,16 @@ function doLogout(){
   <div class="fg"><label class="fl">Type de demande *</label>
     <select class="fi" id="d-type" onchange="updateTypeInfo()">
       <option value="">— Choisir —</option>
-      <optgroup label="Demandes requérant validation">
-        <option value="statut-activite">Changement de statut d'activité</option>
-        <option value="suppression">Suppression de données</option>
+      <optgroup label="Activités">
+        <option value="statut-activite">Changer le statut d'une activité</option>
+        <option value="modif-activite">Modifier une activité (date, lieu, places, prix…)</option>
+        <option value="annulation">Annuler une activité</option>
+      </optgroup>
+      <optgroup label="Données et envois">
+        <option value="suppression">Supprimer des données</option>
+        <option value="email-groupe">Envoyer un email à toutes les familles</option>
+        <option value="reglement">Changer le règlement ou les conditions d'inscription</option>
+        <option value="budget">Corriger ou supprimer une ligne du budget</option>
       </optgroup>
     </select>
   </div>
@@ -326,12 +332,12 @@ function doLogout(){
   </div>
 
   <div class="fg" id="suppression-field" style="display:none">
-    <label class="fl">Élément à supprimer</label>
-    <input class="fi" id="d-element" placeholder="Ex: Fiche de l'enfant Luca Bernard, Budget activité ski..." />
+    <label class="fl" id="element-label">Élément concerné</label>
+    <input class="fi" id="d-element" placeholder="" />
   </div>
 
-  <div class="fg"><label class="fl">Demandé par *</label>
-    <select class="fi" id="d-demandeur"><option value="">— Choisir —</option></select>
+  <div class="fg"><label class="fl">Demandé par</label>
+    <div id="d-demandeur-nom" style="padding:8px 10px;background:#f5f5f3;border-radius:8px;font-size:13px"></div>
   </div>
 
   <div class="fg"><label class="fl">Justification *</label>
@@ -370,173 +376,172 @@ function doLogout(){
 <script>
 let currentTab="demandes";
 let refusTargetId=null;
+let demandes=[], membres=[], activites=[];
 
-let demandes=[];
-let nDem=5;
-
-let notifications=[];
-
-const TYPE_LABELS={"statut-activite":"Changement de statut","suppression":"Suppression de données"};
-const TYPE_INFOS={"statut-activite":"Cette demande sera soumise à la présidente ou son remplaçant pour validation avant d'être appliquée.","suppression":"Toute suppression de données est irréversible. La présidente doit valider cette action."};
+const TYPE_LABELS={
+  "statut-activite":"Changement de statut","modif-activite":"Modification d'activité","annulation":"Annulation d'activité",
+  "suppression":"Suppression de données","email-groupe":"Email à toutes les familles","reglement":"Règlement / conditions","budget":"Budget"
+};
+const TYPE_INFOS={
+  "statut-activite":"La présidence examine la demande. Si elle est approuvée, c'est elle qui change le statut.",
+  "modif-activite":"À utiliser quand des familles sont déjà inscrites : un changement de date, de lieu ou de places les touche directement.",
+  "annulation":"Annuler une activité envoie un email aux familles inscrites. Cette demande permet de décider avant.",
+  "suppression":"Une suppression ne peut pas être annulée. Précise exactement ce qui doit disparaître.",
+  "email-groupe":"Un email envoyé à toutes les familles ne peut pas être rappelé. Indique le sujet et le contenu prévus.",
+  "reglement":"Le règlement et les conditions concernent toutes les familles. Indique ce qui doit changer.",
+  "budget":"Indique la ligne concernée (recette ou dépense) et la correction souhaitée."
+};
+const ELEMENT_LABELS={
+  "modif-activite":["Ce qui doit changer","Ex : passer au samedi 14 juin, 12 places au lieu de 10…"],
+  "suppression":["Élément à supprimer","Ex : fiche de l'enfant Luca Bernard, budget activité ski…"],
+  "email-groupe":["Sujet et contenu prévus","Ex : rappel de la date limite d'inscription…"],
+  "reglement":["Ce qui doit changer","Ex : montant, nombre de places par enfant…"],
+  "budget":["Ligne concernée et correction","Ex : dépense « Location salle », 120 CHF au lieu de 150 CHF…"]
+};
 const STATUT_LABELS={"approuvee":"Approuvée (comité)","planifiee":"Planifiée","validee":"Validée (Fri-Time)","annulee":"Annulée"};
 
-function fmtDate(d){if(!d)return"—";const[y,m,j]=d.split("-");return`${j}.${m}.${y}`;}
+function esc(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmtDate(d){if(!d)return"—";var p=String(d).slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:String(d);}
+function moi(){try{return window.FTAuth.getUser();}catch(e){return null;}}
+function nomMoi(){var u=moi();return u&&u.nom?u.nom:"";}
+function estPres(){var u=moi();return !!u&&u.droits==="president";}
+
+/* Les enregistrements de la base (snake_case) -> objets de la page */
+function depuisDb(r){return {id:r.id,type:r.type,activite:r.activite||"",nouveauStatut:r.nouveau_statut||"",element:r.element||"",
+  demandeur:r.demandeur||"",justification:r.justification||"",urgente:!!r.urgente,statut:r.statut||"en-attente",
+  validateur:r.validateur||null,dateCreation:r.date_creation||(r.created_at||"").slice(0,10),dateDecision:r.date_decision||null,refusMotif:r.refus_motif||""};}
+
+function titreDemande(d){
+  var t=TYPE_LABELS[d.type]||d.type;
+  if(d.type==="statut-activite")return 'Statut « '+esc(d.activite)+' » → <span style="font-weight:700">'+esc(STATUT_LABELS[d.nouveauStatut]||d.nouveauStatut)+'</span>';
+  if(d.type==="annulation")return 'Annuler : '+esc(d.activite||"—");
+  if(d.type==="modif-activite")return 'Modifier : '+esc(d.activite||"—")+(d.element?' <span style="font-weight:400;color:#555">('+esc(d.element)+')</span>':'');
+  return esc(t)+(d.element?' : '+esc(d.element):'');
+}
+function badgeClass(d){return d.type==="suppression"?"suppression":"statut";}
 
 function renderMetrics(){
-  const attente=demandes.filter(d=>d.statut==="en-attente").length;
-  const urgentes=demandes.filter(d=>d.urgente&&d.statut==="en-attente").length;
-  const approuvees=demandes.filter(d=>d.statut==="approuvee").length;
-  const notifNonLu=notifications.filter(n=>!n.lu).length;
+  var attente=demandes.filter(function(d){return d.statut==="en-attente";}).length;
+  var urgentes=demandes.filter(function(d){return d.urgente&&d.statut==="en-attente";}).length;
+  var approuvees=demandes.filter(function(d){return d.statut==="approuvee";}).length;
+  var refusees=demandes.filter(function(d){return d.statut==="refusee";}).length;
   document.getElementById("metrics").innerHTML=[
     {val:attente,lbl:"En attente",color:attente?"#633806":"inherit"},
     {val:urgentes,lbl:"Urgentes",color:urgentes?"#791f1f":"inherit"},
     {val:approuvees,lbl:"Approuvées"},
-    {val:notifNonLu,lbl:"Notif. non lues",color:notifNonLu?"#0c447c":"inherit"},
-  ].map(x=>`<div class="metric"><div class="metric-val" style="color:${x.color||"inherit"}">${x.val}</div><div class="metric-lbl">${x.lbl}</div></div>`).join("");
-  document.getElementById("count-dem").textContent=demandes.length;
-  document.getElementById("count-notif").textContent=notifications.length;
+    {val:refusees,lbl:"Refusées"}
+  ].map(function(x){return '<div class="metric"><div class="metric-val" style="color:'+(x.color||"inherit")+'">'+x.val+'</div><div class="metric-lbl">'+x.lbl+'</div></div>';}).join("");
+  document.getElementById("count-dem").textContent=attente;
+  document.getElementById("count-notif").textContent=demandes.length-attente;
+}
+
+function carte(d){
+  var attente=d.statut==="en-attente";
+  return '<div class="demand-card'+(d.urgente&&attente?" urgente":"")+'">'+
+    '<div class="card-top"><div><div class="card-title">'+(d.urgente&&attente?'<span style="color:#791f1f;font-size:12px;margin-right:6px">🚨 URGENT</span>':'')+titreDemande(d)+'</div>'+
+    '<div style="font-size:12px;color:#888;margin-top:3px">Demandé par '+esc(d.demandeur)+' le '+fmtDate(d.dateCreation)+'</div></div>'+
+    '<div class="card-badges"><span class="badge badge-'+badgeClass(d)+'">'+esc(TYPE_LABELS[d.type]||d.type)+'</span>'+
+    '<span class="badge badge-'+d.statut+'">'+(attente?"En attente":d.statut==="approuvee"?"Approuvée":"Refusée")+'</span></div></div>'+
+    '<div class="card-desc">'+esc(d.justification)+'</div>'+
+    (d.refusMotif?'<div class="refus-reason">Motif du refus : '+esc(d.refusMotif)+'</div>':'')+
+    (d.validateur?'<div style="font-size:12px;color:#888;margin-top:4px">'+(d.statut==="approuvee"?"✓ Approuvée":"✗ Refusée")+' par '+esc(d.validateur)+' le '+fmtDate(d.dateDecision)+'</div>':'')+
+    (attente?'<div class="card-actions"><div style="font-size:12px;color:#888;flex:1">'+(estPres()?'À toi de décider : approuver ne change rien tout seul dans l\'application.':'En attente de la décision de la présidence ou de la vice-présidence.')+'</div>'+
+      (estPres()?'<button class="btn btn-success btn-sm" onclick="approuver('+d.id+')">✓ Approuver</button><button class="btn btn-danger btn-sm" onclick="openRefus('+d.id+')">✗ Refuser</button>':'')+'</div>':'')+
+    '</div>';
 }
 
 function renderDemandes(){
-  const p=document.getElementById("panel-demandes");
-  const sorted=[...demandes].sort((a,b)=>{
-    if(a.urgente&&!b.urgente)return-1;
-    if(!a.urgente&&b.urgente)return 1;
-    if(a.statut==="en-attente"&&b.statut!=="en-attente")return-1;
-    if(a.statut!=="en-attente"&&b.statut==="en-attente")return 1;
-    return b.dateCreation.localeCompare(a.dateCreation);
-  });
-  if(!sorted.length){p.innerHTML=`<div class="ft-vide"><span class="ico">✅</span><strong>Aucune demande pour le moment</strong>Quand quelqu'un demandera un changement important, tu le verras ici.</div>`;return;}
-  p.innerHTML=sorted.map(d=>`
-    <div class="demand-card${d.urgente&&d.statut==="en-attente"?" urgente":""}">
-      <div class="card-top">
-        <div>
-          <div class="card-title">
-            ${d.urgente&&d.statut==="en-attente"?`<span style="color:#791f1f;font-size:12px;margin-right:6px">🚨 URGENT</span>`:""}
-            ${d.type==="statut-activite"?`Statut "${d.activite}" → <span style="font-weight:700">${STATUT_LABELS[d.nouveauStatut]||d.nouveauStatut}</span>`:`Suppression : ${d.element}`}
-          </div>
-          <div style="font-size:12px;color:#888;margin-top:3px">Soumis par ${d.demandeur} le ${fmtDate(d.dateCreation)}</div>
-        </div>
-        <div class="card-badges">
-          <span class="badge badge-${d.type==="suppression"?"suppression":"statut"}">${TYPE_LABELS[d.type]}</span>
-          <span class="badge badge-${d.statut.replace("-","-")}">${d.statut==="en-attente"?"En attente":d.statut==="approuvee"?"Approuvée":"Refusée"}</span>
-        </div>
-      </div>
-      <div class="card-desc">${d.justification}</div>
-      ${d.refusMotif?`<div class="refus-reason">Motif du refus : ${d.refusMotif}</div>`:""}
-      ${d.validateur?`<div style="font-size:12px;color:#888;margin-top:4px">${d.statut==="approuvee"?"✓":"✗"} ${d.statut==="approuvee"?"Approuvée":"Refusée"} par ${d.validateur} le ${fmtDate(d.dateDecision)}</div>`:""}
-      ${d.statut==="en-attente"?`<div class="card-actions">
-        <div style="font-size:12px;color:#888;flex:1">En attente de validation par la présidente ou son remplaçant</div>
-        <button class="btn btn-success btn-sm" onclick="approuver(${d.id})">✓ Approuver</button>
-        <button class="btn btn-danger btn-sm" onclick="openRefus(${d.id})">✗ Refuser</button>
-      </div>`:""}
-    </div>`).join("");
+  var p=document.getElementById("panel-demandes");
+  var liste=demandes.filter(function(d){return d.statut==="en-attente";}).sort(function(a,b){
+    if(a.urgente&&!b.urgente)return-1;if(!a.urgente&&b.urgente)return 1;
+    return String(b.dateCreation||"").localeCompare(String(a.dateCreation||""));});
+  if(!liste.length){p.innerHTML='<div class="ft-vide"><span class="ico">✅</span><strong>Aucune demande en attente</strong>Quand quelqu\'un demandera un changement important, tu le verras ici.</div>';return;}
+  p.innerHTML=liste.map(carte).join("");
 }
-
 function renderNotifications(){
-  const p=document.getElementById("panel-notifications");
-  if(!notifications.length){p.innerHTML=`<div class="ft-vide"><span class="ico">🔔</span><strong>Aucune notification</strong>Les informations automatiques apparaîtront ici.</div>`;return;}
-  p.innerHTML=`
-    <div style="display:flex;justify-content:flex-end;margin-bottom:10px">
-      <button class="btn btn-sm" onclick="marquerToutLu()">Tout marquer comme lu</button>
-    </div>`+
-  notifications.map(n=>`
-    <div class="notif-item${n.lu?"":" non-lu"}">
-      <span class="notif-ico">${n.ico}</span>
-      <div class="notif-content">
-        <div class="notif-title">${n.titre}${!n.lu?` <span style="font-size:10px;background:#1a1a1a;color:#fff;padding:1px 6px;border-radius:20px;font-weight:600;vertical-align:middle">Nouveau</span>`:""}</div>
-        <div class="notif-sub">${n.contenu}</div>
-        <div class="notif-date">Par ${n.auteur} · ${fmtDate(n.date)}</div>
-      </div>
-      ${!n.lu?`<button class="btn btn-sm" onclick="marquerLu(${n.id})" style="flex-shrink:0;font-size:11px">Lu</button>`:""}
-    </div>`).join("");
+  var p=document.getElementById("panel-notifications");
+  var liste=demandes.filter(function(d){return d.statut!=="en-attente";}).sort(function(a,b){
+    return String(b.dateDecision||b.dateCreation||"").localeCompare(String(a.dateDecision||a.dateCreation||""));});
+  if(!liste.length){p.innerHTML='<div class="ft-vide"><span class="ico">🗂️</span><strong>Aucune demande traitée pour le moment</strong>Les demandes approuvées ou refusées apparaîtront ici.</div>';return;}
+  p.innerHTML=liste.map(carte).join("");
 }
 
-function approuver(id){
-  if(!confirm("Approuver cette demande ? L'action sera appliquée immédiatement."))return;
-  demandes=demandes.map(d=>d.id===id?{...d,statut:"approuvee",validateur:"Marie Dupont",dateDecision:new Date().toISOString().split("T")[0]}:d);
-  renderAll();
+async function decider(id,champs){
+  var d=demandes.find(function(x){return x.id===id;});
+  if(!d)return false;
+  try{
+    await FriDB.query("demandes","PATCH",{statut:champs.statut,validateur:champs.validateur,date_decision:champs.dateDecision,refus_motif:champs.refusMotif||null},"?id=eq."+id);
+  }catch(e){alert("La décision n'a pas pu être enregistrée : "+(e&&e.message?e.message:e)+"\nRien n'a été modifié.");return false;}
+  Object.assign(d,champs);
+  return true;
 }
-
+async function approuver(id){
+  if(!estPres()){alert("⛔ Seules la présidence et la vice-présidence peuvent décider.");return;}
+  if(!confirm("Approuver cette demande ?\n\nLa décision sera enregistrée à ton nom. Attention : le changement lui-même n'est pas appliqué automatiquement."))return;
+  if(await decider(id,{statut:"approuvee",validateur:nomMoi(),dateDecision:new Date().toISOString().slice(0,10),refusMotif:""}))renderAll();
+}
 function openRefus(id){refusTargetId=id;document.getElementById("refus-motif").value="";document.getElementById("mRefus").style.display="flex";}
 function closeMRefus(){document.getElementById("mRefus").style.display="none";}
-function confirmRefus(){
-  const motif=document.getElementById("refus-motif").value.trim();
+async function confirmRefus(){
+  if(!estPres()){alert("⛔ Seules la présidence et la vice-présidence peuvent décider.");return;}
+  var motif=document.getElementById("refus-motif").value.trim();
   if(!motif){alert("Le motif est obligatoire.");return;}
-  demandes=demandes.map(d=>d.id===refusTargetId?{...d,statut:"refusee",validateur:"Marie Dupont",dateDecision:new Date().toISOString().split("T")[0],refusMotif:motif}:d);
-  closeMRefus();renderAll();
+  if(!confirm("Refuser cette demande ? Le motif sera visible par tout le monde."))return;
+  if(await decider(refusTargetId,{statut:"refusee",validateur:nomMoi(),dateDecision:new Date().toISOString().slice(0,10),refusMotif:motif})){closeMRefus();renderAll();}
 }
-
-function marquerLu(id){notifications=notifications.map(n=>n.id===id?{...n,lu:true}:n);renderAll();}
-function marquerToutLu(){notifications=notifications.map(n=>({...n,lu:true}));renderAll();}
 
 function switchTab(name,btn){
   currentTab=name;
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
   btn.classList.add("active");
   document.getElementById("panel-demandes").style.display=name==="demandes"?"block":"none";
   document.getElementById("panel-notifications").style.display=name==="notifications"?"block":"none";
 }
 
 function updateTypeInfo(){
-  const v=document.getElementById("d-type").value;
-  const info=document.getElementById("type-info");
-  const actField=document.getElementById("activite-field");
-  const statutField=document.getElementById("statut-field");
-  const suppField=document.getElementById("suppression-field");
-  if(v){
-    info.textContent=TYPE_INFOS[v]||"";
-    info.style.display="block";
-    actField.style.display=v==="statut-activite"?"block":"none";
-    statutField.style.display=v==="statut-activite"?"block":"none";
-    suppField.style.display=v==="suppression"?"block":"none";
-  } else {
-    info.style.display="none";
-    actField.style.display="none";
-    statutField.style.display="none";
-    suppField.style.display="none";
-  }
+  var v=document.getElementById("d-type").value;
+  var info=document.getElementById("type-info");
+  var el=ELEMENT_LABELS[v];
+  info.textContent=v?(TYPE_INFOS[v]||""):"";
+  info.style.display=v?"block":"none";
+  var avecAct=(v==="statut-activite"||v==="modif-activite"||v==="annulation");
+  document.getElementById("activite-field").style.display=avecAct?"block":"none";
+  document.getElementById("statut-field").style.display=v==="statut-activite"?"block":"none";
+  document.getElementById("suppression-field").style.display=el?"block":"none";
+  if(el){document.getElementById("element-label").textContent=el[0];document.getElementById("d-element").placeholder=el[1];}
 }
 
 function openCreate(){
-  var demSel=document.getElementById("d-demandeur");
-  if(demSel) demSel.innerHTML='<option value="">— Choisir —</option>'+membres.map(function(m){return '<option>'+m.prenom+' '+m.nom+'</option>';}).join("");
   var actSel=document.getElementById("d-activite");
-  if(actSel) actSel.innerHTML='<option value="">— Aucune —</option>'+activites.map(function(a){return '<option>'+a.nom+'</option>';}).join("");
-  ["d-type","d-activite","d-nouveau-statut","d-demandeur","d-element"].forEach(id=>{
-    const el=document.getElementById(id);if(el)el.selectedIndex=0;
-  });
+  if(actSel)actSel.innerHTML='<option value="">— Aucune —</option>'+activites.map(function(a){return '<option>'+esc(a.nom)+'</option>';}).join("");
+  ["d-type","d-activite","d-nouveau-statut"].forEach(function(id){var el=document.getElementById(id);if(el)el.selectedIndex=0;});
+  document.getElementById("d-element").value="";
+  document.getElementById("d-demandeur-nom").textContent=nomMoi()||"(non connecté)";
   document.getElementById("d-justification").value="";
   document.getElementById("d-urgente").checked=false;
   document.getElementById("type-info").style.display="none";
-  ["activite-field","statut-field","suppression-field"].forEach(id=>document.getElementById(id).style.display="none");
+  ["activite-field","statut-field","suppression-field"].forEach(function(id){document.getElementById(id).style.display="none";});
   document.getElementById("mCreate").style.display="flex";
 }
 function closeMCreate(){document.getElementById("mCreate").style.display="none";}
 
 async function saveDemande(){
-  const type=document.getElementById("d-type").value;
-  const demandeur=document.getElementById("d-demandeur").value;
-  const justification=document.getElementById("d-justification").value.trim();
-  if(!type||!demandeur||!justification){alert("Type, demandeur et justification sont obligatoires.");return;}
-  demandes.push({
-    id:nDem++,type,
-    activite:document.getElementById("d-activite").value||"",
-    nouveauStatut:document.getElementById("d-nouveau-statut").value||"",
-    element:document.getElementById("d-element").value.trim()||"",
-    demandeur,justification,
-    urgente:document.getElementById("d-urgente").checked,
-    statut:"en-attente",validateur:null,
-    dateCreation:new Date().toISOString().split("T")[0],
-    dateDecision:null,refusMotif:""
-  });
-  if(typeof FriDB !== 'undefined'){
-    try{
-      var _last = demandes[demandes.length-1];
-      var _res = await FriDB.quickSave('demandes', _last);
-      if(_res && _res[0] && _res[0].id) demandes[demandes.length-1].id = _res[0].id;
-    }catch(e){ console.warn('DB save:', e); }
-  }
+  var type=document.getElementById("d-type").value;
+  var demandeur=nomMoi();
+  var justification=document.getElementById("d-justification").value.trim();
+  if(!type||!justification){alert("Le type et la justification sont obligatoires.");return;}
+  if(!demandeur){alert("Tu dois être connecté·e pour faire une demande.");return;}
+  var activite=document.getElementById("d-activite").value||"";
+  var element=document.getElementById("d-element").value.trim();
+  if((type==="statut-activite"||type==="modif-activite"||type==="annulation")&&!activite){alert("Choisis l'activité concernée.");return;}
+  if(ELEMENT_LABELS[type]&&!element){alert("Précise : "+ELEMENT_LABELS[type][0].toLowerCase()+".");return;}
+  var ligne={type:type,activite:activite||null,nouveau_statut:type==="statut-activite"?document.getElementById("d-nouveau-statut").value:null,
+    element:ELEMENT_LABELS[type]?element:null,demandeur:demandeur,justification:justification,
+    urgente:document.getElementById("d-urgente").checked,statut:"en-attente",date_creation:new Date().toISOString().slice(0,10)};
+  try{
+    var r=await FriDB.query("demandes","POST",ligne);
+    if(r&&r[0])demandes.push(depuisDb(r[0]));else throw new Error("réponse vide");
+  }catch(e){alert("La demande n'a pas pu être enregistrée : "+(e&&e.message?e.message:e)+"\nVérifie que la table « demandes » existe dans Supabase (voir les instructions).");return;}
   closeMCreate();renderAll();
 }
 
@@ -566,19 +571,16 @@ async function loadModifDB(){
     if(db_membres && db_membres.length) membres = db_membres;
     var db_acts = await FriDB.getActivites();
     if(db_acts && db_acts.length) activites = db_acts;
-    var db_demandes = await FriDB.getComptes();
-    if(db_demandes && db_demandes.length) {
-      demandes = db_demandes.map(function(item){
-        Object.keys(item).forEach(function(k){
-          if(typeof item[k] === 'string' && (item[k].startsWith('[') || item[k].startsWith('{'))) {
-            try{ item[k] = JSON.parse(item[k]); }catch(e){}
-          }
-        });
-        return item;
-      });
-    }
-    renderAll();
   }catch(e){console.warn('DB:',e);}
+  try{
+    var rows = await FriDB.query('demandes','GET',null,'?select=*&order=created_at.desc');
+    demandes = (rows||[]).map(depuisDb);
+  }catch(e){
+    console.warn('Table demandes :',e);
+    document.getElementById('panel-demandes').innerHTML='<div class="ft-vide"><span class="ico">⚠️</span><strong>La table « demandes » est introuvable</strong>Elle doit être créée une fois dans Supabase (voir les instructions données avec cette mise à jour).</div>';
+    return;
+  }
+  renderAll();
 }
 loadModifDB();
 </script>

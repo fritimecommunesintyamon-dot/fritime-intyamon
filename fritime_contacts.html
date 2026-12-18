@@ -592,6 +592,7 @@ function saveContact(){
     tel: document.getElementById('cTel').value.trim()||null,
     notes: document.getElementById('cNotes').value.trim()||null
   };
+  if(editContactId && !confirm('Enregistrer les modifications de ce contact ?\n\nLes anciennes informations seront remplacées.')) return;
   if(editContactId) obj.id = editContactId;
   FriDB.saveContact(obj).then(function(){
     closeModal('mContact');
