@@ -821,7 +821,7 @@ async function setPhotoAccord(id,val){
 
 function escH(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function cellAllerg(e){
-  return e&&e.notes?'<div style="font-size:12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:6px;padding:3px 8px;color:#664d03;max-width:220px;line-height:1.35">⚠️ '+escH(e.notes)+'</div>':'<span style="color:#bbb;font-size:12px">—</span>';
+  return e&&e.notes?'<div style="font-size:12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:6px;padding:3px 8px;color:#664d03;max-width:260px;line-height:1.35;white-space:pre-line">⚠️ '+escH(e.notes)+'</div>':'<span style="color:#bbb;font-size:12px">—</span>';
 }
 function cellUrg(e){
   if(!e||(!e.urg_nom&&!e.urg_tel))return '<span style="color:#bbb;font-size:12px">—</span>';
@@ -932,7 +932,7 @@ function renderEnfDet(){
     '<button class="btn btn-sm" style="'+(e.photo_accord===true?'background:#e8f5e0;border-color:#3f7d20;font-weight:700':'')+'" onclick="setPhotoAccord('+e.id+',true)">✅ Autoriser</button>'+
     '<button class="btn btn-sm" style="'+(e.photo_accord===false?'background:#fcebeb;border-color:#a32d2d;font-weight:700':'')+'" onclick="setPhotoAccord('+e.id+',false)">❌ Refuser</button>'+
     '<button class="btn btn-sm" style="'+((e.photo_accord===null||e.photo_accord===undefined)?'font-weight:700;border-color:#888':'')+'" onclick="setPhotoAccord('+e.id+',null)">Non renseigné</button></span></div>'+
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><div style="background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;padding:8px 12px;font-size:13px"><div style="font-size:11px;font-weight:700;color:#8a5a00;text-transform:uppercase;margin-bottom:3px">⚠️ Allergies / besoins particuliers</div>'+(e.notes?escH(e.notes):'<span style="color:#999">Rien indiqué</span>')+'</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><div style="background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;padding:8px 12px;font-size:13px;white-space:pre-line"><div style="font-size:11px;font-weight:700;color:#8a5a00;text-transform:uppercase;margin-bottom:3px">⚠️ Allergies / besoins particuliers</div>'+(e.notes?escH(e.notes):'<span style="color:#999">Rien indiqué</span>')+'</div>'+
     '<div style="background:#fdf0f0;border:1px solid #f4c0c0;border-radius:8px;padding:8px 12px;font-size:13px"><div style="font-size:11px;font-weight:700;color:#791f1f;text-transform:uppercase;margin-bottom:3px">🆘 Contact d\'urgence</div>'+((e.urg_nom||e.urg_tel)?'<strong>'+escH(e.urg_nom||'')+'</strong>'+(e.urg_tel?'<div><a href="tel:'+escH(String(e.urg_tel).replace(/\s/g,''))+'" style="color:#0c447c">'+escH(e.urg_tel)+'</a></div>':''):'<span style="color:#999">Rien indiqué</span>')+'</div></div>'+
     '<div class="mf" style="flex-wrap:wrap;gap:8px">'+
     '<div style="display:flex;gap:8px">'+
