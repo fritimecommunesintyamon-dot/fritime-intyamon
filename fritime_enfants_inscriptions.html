@@ -323,7 +323,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
   </div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Enfant</th><th>Âge</th><th>Commune</th><th>Participations</th><th>Activités confirmées</th><th title="Consentement photo/vidéo">📸</th><th>Statut</th></tr></thead>
+      <thead><tr><th>Enfant</th><th>Âge</th><th>Commune</th><th>Allergies / besoins particuliers</th><th>Contact d'urgence</th><th>Participations</th><th>Activités confirmées</th><th title="Consentement photo/vidéo">📸</th><th>Statut</th></tr></thead>
       <tbody id="enf-tbody"></tbody>
     </table>
   </div>
@@ -561,7 +561,8 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
   <div class="fr"><div class="fg"><label class="fl">Prénom</label><input class="fi" id="cpp" /></div><div class="fg"><label class="fl">Nom</label><input class="fi" id="cpn" /></div></div>
   <div class="fr"><div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="cpe" /></div><div class="fg"><label class="fl">Téléphone</label><input class="fi" type="tel" id="cpt" /></div></div>
   <div class="sec">Notes</div>
-  <div class="fg"><label class="fl">Allergies, besoins spéciaux...</label><textarea class="fi" id="cno" rows="2" style="resize:vertical"></textarea></div>
+  <div class="fg"><label class="fl">Allergies / besoins particuliers</label><textarea class="fi" id="cno" rows="2" style="resize:vertical"></textarea></div>
+  <div class="fr"><div class="fg"><label class="fl">Contact d'urgence : nom</label><input class="fi" id="cun" /></div><div class="fg"><label class="fl">Contact d'urgence : téléphone</label><input class="fi" type="tel" id="cut" /></div></div>
   <div class="mf"><button class="btn" onclick="closeEnfCreate()">Annuler</button><button class="btn btn-primary" onclick="saveEnfCreate()">Enregistrer</button></div>
 </div>
 </div>
@@ -601,7 +602,8 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
   </div>
   <div class="fr"><div class="fg"><label class="fl">Prénom parent</label><input class="fi" id="epp" /></div><div class="fg"><label class="fl">Nom parent</label><input class="fi" id="epn" /></div></div>
   <div class="fr"><div class="fg"><label class="fl">Email parent</label><input class="fi" type="email" id="epe" /></div><div class="fg"><label class="fl">Tél. parent</label><input class="fi" type="tel" id="ept" /></div></div>
-  <div class="fg"><label class="fl">Notes / Infos médicales</label><textarea class="fi" id="eno" rows="2"></textarea></div>
+  <div class="fg"><label class="fl">Allergies / besoins particuliers (infos médicales)</label><textarea class="fi" id="eno" rows="2"></textarea></div>
+  <div class="fr"><div class="fg"><label class="fl">Contact d'urgence : nom</label><input class="fi" id="eun" /></div><div class="fg"><label class="fl">Contact d'urgence : téléphone</label><input class="fi" type="tel" id="eut" /></div></div>
   <div class="mf"><button class="btn" onclick="closeEnfEdit()">Annuler</button><button class="btn btn-primary" onclick="saveEnfEdit()">Enregistrer</button></div>
 </div>
 </div>
@@ -817,11 +819,19 @@ async function setPhotoAccord(id,val){
   }
 }
 
+function escH(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function cellAllerg(e){
+  return e&&e.notes?'<div style="font-size:12px;background:#fff8e1;border:1px solid #f0d78a;border-radius:6px;padding:3px 8px;color:#664d03;max-width:220px;line-height:1.35">⚠️ '+escH(e.notes)+'</div>':'<span style="color:#bbb;font-size:12px">—</span>';
+}
+function cellUrg(e){
+  if(!e||(!e.urg_nom&&!e.urg_tel))return '<span style="color:#bbb;font-size:12px">—</span>';
+  return '<div style="font-size:12px;line-height:1.4">'+(e.urg_nom?'<div style="font-weight:600">🆘 '+escH(e.urg_nom)+'</div>':'')+(e.urg_tel?'<a href="tel:'+escH(String(e.urg_tel).replace(/\s/g,''))+'" onclick="event.stopPropagation()" style="color:#0c447c;text-decoration:none">'+escH(e.urg_tel)+'</a>':'')+'</div>';
+}
 function renderEnfants(){
   renderEnfMetrics();
   var rows=getEnfFiltered();
   var tb=document.getElementById('enf-tbody');
-  if(!rows.length){tb.innerHTML='<tr><td colspan="7" class="ft-vide"><span class="ico">👦</span><strong>Aucun enfant à afficher</strong>Efface la recherche ou les filtres. Les enfants apparaissent ici dès qu\'une famille remplit le formulaire d\'inscription.</td></tr>';return;}
+  if(!rows.length){tb.innerHTML='<tr><td colspan="9" class="ft-vide"><span class="ico">👦</span><strong>Aucun enfant à afficher</strong>Efface la recherche ou les filtres. Les enfants apparaissent ici dès qu\'une famille remplit le formulaire d\'inscription.</td></tr>';return;}
   tb.innerHTML=rows.map(function(e){
     var aConf=(e.activitesConfirmees||[]);
     return '<tr onclick="openEnfDetail('+e.id+')" style="'+(e.statut==='banni'?'opacity:.55':'')+'">'+
@@ -830,6 +840,7 @@ function renderEnfants(){
       (e.notes?'<span title="'+(e.notes||'').replace(/"/g,'&quot;')+'" style="display:inline-flex;align-items:center;justify-content:center;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:help;flex-shrink:0">⚠</span>':'')+
       '</div><div style="font-size:11px;color:#888">'+(e.pp||"")+' '+(e.pn||"")+'</div></div></div></td>'+
       '<td>'+(calcAgeFrom(e.ddn)??e.age)+' ans</td><td>'+(e.commune||"")+'</td>'+
+      '<td>'+cellAllerg(e)+'</td><td>'+cellUrg(e)+'</td>'+
       '<td><span class="part-badge">'+e.parts+'</span></td>'+
       '<td>'+(aConf.length?aConf.map(function(a){return '<span style="display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:#e6f1fb;color:#0c447c;margin:1px">'+a+'</span>';}).join(' '):'<span style="color:#bbb;font-size:12px">—</span>')+'</td>'+
       '<td style="text-align:center;font-size:16px" title="'+(e.photo_accord===true?'Photos autorisées':e.photo_accord===false?'Photos refusées':'Non renseigné')+'">'+(e.photo_accord===true?'✅':e.photo_accord===false?'❌':'<span style="color:#bbb;font-size:12px">—</span>')+'</td>'+
@@ -876,7 +887,7 @@ function runEnfSelection(){
 function openEnfCreate(){document.getElementById('mEnfCreate').style.display='flex';}
 function closeEnfCreate(){
   document.getElementById('mEnfCreate').style.display='none';
-  ['cp','cn','cd','ca','cc','cpp','cpn','cpe','cpt','cno'].forEach(function(i){var el=document.getElementById(i);if(el)el.value='';});
+  ['cp','cn','cd','ca','cc','cpp','cpn','cpe','cpt','cno','cun','cut'].forEach(function(i){var el=document.getElementById(i);if(el)el.value='';});
 }
 async function saveEnfCreate(){
   var p=document.getElementById('cp').value.trim(),n=document.getElementById('cn').value.trim();
@@ -885,7 +896,7 @@ async function saveEnfCreate(){
   var pN=p.toLowerCase(),nN=n.toLowerCase(),dN=ddn||'';
   var doublon=enfants.find(function(e){return (e.prenom||'').toLowerCase()===pN&&(e.nom||'').toLowerCase()===nN&&(e.ddn||'')===dN;});
   if(doublon){alert('Un enfant avec le même prénom, nom et date de naissance existe déjà ('+doublon.prenom+' '+doublon.nom+').');return;}
-  var newE={prenom:p,nom:n,ddn:ddn||null,age:calcAgeFrom(ddn)||0,commune:document.getElementById('cc').value.trim(),pp:document.getElementById('cpp').value.trim(),pn:document.getElementById('cpn').value.trim(),pe:document.getElementById('cpe').value.trim(),pt:document.getElementById('cpt').value.trim(),notes:document.getElementById('cno').value.trim(),parts:0,statut:'actif'};
+  var newE={prenom:p,nom:n,ddn:ddn||null,age:calcAgeFrom(ddn)||0,commune:document.getElementById('cc').value.trim(),pp:document.getElementById('cpp').value.trim(),pn:document.getElementById('cpn').value.trim(),pe:document.getElementById('cpe').value.trim(),pt:document.getElementById('cpt').value.trim(),notes:document.getElementById('cno').value.trim(),urg_nom:document.getElementById('cun').value.trim(),urg_tel:document.getElementById('cut').value.trim(),parts:0,statut:'actif'};
   if(typeof FriDB!=='undefined'){try{var res=await FriDB.saveEnfant(newE);if(res&&res[0]&&res[0].id)newE.id=res[0].id;else newE.id=nEnf++;}catch(e){console.warn(e);newE.id=nEnf++;}}else{newE.id=nEnf++;}
   enfants.push(newE);
   closeEnfCreate();renderEnfants();
@@ -921,7 +932,8 @@ function renderEnfDet(){
     '<button class="btn btn-sm" style="'+(e.photo_accord===true?'background:#e8f5e0;border-color:#3f7d20;font-weight:700':'')+'" onclick="setPhotoAccord('+e.id+',true)">✅ Autoriser</button>'+
     '<button class="btn btn-sm" style="'+(e.photo_accord===false?'background:#fcebeb;border-color:#a32d2d;font-weight:700':'')+'" onclick="setPhotoAccord('+e.id+',false)">❌ Refuser</button>'+
     '<button class="btn btn-sm" style="'+((e.photo_accord===null||e.photo_accord===undefined)?'font-weight:700;border-color:#888':'')+'" onclick="setPhotoAccord('+e.id+',null)">Non renseigné</button></span></div>'+
-    (e.notes?'<div class="note-box">'+e.notes+'</div>':'')+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"><div style="background:#fff8e1;border:1px solid #f0d78a;border-radius:8px;padding:8px 12px;font-size:13px"><div style="font-size:11px;font-weight:700;color:#8a5a00;text-transform:uppercase;margin-bottom:3px">⚠️ Allergies / besoins particuliers</div>'+(e.notes?escH(e.notes):'<span style="color:#999">Rien indiqué</span>')+'</div>'+
+    '<div style="background:#fdf0f0;border:1px solid #f4c0c0;border-radius:8px;padding:8px 12px;font-size:13px"><div style="font-size:11px;font-weight:700;color:#791f1f;text-transform:uppercase;margin-bottom:3px">🆘 Contact d\'urgence</div>'+((e.urg_nom||e.urg_tel)?'<strong>'+escH(e.urg_nom||'')+'</strong>'+(e.urg_tel?'<div><a href="tel:'+escH(String(e.urg_tel).replace(/\s/g,''))+'" style="color:#0c447c">'+escH(e.urg_tel)+'</a></div>':''):'<span style="color:#999">Rien indiqué</span>')+'</div></div>'+
     '<div class="mf" style="flex-wrap:wrap;gap:8px">'+
     '<div style="display:flex;gap:8px">'+
     (e.statut==='actif'?'<button class="btn btn-sm btn-danger" onclick="openEnfBan('+e.id+')">Bannir</button>':'<button class="btn btn-sm" onclick="debannirEnf('+e.id+')">Réactiver</button>')+
@@ -998,12 +1010,14 @@ function renderEnfEdit(){
   document.getElementById('epe').value=e.pe||'';
   document.getElementById('ept').value=e.pt||'';
   document.getElementById('eno').value=e.notes||'';
+  document.getElementById('eun').value=e.urg_nom||'';
+  document.getElementById('eut').value=e.urg_tel||'';
 }
 async function saveEnfEdit(){
   var p=document.getElementById('ep').value.trim(),n=document.getElementById('en').value.trim();
   if(!p||!n){alert('Prénom et nom obligatoires');return;}
   var ddn=document.getElementById('ed').value;
-  var data={id:enfSelId,prenom:p,nom:n,ddn:ddn||null,age:calcAgeFrom(ddn)||0,commune:document.getElementById('ec').value.trim(),pp:document.getElementById('epp').value.trim(),pn:document.getElementById('epn').value.trim(),pe:document.getElementById('epe').value.trim(),pt:document.getElementById('ept').value.trim(),notes:document.getElementById('eno').value.trim()};
+  var data={id:enfSelId,prenom:p,nom:n,ddn:ddn||null,age:calcAgeFrom(ddn)||0,commune:document.getElementById('ec').value.trim(),pp:document.getElementById('epp').value.trim(),pn:document.getElementById('epn').value.trim(),pe:document.getElementById('epe').value.trim(),pt:document.getElementById('ept').value.trim(),notes:document.getElementById('eno').value.trim(),urg_nom:document.getElementById('eun').value.trim(),urg_tel:document.getElementById('eut').value.trim()};
   enfants=enfants.map(function(e){return e.id===enfSelId?Object.assign({},e,data):e;});
   if(typeof FriDB!=='undefined'){try{await FriDB.saveEnfant(data);}catch(e){console.warn(e);}}
   closeEnfEdit();renderEnfDet();renderEnfants();
@@ -1050,9 +1064,9 @@ function renderListe(){
   var p=document.getElementById("panel-liste");
   if(!inscs.length){p.innerHTML='<div class="ft-vide"><span class="ico">📋</span><strong>Personne n\'est encore inscrit à cette activité</strong>Les inscriptions arrivent toutes seules quand les familles remplissent le formulaire. Tu peux aussi inscrire un enfant à la main avec « + Inscrire un enfant ».</div>';return;}
   p.innerHTML='<div class="table-wrap"><table>'+
-    '<thead><tr><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Préférence</th><th>Statut</th><th>Actions</th></tr></thead>'+
+    '<thead><tr><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Allergies / besoins particuliers</th><th>Contact d\'urgence</th><th>Préférence</th><th>Statut</th><th>Actions</th></tr></thead>'+
     '<tbody>'+sorted.map(function(i){
-      var e=getEnfant(i.enfantId);if(!e)return'<tr style="opacity:.5"><td colspan="6" style="font-size:12px;color:#888;padding:8px">Enfant introuvable (id:'+i.enfantId+')</td></tr>';
+      var e=getEnfant(i.enfantId);if(!e)return'<tr style="opacity:.5"><td colspan="8" style="font-size:12px;color:#888;padding:8px">Enfant introuvable (id:'+i.enfantId+')</td></tr>';
       return '<tr>'+
         '<td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">'+ini((e.prenom||"")+" "+(e.nom||""))+'</div>'+
         '<div><div style="font-weight:500;display:flex;align-items:center;gap:6px">'+(e.prenom||"")+' '+(e.nom||"")+
@@ -1061,6 +1075,7 @@ function renderListe(){
         '</div></div></td>'+
         '<td>'+ageE(e)+' ans</td>'+
         '<td><div style="font-size:12px">'+(e.pp||"")+' '+(e.pn||"")+'</div><div style="font-size:11px;color:#888">'+(e.pt||e.pe||"")+'</div></td>'+
+        '<td>'+cellAllerg(e)+'</td><td>'+cellUrg(e)+'</td>'+
         '<td style="text-align:center">'+(i.pref?'#'+i.pref:'—')+'</td>'+
         '<td><span class="badge badge-'+i.statut+'">'+STATUTS[i.statut]+'</span></td>'+
         '<td><div style="display:flex;gap:4px;flex-wrap:wrap">'+
@@ -1078,15 +1093,16 @@ function renderAttente(){
   if(!inscs.length){p.innerHTML='<div class="ft-vide"><span class="ico">🎉</span><strong>Personne n\'est en liste d\'attente</strong>Tous les enfants inscrits ont une place.</div>';return;}
   p.innerHTML='<div class="info-box bleu" style="margin-bottom:1rem">Les enfants en liste d\'attente seront contactés si une place se libère. Ordre basé sur la préférence déclarée.</div>'+
     '<div class="table-wrap"><table>'+
-    '<thead><tr><th>Rang</th><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Préférence</th><th>Actions</th></tr></thead>'+
+    '<thead><tr><th>Rang</th><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Allergies / besoins particuliers</th><th>Contact d\'urgence</th><th>Préférence</th><th>Actions</th></tr></thead>'+
     '<tbody>'+[...inscs].sort(function(a,b){return (a.pref||99)-(b.pref||99);}).map(function(i,idx){
-      var e=getEnfant(i.enfantId);if(!e)return'<tr style="opacity:.5"><td colspan="6" style="font-size:12px;color:#888;padding:8px">Enfant introuvable (id:'+i.enfantId+')</td></tr>';
+      var e=getEnfant(i.enfantId);if(!e)return'<tr style="opacity:.5"><td colspan="8" style="font-size:12px;color:#888;padding:8px">Enfant introuvable (id:'+i.enfantId+')</td></tr>';
       return '<tr>'+
         '<td><span style="font-size:16px;font-weight:700;color:#633806">'+(idx+1)+'</span></td>'+
         '<td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">'+ini((e.prenom||"")+" "+(e.nom||""))+'</div>'+
         '<div style="font-weight:500">'+(e.prenom||"")+' '+(e.nom||"")+'</div></div></td>'+
         '<td>'+ageE(e)+' ans</td>'+
         '<td><div style="font-size:12px">'+(e.pp||"")+' '+(e.pn||"")+'</div><div style="font-size:11px;color:#888">'+(e.pt||e.pe||"")+'</div></td>'+
+        '<td>'+cellAllerg(e)+'</td><td>'+cellUrg(e)+'</td>'+
         '<td>#'+(i.pref||"—")+'</td>'+
         '<td><button class="btn btn-sm" onclick="changeStatut('+i.id+',\'selectionne\')" style="font-size:11px;background:#e6f1fb;color:#0c447c;border-color:#b5d4f4">→ Sélectionner</button></td>'+
         '</tr>';

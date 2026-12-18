@@ -84,7 +84,7 @@ const FriDB = {
     return await this.query('enfants', 'GET', null, '?order=nom');
   },
   async saveEnfant(e) {
-    var allowed = ['prenom','nom','ddn','age','commune','pp','pn','pe','pt','notes','parts','statut','ban_motif'];
+    var allowed = ['prenom','nom','ddn','age','commune','pp','pn','pe','pt','notes','parts','statut','ban_motif','urg_nom','urg_tel'];
     var clean = {};
     allowed.forEach(function(k){ if(k in e && e[k] !== undefined && e[k] !== null) clean[k] = e[k]; });
     if (e.id) {
