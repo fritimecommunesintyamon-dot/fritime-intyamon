@@ -23,18 +23,55 @@ const FriDB = {
       'Authorization': `Bearer ${SUPABASE_KEY}`,
       'Prefer': 'return=representation'
     };
-    const res = await fetch(url, {
-      method,
-      headers,
-      body: body ? JSON.stringify(body) : null
-    });
+    // ── Mode hors ligne : lecture depuis la dernière copie enregistrée sur cet appareil ──
+    const cleCache = 'ft_cache:' + table + filters;
+    const cachable = (method === 'GET' && table !== 'comptes');
+    let res;
+    try {
+      res = await fetch(url, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+    } catch (netErr) {
+      // Pas de connexion (le navigateur n'a pas pu joindre Supabase)
+      if (cachable) {
+        try {
+          const copie = localStorage.getItem(cleCache);
+          if (copie !== null) {
+            window.FT_OFFLINE = true;
+            window.dispatchEvent(new Event('ft-offline'));
+            return JSON.parse(copie);
+          }
+        } catch (e) {}
+      }
+      if (method !== 'GET') {
+        window.FT_OFFLINE = true;
+        window.dispatchEvent(new Event('ft-offline'));
+        const now = Date.now();
+        if (!window._ftLastOffAlert || now - window._ftLastOffAlert > 2000) {
+          window._ftLastOffAlert = now;
+          try { alert('📴 Pas de connexion : cette modification n\'a PAS été enregistrée. Tu peux consulter les informations, mais pas les modifier. Réessaie quand la connexion est revenue.'); } catch (e) {}
+        }
+      }
+      throw netErr;
+    }
     if (!res.ok) {
       const err = await res.text();
       console.error('Supabase error details:', res.status, err);
       throw new Error(`Supabase error: ${res.status} - ${err}`);
     }
+    if (window.FT_OFFLINE) { window.FT_OFFLINE = false; window.dispatchEvent(new Event('ft-online')); }
     if (method === 'DELETE') return true;
     const text = await res.text();
+    if (cachable) {
+      try {
+        if (text.length < 1500000) {
+          localStorage.setItem(cleCache, text || '[]');
+          localStorage.setItem('ft_cache_ts', String(Date.now()));
+        }
+      } catch (e) { /* stockage plein : on ignore */ }
+    }
     return text ? JSON.parse(text) : [];
   },
 
