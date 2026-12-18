@@ -271,7 +271,7 @@ function doLogout(){
   <div><h1>Outils &amp; Documents</h1><div class="subtitle">Les fichiers et les liens utiles au comité</div></div>
   <div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-documents')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openAddDoc()">+ Ajouter un document</button></div>
 </div>
-<div class="ft-intro"><span class="ico">📁</span><div><strong>Ici tu ranges les documents du comité.</strong><ul><li>Statuts, règlements, modèles de lettres, liens vers des outils : tout est au même endroit.</li><li>Ajoute un document avec <strong>+ Ajouter un document</strong>, puis retrouve-le avec la recherche ou le tri.</li></ul></div></div>
+<div class="ft-intro"><span class="ico">📁</span><div><strong>Ici tu ranges les documents du comité.</strong><ul><li>Statuts, règlements, modèles de lettres, liens vers des outils : tout est au même endroit.</li><li><strong>Archives</strong> : un document qui ne sert plus se range dans « 🗄️ Archives » (menu de gauche). Il y reste toujours consultable et on peut le remettre à tout moment. Rien n'est effacé.</li><li>Ajoute un document avec <strong>+ Ajouter un document</strong>, puis retrouve-le avec la recherche ou le tri.</li></ul></div></div>
 <div id="help-documents" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x1F4C1; Module Documents &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : biblioth&egrave;que des documents &mdash; r&egrave;glements, formulaires, contrats, guides.</div><div style="padding:2px 0">&#x2795; <strong>Ajouter</strong> : <em>+ Ajouter un document</em> &rarr; titre, cat&eacute;gorie, lien (Google Drive, PDF, etc.).</div><div style="padding:2px 0">&#x1F4C2; <strong>Cat&eacute;gories</strong> : bouton <em>G&eacute;rer les cat&eacute;gories</em> pour organiser les documents.</div><div style="padding:2px 0">&#x1F50D; <strong>Retrouver</strong> : barre de recherche ou filtre par cat&eacute;gorie.</div><div style="padding:2px 0">&#x270F;&#xFE0F; <strong>Modifier/supprimer</strong> : depuis la fiche, mettez &agrave; jour ou supprimez.</div></div></div>
 <div class="metrics" id="metrics"></div>
 
@@ -364,6 +364,7 @@ function doLogout(){
   <div class="fg"><label class="fl">Description (optionnel)</label><input class="fi" id="d-desc" placeholder="Brève description du document..." /></div>
   <div class="fg"><label class="fl">Lien Google Drive *</label><input class="fi" type="url" id="d-url" placeholder="https://drive.google.com/file/d/..." /></div>
   <div class="mf">
+    <button class="btn btn-sm" id="d-arch-btn" style="display:none" onclick="toggleArchiveDoc()">🗄️ Archiver</button>
     <button class="btn btn-danger btn-sm" id="d-del-btn" style="display:none" onclick="deleteDoc()">Supprimer</button>
     <div style="display:flex;gap:8px">
       <button class="btn" onclick="closeMDoc()">Annuler</button>
@@ -401,6 +402,9 @@ let categories=[
 let docs=[];
 let nCat=7,nDoc=7;
 let selectedCat="toutes";
+let archivesIds=[];
+function estArchive(d){return archivesIds.map(String).indexOf(String(d.id))>-1;}
+function docsActifs(){return docs.filter(function(d){return !estArchive(d);});}
 let editDocId=null;
 
 const TYPE_ICO={pdf:"📄",word:"📝",excel:"📊",ppt:"📑",autre:"📎"};
@@ -410,27 +414,27 @@ function fmtDate(d){if(!d)return"";const[y,m,j]=d.split("-");return`${j}.${m}.${
 
 function renderMetrics(){
   document.getElementById("metrics").innerHTML=[
-    {val:docs.length,lbl:"Documents"},
+    {val:docsActifs().length,lbl:"Documents"},
     {val:categories.length,lbl:"Catégories"},
-    {val:docs.filter(d=>d.type==="pdf").length,lbl:"PDF"},
-    {val:docs.filter(d=>d.type==="excel").length,lbl:"Excel"},
+    {val:docsActifs().filter(d=>d.type==="pdf").length,lbl:"PDF"},
+    {val:docsActifs().filter(d=>d.type==="excel").length,lbl:"Excel"},
   ].map(x=>`<div class="metric"><div class="metric-val">${x.val}</div><div class="metric-lbl">${x.lbl}</div></div>`).join("");
 }
 
 function renderCats(){
   const list=document.getElementById("cat-list");
-  const allCount=docs.length;
+  const allCount=docsActifs().length;
   list.innerHTML=`<div class="cat-item${selectedCat==="toutes"?" active":""}" onclick="selectCat('toutes')">
     <span class="cat-name">Tous les documents</span>
     <span class="cat-count">${allCount}</span>
   </div>`+categories.map(c=>{
-    const count=docs.filter(d=>d.cat===c.id).length;
+    const count=docsActifs().filter(d=>d.cat===c.id).length;
     return`<div class="cat-item${selectedCat===c.id?" active":""}" onclick="selectCat(${c.id})">
       <span class="cat-name">${c.nom}</span>
       <span class="cat-count">${count}</span>
       <button class="cat-edit-btn" onclick="event.stopPropagation();editCatInline(${c.id})" title="Renommer">✎</button>
     </div>`;
-  }).join("");
+  }).join("")+`<div class="cat-item${selectedCat==="archives"?" active":""}" onclick="selectCat('archives')" style="border-top:1px solid #eee;margin-top:6px"><span class="cat-name">🗄️ Archives</span><span class="cat-count">${docs.filter(estArchive).length}</span></div>`;
 }
 
 function selectCat(id){
@@ -463,7 +467,7 @@ function renderDocs(){
   const q=(document.getElementById("search")||{value:""}).value.toLowerCase();
   const sort=document.getElementById("sort").value;
   let filtered=docs.filter(d=>{
-    const mc=selectedCat==="toutes"||d.cat===selectedCat;
+    const mc=selectedCat==="archives"?estArchive(d):(!estArchive(d)&&(selectedCat==="toutes"||d.cat===selectedCat));
     const ms=!q||d.nom.toLowerCase().includes(q)||(d.desc||"").toLowerCase().includes(q);
     return mc&&ms;
   });
@@ -473,7 +477,7 @@ function renderDocs(){
 
   const g=document.getElementById("doc-grid");
   if(!filtered.length){
-    g.innerHTML=`<div class="ft-vide" style="grid-column:1/-1"><span class="ico">📁</span><strong>Aucun document à afficher</strong>Efface la recherche ou clique sur « + Ajouter un document ».</div>`;
+    g.innerHTML=`<div class="ft-vide" style="grid-column:1/-1"><span class="ico">📁</span><strong>${selectedCat==="archives"?"Aucun document archivé":"Aucun document à afficher"}</strong>${selectedCat==="archives"?"Pour archiver un document, ouvre-le puis clique sur « Archiver ».":"Efface la recherche ou clique sur « + Ajouter un document »."}</div>`;
     return;
   }
   g.innerHTML=filtered.map(d=>{
@@ -481,7 +485,7 @@ function renderDocs(){
     return`<div class="doc-card" onclick="openEditDoc(${d.id})">
       <div class="doc-ico">${TYPE_ICO[d.type]||"📎"}</div>
       <span class="doc-type-badge badge-${d.type}">${TYPE_LABEL[d.type]}</span>
-      <div class="doc-name">${d.nom}</div>
+      <div class="doc-name">${estArchive(d)?"🗄️ ":""}${d.nom}</div>
       ${d.desc?`<div class="doc-meta">${d.desc}</div>`:""}
       <div class="doc-meta">
         ${cat?`<span>${cat.nom}</span> · `:""}${fmtDate(d.date)}${d.taille?" · "+d.taille:""}
@@ -504,6 +508,7 @@ function openAddDoc(){
   editDocId=null;
   document.getElementById("doc-modal-title").textContent="Ajouter un document";
   document.getElementById("d-del-btn").style.display="none";
+  document.getElementById("d-arch-btn").style.display="none";
   document.getElementById("d-nom").value="";
   document.getElementById("d-desc").value="";
   document.getElementById("d-url").value="";
@@ -518,6 +523,7 @@ function openEditDoc(id){
   const d=docs.find(x=>x.id===id);if(!d)return;
   document.getElementById("doc-modal-title").textContent="Modifier le document";
   document.getElementById("d-del-btn").style.display="inline-block";
+  var ab=document.getElementById("d-arch-btn");ab.style.display="inline-block";ab.textContent=estArchive(d)?"↩️ Sortir des archives":"🗄️ Archiver";
   document.getElementById("d-nom").value=d.nom;
   document.getElementById("d-desc").value=d.desc||"";
   document.getElementById("d-url").value=d.url||"";
@@ -571,6 +577,21 @@ async function saveDoc(){
   closeMDoc();renderAll();
 }
 
+async function sauverArchives(){
+  var json=JSON.stringify(archivesIds);
+  var ex=await FriDB.query("parametres","GET",null,"?cle=eq.documents_archives&select=id&limit=1");
+  if(ex&&ex[0]&&ex[0].id)await FriDB.query("parametres","PATCH",{valeur:json,updated_at:new Date().toISOString()},"?cle=eq.documents_archives");
+  else await FriDB.query("parametres","POST",{cle:"documents_archives",valeur:json},"");
+}
+async function toggleArchiveDoc(){
+  var d=docs.find(function(x){return String(x.id)===String(editDocId);});if(!d)return;
+  var deja=estArchive(d);
+  if(!confirm(deja?"Remettre « "+d.nom+" » dans les documents actifs ?":"Archiver « "+d.nom+" » ?\n\nIl reste consultable dans « Archives », rien n'est effacé."))return;
+  var avant=archivesIds.slice();
+  archivesIds=deja?archivesIds.filter(function(i){return String(i)!==String(d.id);}):archivesIds.concat([d.id]);
+  try{await sauverArchives();}catch(e){archivesIds=avant;alert("L'archivage n'a pas pu être enregistré : "+(e&&e.message?e.message:e));return;}
+  closeMDoc();renderAll();
+}
 function deleteDoc(){
   if(confirm("Supprimer ce document ?")){docs=docs.filter(function(x){return String(x.id)!==String(editDocId);});
   if(typeof FriDB!=="undefined") FriDB.query("documents","DELETE",null,"?id=eq."+editDocId).catch(function(e){console.warn("Delete DB:",e);});closeMDoc();renderAll();}
@@ -676,6 +697,7 @@ async function loadDocsDB(){
         return item;
       });
     }
+    try{var ar=await FriDB.query("parametres","GET",null,"?cle=eq.documents_archives&select=valeur&limit=1");if(ar&&ar[0]&&ar[0].valeur){var v=ar[0].valeur;archivesIds=typeof v==="string"?JSON.parse(v):v;if(!Array.isArray(archivesIds))archivesIds=[];}}catch(e){console.warn("archives:",e);}
     var db_categories = await FriDB.getCategsDocs();
     if(db_categories && db_categories.length) categories = db_categories;
     renderAll();

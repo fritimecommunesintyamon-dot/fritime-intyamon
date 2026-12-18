@@ -207,6 +207,14 @@ const FriAuth = {
     return true;
   },
 
+    // Actions sensibles : réservées à la présidence, les autres passent par une demande
+  exigerPresidence(action) {
+    const u = this.getUser();
+    if (u && u.droits === "president") return true;
+    try { alert("⛔ " + action + " est réservé(e) à la présidence et à la vice-présidence.\n\nFais une demande dans le module 🔄 Demandes : elle ou il la traitera."); } catch (e) {}
+    return false;
+  },
+
   // Appelé par FriDB avant chaque écriture. Bloque et prévient si le rôle n'a pas le droit.
   verifierEcriture(table, method, body, filters) {
     if (this.peutEcrire(table, method, body, filters)) return;

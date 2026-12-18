@@ -413,6 +413,8 @@ function openSend(){
 function closeMSend(){document.getElementById("mSend").style.display="none";}
 
 async function saveSend(){
+  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi d\'un sondage aux familles')))return;
+
   const actEl=document.getElementById("s-activite");
   if(!actEl.value){alert("Choisissez une activité");return;}
   const actId=actEl.value;
