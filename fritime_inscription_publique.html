@@ -626,11 +626,14 @@ function getAgeErrors(){
   });
 }
 
+function horsAge(a){
+  return !!a&&childAge!==null&&((a.ageMin!==null&&childAge<a.ageMin)||(a.ageMax!==null&&childAge>a.ageMax));
+}
 function renderActs(){
   var errors=getAgeErrors();
   document.getElementById('activites-list').innerHTML=ACTS.map(function(a){
     var echu=estEchu(a);
-    var rest=(parseInt(a.places)||0)-(parseInt(a.inscrits)||0),complet=rest<=0||echu,sel=selIds.includes(a.id)&&!echu;
+    var rest=(parseInt(a.places)||0)-(parseInt(a.inscrits)||0),hors=horsAge(a)&&!selIds.includes(a.id),complet=rest<=0||echu||hors,sel=selIds.includes(a.id)&&!echu;
     var ageErr=childAge!==null&&sel&&errors.includes(a.id);
     return '<div class="act-card'+(sel?' selected':'')+(complet?' complet':'')+(ageErr?' age-error':'')+'" id="act-'+a.id+'" onclick="toggleAct('+a.id+')">'
       +'<div class="act-card-header">'
@@ -638,7 +641,7 @@ function renderActs(){
       +'<div style="flex:1">'
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">'
       +'<div class="act-title">'+a.nom+'</div>'
-      +'<span class="places-badge '+(complet?'pb-complet':rest<=5?'pb-limite':'pb-dispo')+'">'+(echu?'Inscriptions terminées':complet?'Complet':rest<=5?rest+' places dispo':'Places disponibles : '+rest)+'</span>'
+      +'<span class="places-badge '+(complet?'pb-complet':rest<=5?'pb-limite':'pb-dispo')+'">'+(echu?'Inscriptions terminées':hors?'Non disponible : réservé aux '+a.ageMin+'–'+a.ageMax+' ans':complet?'Complet':rest<=5?rest+' places dispo':'Places disponibles : '+rest)+'</span>'
       +'</div>'
       +'<div class="badges-row">'
       +'<span class="badge-hl bh-age">👥 '+a.ageMin+'–'+a.ageMax+' ans</span>'
@@ -668,6 +671,7 @@ function renderActs(){
 function toggleAct(id){
   var a=ACTS.find(function(x){return x.id===id;});
   if(((parseInt(a.places)||0)-(parseInt(a.inscrits)||0))<=0)return;
+  if(horsAge(a)&&!selIds.includes(id)){alert('Cette activité est réservée aux enfants de '+a.ageMin+' à '+a.ageMax+' ans : elle n\'est pas disponible pour un enfant de '+childAge+' ans.');return;}
   if(estEchu(a)){alert('Les inscriptions pour cette activité sont terminées (date limite : '+fd(a.deadline)+').');return;}
   if(selIds.includes(id)){selIds=selIds.filter(function(x){return x!==id;});}
   else{selIds.push(id);}
