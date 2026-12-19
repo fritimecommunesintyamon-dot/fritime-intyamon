@@ -1824,11 +1824,37 @@ async function confirmerModifResponsable(){
     if(!modifRespActId)return;
     if(!confirm('Changer le responsable de cette activité ?'))return;
   var telVal=document.getElementById('resp-tel').value.trim();
+  var _actAvant=activites.find(function(a){return a.id===modifRespActId;});
+  var _nomAvant=(_actAvant&&_actAvant.responsable_nom)||'';
+  var _idMaj=modifRespActId;
   try{await FriDB.query('activites','PATCH',{responsable_nom:val,responsable_tel:telVal||null},'?id=eq.'+modifRespActId);}catch(e){alert('Le changement n\'a pas pu être enregistré : '+(e&&e.message?e.message:e)+'\n\nSi le message parle de la colonne responsable_tel, lance le SQL de mise à jour dans Supabase.');return;}
   var idx=activites.findIndex(function(a){return a.id===modifRespActId;});
   if(idx>=0){activites[idx].responsable_nom=val;activites[idx].responsable_tel=telVal||null;}
   closeOverlay('mResponsable');closeDetail();
   renderAct();
+  if(val&&val!==_nomAvant)await prevenirFamillesResponsable(_idMaj,val,telVal);
+}
+
+async function prevenirFamillesResponsable(actId,nom,tel){
+  try{
+    if(typeof FriBrevo==='undefined')return;
+    var act=activites.find(function(a){return a.id===actId;});
+    if(!act)return;
+    var conf=(inscriptions||[]).filter(function(i){return String(i.activiteId||i.activite_id)===String(actId)&&i.statut==='confirme';});
+    if(!conf.length)return;
+    if(!confirm("Responsable enregistré.\n\nPrévenir par mail les "+conf.length+" famille(s) dont l'enfant est confirmé pour « "+(act.nom||'')+" » ?"))return;
+    var msg=prompt("Message complémentaire pour les familles (facultatif, ex. « Jean est remplacé suite à un empêchement »). Laisse vide pour n'ajouter aucun message.","");
+    if(msg===null)return;
+    msg=String(msg).trim().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    var actMaj=Object.assign({},act,{responsableNom:nom,responsableTel:tel||''});
+    var ok=0,err=0;
+    for(var k=0;k<conf.length;k++){
+      var enf=(enfants||[]).find(function(e){return String(e.id)===String(conf[k].enfantId||conf[k].enfant_id);});
+      if(!enf||!enf.pe){err++;continue;}
+      try{await FriBrevo.sendChangementResponsable(enf,{prenom:enf.pp||'',nom:enf.pn||'',email:enf.pe},actMaj,msg);ok++;}catch(e){err++;}
+    }
+    alert("✓ "+ok+" mail(s) envoyé(s)"+(err?" — "+err+" échec(s) (email manquant ou erreur)":""));
+  }catch(e){console.warn('prevenirFamillesResponsable',e);}
 }
 
 var CHECKLIST_DEFAULT=[
