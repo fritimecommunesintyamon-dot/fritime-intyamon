@@ -99,73 +99,86 @@
 })();
 
 // ── Recherche de fonctions (🔍 dans la barre du haut) ──
+// Entrée : [titre, icône, page, onglets (liste), explication, mots-clés, sélecteur du bouton exact, astuce]
 (function(){
   if(window.self!==window.top)return;
+  var A='fritime_activites_planning.html',E='fritime_enfants_inscriptions.html',F='Ouvre d\'abord une activité (clic sur sa carte) : ';
   var I=[
-    ['Tableau de bord','🏠','fritime_dashboard.html','','Vue d\'ensemble : chiffres clés, prochaines activités et alertes.','accueil dashboard synthese chiffres alertes prochaines'],
-    ['Créer ou modifier une activité','🎯','fritime_activites_planning.html','activites','Liste des activités avec toutes leurs infos. Bouton pour en créer une, clic sur une carte pour la modifier.','activite creer nouvelle ajouter modifier fiche titre date lieu places age description photo'],
-    ['Informations manquantes d\'une activité','⚠️','fritime_activites_planning.html','activites','Les cartes jaunes listent ce qu\'il reste à compléter avant de pouvoir publier une activité.','manquant obligatoire incomplet publier alerte champs'],
-    ['Statut d\'une activité (brouillon, publié, complet, réalisé, annulé)','🔁','fritime_activites_planning.html','activites','Ouvre une activité pour changer son statut. La publication exige tous les champs obligatoires.','statut publier publie brouillon complet realise annule annulation'],
-    ['Annulation météo ou nouvelle date','🌧️','fritime_activites_planning.html','activites','Annuler une activité (mauvais temps) et proposer une nouvelle date aux familles. Réservé à la présidence ou via une demande.','meteo pluie annuler annulation nouvelle date report'],
-    ['Frais d\'une activité','💰','fritime_activites_planning.html','activites','Dans le formulaire d\'activité : un frais par ligne, avec qui le prend en charge (comité, prestataire, autres).','frais cout materiel logistique prestataire prise en charge participation'],
-    ['Responsable d\'une activité et téléphone','👤','fritime_activites_planning.html','activites','Dans la fiche d\'une activité : responsable du jour et son numéro, modifiable.','responsable telephone tel numero contact jour'],
-    ['Planning et fiches','📋','fritime_activites_planning.html','planning','Planning des activités en cours et archives, fiches à imprimer ou partager.','planning fiche imprimer archives en cours'],
-    ['Calendrier d\'inscriptions','📅','fritime_activites_planning.html','campagnes','Choisir les activités proposées aux familles, fixer la date limite et envoyer le lien d\'inscription.','calendrier campagne envoyer ecole inscription lien formulaire famille envoi'],
-    ['Enfants inscrits','👦','fritime_enfants_inscriptions.html','liste','Liste de tous les enfants avec fiches parents, allergies et contacts d\'urgence.','enfant enfants fiche parent allergie urgence photo droit image banni'],
-    ['Simulation de sélection','🎲','fritime_enfants_inscriptions.html','selection','Tirer au sort les enfants pour une activité en donnant priorité à ceux qui n\'ont pas encore participé.','selection tirage sort simulation priorite choisir enfants'],
-    ['Inscrits et liste d\'attente','⏳','fritime_enfants_inscriptions.html','attente','Voir les inscrits d\'une activité, la liste d\'attente et envoyer les confirmations de participation.','inscrits attente confirmation participation email envoyer'],
-    ['Tâches à faire','✅','fritime_taches.html','taches','Les tâches des membres du comité, avec échéances et personnes responsables.','tache taches faire echeance responsable todo'],
-    ['Missions de chaque rôle','📋','fritime_taches.html','modeles','Modèles de tâches attribués à chaque rôle du comité.','mission role modele taches comite'],
-    ['Membres du comité','👥','fritime_comite.html','','Liste des membres, leurs rôles et responsabilités.','comite membre role responsabilite president vice'],
-    ['Accès à l\'application (retirer / donner)','🔑','fritime_comite.html','','Gérer qui peut se connecter. Visible pour la présidence et la vice-présidence.','acces compte droits connexion retirer supprimer mot de passe'],
-    ['Sondages','⭐','fritime_sondages.html','','Créer un sondage, l\'envoyer aux familles et lire les réponses.','sondage questionnaire satisfaction reponses enquete avis'],
-    ['Contacts','📇','fritime_contacts.html','','Annuaire du comité, des écoles et autres contacts.','contact annuaire telephone email ecole'],
-    ['Prestataires','🤝','fritime_contacts.html?f=prestataire','','Fiches des prestataires : tarifs, notes, statut (actif, à contacter, inactif) et évaluations.','prestataire intervenant fournisseur tarif evaluation statut particulier association'],
-    ['Budget : vue d\'ensemble','📊','fritime_budget.html','global','Totaux des entrées et des dépenses, solde et report.','budget solde total report'],
-    ['Budget : par activité','🎯','fritime_budget.html','activites','Dépenses regroupées par activité, dont les frais du comité repris automatiquement.','budget activite frais depenses par activite'],
-    ['Budget : entrées (argent reçu)','⬇️','fritime_budget.html','entrees','Subventions, dons et autres sommes reçues.','entree recette subvention don argent recu'],
-    ['Budget : dépenses (argent payé)','⬆️','fritime_budget.html','depenses','Saisir et suivre les dépenses prévues, réelles et réalisées.','depense paiement facture argent paye'],
-    ['Idées d\'activités','💡','fritime_idees.html','idees','Proposer des idées, voter et les filtrer.','idee idees proposition vote voter'],
-    ['Catégories des activités','🏷️','fritime_idees.html','','Catégories et sous-catégories utilisées dans les activités.','categorie sous categorie theme'],
-    ['Prestataires suggérés','🤝','fritime_idees.html','prest','Prestataires proposés par les membres, à contacter plus tard.','suggere suggestion prestataire idee'],
-    ['Documents','📁','fritime_documents.html','','Documents du comité rangés par catégorie, avec archives toujours accessibles.','document fichier classeur archive archives'],
-    ['Règlement','📜','fritime_documents.html','','Règlement Fri-Time : consultation, impression et envoi.','reglement regles charte imprimer'],
-    ['Incidents','⚠️','fritime_incidents.html','','Déclarer et suivre un accident ou un incident survenu pendant une activité.','incident accident rapport blessure probleme'],
-    ['Urgences','🚨','fritime_urgences.html','','Numéros et marche à suivre en cas d\'urgence.','urgence secours ambulance 144 117 118 police pompier'],
-    ['Demandes à valider','🔄','fritime_modifications.html','demandes','Demandes des membres pour une action réservée à la présidence, à approuver ou refuser.','demande demandes valider approuver refuser autorisation modification'],
-    ['Demandes déjà traitées','🔄','fritime_modifications.html','notifications','Historique des demandes acceptées ou refusées.','demande historique traitees decision'],
-    ['Télécharger une sauvegarde','💾','','','Télécharge les activités et inscriptions en fichiers CSV, utile hors connexion.','sauvegarde backup csv export telecharger hors ligne']
+    ['Tableau de bord','🏠','fritime_dashboard.html',[],'Vue d\'ensemble : chiffres clés, prochaines activités et alertes.','accueil dashboard synthese chiffres alertes prochaines','',''],
+    ['Créer une activité','🎯',A,['activites'],'Le bouton « + Nouvelle activité » ouvre le formulaire avec titre, date, lieu, places, âges, frais, photo…','activite creer nouvelle ajouter titre date lieu places age description photo','[onclick="openCreate()"]',''],
+    ['Modifier une activité','✏️',A,['activites'],'Ouvre la fiche d\'une activité puis « ✏️ Modifier » pour changer ses informations.','activite modifier changer corriger fiche editer','[onclick*="openCreate(true)"]',F+'le bouton ✏️ Modifier clignotera.'],
+    ['Informations manquantes d\'une activité','⚠️',A,['activites'],'Les encadrés jaunes sur les cartes listent ce qu\'il reste à compléter avant de publier.','manquant obligatoire incomplet publier alerte champs','.card [style*="fff3cd"]','Les encadrés jaunes apparaissent sur les activités incomplètes.'],
+    ['Changer le statut (publié, complet, réalisé, annulé)','🔁',A,['activites'],'Boutons en bas de la fiche d\'une activité. La publication exige tous les champs obligatoires.','statut publier publie brouillon complet realise annule annulation','[onclick*="changeStatut("]',F+'les boutons de statut clignoteront en bas de la fiche.'],
+    ['Annulation météo','🌧️',A,['activites'],'Bouton « 🌧️ Annulé météo » en bas de la fiche d\'une activité. Réservé à la présidence, sinon une demande est envoyée.','meteo pluie annuler annulation mauvais temps','[onclick*="changeStatutMeteo"]',F+'le bouton 🌧️ Annulé météo clignotera en bas de la fiche.'],
+    ['Proposer une nouvelle date','📅',A,['activites'],'Sur une activité annulée avec des inscrits : envoi aux familles d\'une nouvelle date.','nouvelle date report reporter invitation famille','[onclick*="openNouvelleDate"]','Disponible seulement sur une activité annulée qui a des inscrits : ouvre sa fiche.'],
+    ['Frais d\'une activité','💰',A,['activites'],'Dans le formulaire d\'activité : un frais par ligne, avec qui le prend en charge (comité, prestataire, autres).','frais cout materiel logistique prestataire prise en charge','[onclick="addFrais()"]','Clique « + Nouvelle activité » ou ouvre une activité puis ✏️ Modifier : le bouton « + Ajouter un frais » clignotera.'],
+    ['Responsable d\'une activité et son téléphone','👤',A,['activites'],'Bouton « Modifier » à côté du responsable dans la fiche d\'une activité.','responsable telephone tel numero contact jour','[onclick*="openModifResponsable"]',F+'le bouton Modifier du responsable clignotera.'],
+    ['Checklist d\'une activité','📋',A,['activites'],'Liste de contrôle à compléter avant qu\'une activité soit complète.','checklist liste controle preparation verification','[onclick*="openChecklist"]',F+'le bouton Checklist clignotera.'],
+    ['Planning et fiches','🗓️',A,['planning'],'Planning des activités en cours et archives, fiches à imprimer ou partager.','planning fiche imprimer archives en cours','[onclick*="switchModuleTab(\'planning\'"]',''],
+    ['Créer un calendrier d\'inscriptions','📅',A,['campagnes'],'Choisir les activités proposées aux familles, la date limite et préparer l\'envoi.','calendrier campagne creer nouveau inscription','[onclick="campOpenCreate()"]',''],
+    ['Envoyer un calendrier aux familles','📧',A,['campagnes'],'Bouton « Confirmer l\'envoi » : envoie le lien d\'inscription par email.','envoyer envoi calendrier ecole lien formulaire famille email','[onclick="campConfirmEnvoi()"]','Ouvre un calendrier prêt et choisis l\'envoi : le bouton Confirmer l\'envoi clignotera.'],
+    ['Ajouter un enfant','👦',E,['enfants'],'Bouton « + Nouvel enfant » : fiche enfant avec parents, allergies et contact d\'urgence.','enfant nouvel ajouter fiche parent allergie urgence','#btn-nouvel-enfant',''],
+    ['Fiches des enfants','📒',E,['enfants','liste'],'Liste de tous les enfants avec leurs informations.','enfants liste fiche parent banni','[onclick*="switchEnfTab(\'liste\'"]',''],
+    ['Photos refusées (liste à imprimer)','📷',E,['enfants'],'Imprime la liste des enfants dont le droit à l\'image est refusé ou non renseigné.','photo photos droit image refus imprimer liste','[onclick="imprimerPhotosNonAutorisees()"]',''],
+    ['Inscrire un enfant à une activité','📋',E,['inscriptions'],'Bouton « + Inscrire un enfant ».','inscrire inscription ajouter enfant activite','[onclick="openAddInscription()"]',''],
+    ['Simulation de sélection','🎲',E,['enfants','selection'],'Tirer au sort les enfants en donnant priorité à ceux qui n\'ont pas encore participé.','selection tirage sort simulation priorite choisir','[onclick*="switchEnfTab(\'selection\'"]',''],
+    ['Inscrits et liste d\'attente','⏳',E,['inscriptions','attente'],'Les inscrits d\'une activité, la liste d\'attente et les confirmations de participation.','inscrits attente confirmation participation email envoyer','[onclick*="switchInscTab(\'attente\'"]',''],
+    ['Règlement','📜',E,['regles'],'Onglet « Règlement » du module Inscriptions : règles, consultation et impression.','reglement regles charte imprimer','#mtab-regles',''],
+    ['Rappels du mail de confirmation de participation','📧',E,['regles'],'Les rappels importants ajoutés dans le mail envoyé aux parents dont l\'enfant est confirmé.','rappels confirmation participation mail email assurance responsabilite','[onclick="confirmRappelsAjouter()"]','Descends dans l\'onglet Règlement : la zone de rappels du mail est mise en évidence.'],
+    ['Nouvelle tâche','✅','fritime_taches.html',['taches'],'Créer une tâche pour un membre du comité, avec échéance.','tache nouvelle creer echeance responsable','[onclick="openCreate()"]',''],
+    ['Missions de chaque rôle','📋','fritime_taches.html',['modeles'],'Modèles de missions attribués à chaque rôle du comité.','mission role modele taches comite','[onclick="openCreateModele()"]',''],
+    ['Créer un rôle','🧩','fritime_taches.html',['modeles'],'Bouton « + Nouveau rôle ».','role nouveau creer ajouter','[onclick="ouvrirRole()"]',''],
+    ['Imprimer les missions','🖨️','fritime_taches.html',['modeles'],'Imprime les missions de chaque rôle.','imprimer missions roles','[onclick="imprimerModeles()"]',''],
+    ['Ajouter un membre du comité','👥','fritime_comite.html',[],'Bouton « + Nouveau membre ».','comite membre ajouter nouveau role responsabilite','[onclick="openCreate()"]',''],
+    ['Accès à l\'application (donner / retirer)','🔑','fritime_comite.html',[],'Liste des accès au compte, avec retrait. Visible pour la présidence et la vice-présidence.','acces compte droits connexion retirer mot de passe','#access-section','Cette section n\'est visible que pour la présidence et la vice-présidence.'],
+    ['Supprimer définitivement un accès retiré','🗑️','fritime_comite.html',[],'Dans « Accès retirés » : supprime l\'entrée pour que le message ne s\'affiche plus.','supprimer acces retire definitivement message','[onclick*="supprimerCompteRetire"]','Visible pour la présidence, sous « Accès retirés », seulement s\'il y a un accès retiré.'],
+    ['Envoyer un sondage','⭐','fritime_sondages.html',[],'Bouton « + Envoyer un sondage » et lecture des réponses.','sondage questionnaire satisfaction reponses enquete avis envoyer','[onclick="openSend()"]',''],
+    ['Nouveau contact','📇','fritime_contacts.html',[],'Annuaire du comité, des écoles et autres contacts.','contact annuaire telephone email ecole nouveau','[onclick="openAddContact()"]',''],
+    ['Prestataires','🤝','fritime_contacts.html?f=prestataire',[],'Onglet « Prestataires » : fiches avec tarifs, notes, statut et évaluations.','prestataire intervenant fournisseur tarif evaluation statut particulier association','',''],
+    ['Budget : vue d\'ensemble','📊','fritime_budget.html',['global'],'Totaux des entrées et des dépenses, solde et report.','budget solde total report','[onclick*="switchTab(\'global\'"]',''],
+    ['Budget : par activité','🎯','fritime_budget.html',['activites'],'Dépenses regroupées par activité, dont les frais du comité repris automatiquement.','budget activite frais depenses par activite','[onclick*="switchTab(\'activites\'"]',''],
+    ['Ajouter une entrée d\'argent','⬇️','fritime_budget.html',['entrees'],'Subventions, dons et autres sommes reçues.','entree recette subvention don argent recu','[onclick="openEntree()"]',''],
+    ['Ajouter une dépense','⬆️','fritime_budget.html',['depenses'],'Saisir une dépense prévue, réelle ou réalisée.','depense paiement facture argent paye ajouter','[onclick="openDepense()"]',''],
+    ['Proposer une idée d\'activité','💡','fritime_idees.html',['idees'],'Bouton « + Nouvelle idée » ; les idées se votent.','idee idees proposition vote voter nouvelle','[onclick="openCreate()"]',''],
+    ['Suggérer un prestataire','🤝','fritime_idees.html',['prest'],'Prestataires proposés par les membres, à contacter plus tard.','suggere suggestion prestataire idee','[onclick="openCreatePrest()"]',''],
+    ['Catégories des activités','🏷️','fritime_idees.html',[],'Catégories et sous-catégories utilisées dans les activités.','categorie sous categorie theme','',''],
+    ['Ajouter un document','📁','fritime_documents.html',[],'Documents du comité rangés par catégorie.','document fichier ajouter classeur','[onclick="openAddDoc()"]',''],
+    ['Archives des documents','🗄️','fritime_documents.html',[],'Documents archivés, toujours accessibles.','archive archives document archiver ancien','[onclick="selectCat(\'archives\')"]',''],
+    ['Archiver un document','🗄️','fritime_documents.html',[],'Bouton « Archiver » dans la fiche d\'un document.','archiver archive document ranger','#d-arch-btn','Ouvre d\'abord un document : le bouton Archiver clignotera.'],
+    ['Déclarer un incident','⚠️','fritime_incidents.html',[],'Bouton « + Nouveau rapport » pour un accident ou incident.','incident accident rapport blessure probleme declarer','[onclick="openCreate()"]',''],
+    ['Urgences','🚨','fritime_urgences.html',[],'Numéros d\'urgence ; bouton pour ajouter un numéro.','urgence secours ambulance 144 117 118 police pompier numero','#btn-add-contact',''],
+    ['Faire une demande','🔄','fritime_modifications.html',['demandes'],'Bouton « + Nouvelle demande » pour une action réservée à la présidence.','demande nouvelle faire autorisation modification','[onclick="openCreate()"]',''],
+    ['Demandes à valider','🔄','fritime_modifications.html',['demandes'],'Demandes des membres à approuver ou refuser (présidence et vice-présidence).','demande valider approuver refuser','[onclick*="switchTab(\'demandes\'"]',''],
+    ['Demandes déjà traitées','🔄','fritime_modifications.html',['notifications'],'Historique des demandes acceptées ou refusées.','demande historique traitees decision','[onclick*="switchTab(\'notifications\'"]',''],
+    ['Télécharger une sauvegarde','💾','',[],'Télécharge les activités et inscriptions en fichiers CSV, utile hors connexion.','sauvegarde backup csv export telecharger hors ligne','','']
   ];
   function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  var box,inp,list,btn;
-  function url(e){
-    if(!e[2])return '';
-    var u=e[2];
-    if(e[3])u+=(u.indexOf('?')>-1?'&':'?')+'ft_tab='+e[3];
-    return u;
-  }
-  function aller(e){
+  var box,inp,list;
+  function aller(i){
+    var e=I[i];
     if(!e[2]){close();if(window.FTSauvegarde)window.FTSauvegarde();return;}
-    location.href=url(e);
+    var u=e[2]+(e[2].indexOf('?')>-1?'&':'?')+'ft_go='+i;
+    var cur=location.pathname.split('/').pop()+location.search;
+    if(e[2].split('?')[0]===location.pathname.split('/').pop()&&e[2].indexOf('?')<0){close();guider(i);return;}
+    location.href=u;
   }
   function chercher(){
     var q=norm(inp.value).trim(),mots=q.split(/\s+/).filter(Boolean),res=[];
-    I.forEach(function(e){
+    I.forEach(function(e,i){
       var hay=norm(e[0]+' '+e[5]+' '+e[4]),sc=0;
-      if(!mots.length){res.push([1,e]);return;}
-      var tous=mots.every(function(m){return hay.indexOf(m)>-1;});
-      if(!tous)return;
+      if(!mots.length){res.push([1,i]);return;}
+      if(!mots.every(function(m){return hay.indexOf(m)>-1;}))return;
       mots.forEach(function(m){sc+=norm(e[0]).indexOf(m)>-1?3:norm(e[5]).indexOf(m)>-1?2:1;});
-      res.push([sc,e]);
+      res.push([sc,i]);
     });
     res.sort(function(a,b){return b[0]-a[0];});
-    list.innerHTML=res.length?res.map(function(r,i){var e=r[1];
-      return '<div class="ft-sr" data-i="'+I.indexOf(e)+'" style="padding:10px 14px;border-bottom:1px solid #f0f0f0;cursor:pointer;display:flex;gap:10px"><span style="font-size:20px">'+e[1]+'</span><span><strong style="font-size:14px;color:#1a1a1a">'+esc(e[0])+'</strong><br><span style="font-size:12px;color:#666">'+esc(e[4])+'</span></span></div>';}).join('')
+    list.innerHTML=res.length?res.map(function(r){var e=I[r[1]];
+      return '<div class="ft-sr" data-i="'+r[1]+'" style="padding:10px 14px;border-bottom:1px solid #f0f0f0;cursor:pointer;display:flex;gap:10px"><span style="font-size:20px">'+e[1]+'</span><span><strong style="font-size:14px;color:#1a1a1a">'+esc(e[0])+'</strong><br><span style="font-size:12px;color:#666">'+esc(e[4])+'</span></span></div>';}).join('')
       :'<div style="padding:18px;color:#888;font-size:13px">Aucun résultat. Essaie un autre mot (ex. « budget », « inscription », « responsable »).</div>';
     Array.prototype.forEach.call(list.querySelectorAll('.ft-sr'),function(d){
       d.onmouseenter=function(){d.style.background='#f5f5f3';};d.onmouseleave=function(){d.style.background='';};
-      d.onclick=function(){aller(I[+d.getAttribute('data-i')]);};
+      d.onclick=function(){aller(+d.getAttribute('data-i'));};
     });
   }
   function open(){
@@ -187,24 +200,69 @@
     box.style.display='flex';inp.value='';chercher();setTimeout(function(){inp.focus();},30);
   }
   function close(){if(box)box.style.display='none';}
+
+  // ── Arrivée sur la page : onglet, bouton clignotant, bandeau d'aide ──
+  function visible(el){return !!(el&&(el.offsetWidth||el.offsetHeight||el.getClientRects().length));}
+  function trouver(sel){
+    var l=document.querySelectorAll(sel);
+    for(var i=0;i<l.length;i++)if(visible(l[i]))return l[i];
+    return null;
+  }
+  function clignoter(el){
+    if(!el||el.__ftFlash)return;el.__ftFlash=true;
+    try{el.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}
+    var old={o:el.style.outline,of:el.style.outlineOffset,t:el.style.transition};
+    var n=0;
+    var iv=setInterval(function(){
+      n++;
+      if(n%2){el.style.outline='4px solid #EF9F27';el.style.outlineOffset='3px';}
+      else{el.style.outline='4px solid transparent';}
+      if(n>=14){clearInterval(iv);el.style.outline=old.o;el.style.outlineOffset=old.of;el.__ftFlash=false;}
+    },450);
+  }
+  function guider(i){
+    var e=I[i];if(!e)return;
+    var tabs=e[3]||[],k=0;
+    function cliquerOnglet(){
+      if(k>=tabs.length){cible();return;}
+      var b=document.querySelector('[onclick*="\''+tabs[k]+'\'"]');
+      if(b){try{b.click();}catch(x){}k++;setTimeout(cliquerOnglet,350);}
+      else if(cliquerOnglet.n++<20)setTimeout(cliquerOnglet,300);
+      else cible();
+    }
+    cliquerOnglet.n=0;
+    function cible(){
+      var sel=e[6],tip=e[7];
+      var bandeau=document.createElement('div');
+      bandeau.style.cssText='position:fixed;top:60px;left:50%;transform:translateX(-50%);max-width:92vw;width:520px;background:#fff8e1;border:1px solid #e0a800;border-left:5px solid #EF9F27;border-radius:8px;padding:10px 14px;z-index:2900;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13px;color:#633806;display:flex;gap:10px;align-items:flex-start';
+      var msg=tip||(sel?'Voici l\'endroit : l\'élément clignote.':'Tu es au bon endroit.');
+      bandeau.innerHTML='<span style="font-size:18px">🔍</span><span style="flex:1"><strong>'+esc(e[0])+'</strong><br>'+esc(msg)+'</span><button type="button" style="border:none;background:none;font-size:16px;cursor:pointer;color:#633806">✕</button>';
+      bandeau.querySelector('button').onclick=function(){bandeau.remove();stop();};
+      document.body.appendChild(bandeau);
+      var obs=null,fin=setTimeout(stop,180000);
+      function stop(){if(obs)obs.disconnect();clearTimeout(fin);}
+      setTimeout(function(){if(bandeau.parentNode)bandeau.remove();},tip?90000:9000);
+      if(!sel)return;
+      var deja=trouver(sel);
+      if(deja)clignoter(deja);
+      var t=null;
+      obs=new MutationObserver(function(){
+        if(t)return;
+        t=setTimeout(function(){t=null;var el=trouver(sel);if(el&&!el.__ftSeen){el.__ftSeen=true;clignoter(el);}},250);
+      });
+      obs.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+    }
+    cliquerOnglet();
+  }
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close();});
   document.addEventListener('DOMContentLoaded',function(){
     var logo=document.querySelector('.ft-topbar .ft-logo');
     if(logo&&!document.getElementById('ft-search-btn')){
-      btn=document.createElement('button');btn.id='ft-search-btn';btn.type='button';btn.title='Rechercher une fonction';btn.setAttribute('aria-label','Rechercher une fonction');
+      var btn=document.createElement('button');btn.id='ft-search-btn';btn.type='button';btn.title='Rechercher une fonction';btn.setAttribute('aria-label','Rechercher une fonction');
       btn.innerHTML='🔍';btn.style.cssText='background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:15px;cursor:pointer;margin-left:6px';
       btn.onclick=open;logo.parentNode.insertBefore(btn,logo.nextSibling);
     }
-    // Arrivée depuis la recherche : ouvrir directement le bon onglet
-    var m=location.search.match(/[?&]ft_tab=([\w-]+)/);
-    if(m){
-      var t=m[1],n=0;
-      var essai=setInterval(function(){
-        var b=document.querySelector('[onclick*="\''+t+'\'"]');
-        n++;
-        if(b&&!/^(DIV|A)$/.test(b.tagName)||b){try{b.click();}catch(e){}clearInterval(essai);}
-        else if(n>20)clearInterval(essai);
-      },300);
-    }
+    var m=location.search.match(/[?&]ft_go=(\d+)/);
+    if(m)setTimeout(function(){guider(+m[1]);},700);
   });
 })();
