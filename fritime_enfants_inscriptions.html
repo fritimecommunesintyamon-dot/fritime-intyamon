@@ -283,22 +283,23 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <div class="header">
   <div>
     <h1>Inscriptions</h1>
-    <div class="subtitle">Les enfants, leurs inscriptions aux activités et le règlement</div>
+    <div class="subtitle">Inscriptions et sélection, fichier des enfants, règles et rappels</div>
   </div>
   <div style="display:flex;gap:8px" id="header-actions">
-    <button class="btn btn-primary" id="btn-nouvel-enfant" onclick="openEnfCreate()">+ Nouvel enfant</button>
+    <button class="btn btn-primary" id="btn-nouvel-enfant" style="display:none" onclick="openEnfCreate()">+ Nouvel enfant</button>
   </div>
 </div>
 
 <!-- Onglets principaux -->
 <div class="module-tabs">
-  <button class="module-tab active" id="mtab-enfants" onclick="switchModuleTab('enfants',this)">👦 Les enfants</button>
-  <button class="module-tab" id="mtab-inscriptions" onclick="switchModuleTab('inscriptions',this)">📋 Inscriptions aux activités</button>
-  <button class="module-tab" id="mtab-regles" onclick="switchModuleTab('regles',this)">⚠️ Règlement</button>
+  <button class="module-tab active" id="mtab-inscriptions" onclick="switchModuleTab('inscriptions',this)">📋 Inscriptions et sélection</button>
+  <button class="module-tab" id="mtab-enfants" onclick="switchModuleTab('enfants',this)">👦 Fichier des enfants</button>
+  <button class="module-tab" id="mtab-regles" onclick="switchModuleTab('regles',this)">📜 Règles et rappels</button>
 </div>
+<div id="mtab-sub" style="font-size:13px;color:#666;margin:-4px 0 14px">Choisis une activité, lance la sélection, envoie les confirmations.</div>
 
 <!-- ===================== SECTION ENFANTS ===================== -->
-<div class="module-section active" id="section-enfants">
+<div class="module-section" id="section-enfants">
 
 <div class="ft-intro"><span class="ico">👦</span><div><strong>Ici tu trouves tous les enfants inscrits au moins une fois à Fri-Time.</strong>
   <ul><li>Clique sur une ligne pour ouvrir le <strong>dossier de l'enfant</strong> : coordonnées des parents, allergies, autorisation photo, historique.</li>
@@ -360,7 +361,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 </div><!-- /section-enfants -->
 
 <!-- ===================== SECTION INSCRIPTIONS ===================== -->
-<div class="module-section" id="section-inscriptions">
+<div class="module-section active" id="section-inscriptions">
 
 
 <div class="ft-intro"><span class="ico">📋</span><div><strong>Ici tu gères les inscriptions, activité par activité.</strong>
@@ -720,6 +721,8 @@ function switchModuleTab(name, btn){
   document.querySelectorAll(".module-section").forEach(function(s){s.classList.remove("active");});
   btn.classList.add("active");
   document.getElementById("section-"+name).classList.add("active");
+  var _subs={inscriptions:"Choisis une activité, lance la sélection, envoie les confirmations.",enfants:"Tous les enfants inscrits au moins une fois : dossiers, photos, suspensions.",regles:"Textes envoyés aux familles dans les mails de confirmation."};
+  var _se=document.getElementById("mtab-sub");if(_se)_se.textContent=_subs[name]||"";
   // Adapter le bouton header
   if(name==="enfants"){
     document.getElementById("btn-nouvel-enfant").style.display="inline-block";
