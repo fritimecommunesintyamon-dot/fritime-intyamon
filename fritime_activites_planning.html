@@ -625,7 +625,7 @@ textarea{resize:vertical;min-height:80px}
     <div class="modal-body">
       <div class="sec"><label>Nom *</label><input id="np-nom" placeholder="Nom du prestataire"></div>
       <div class="sec"><label>Type</label>
-        <select id="np-type">
+        <select id="np-type" onchange="document.getElementById('np-type-autre').style.display=this.value==='autre'?'block':'none'">
           <option value="">— Choisir —</option>
           <option value="personne">Personne physique</option>
           <option value="particulier">Particulier</option>
@@ -634,6 +634,7 @@ textarea{resize:vertical;min-height:80px}
           <option value="commune">Commune</option>
           <option value="autre">Autre</option>
         </select>
+        <input id="np-type-autre" placeholder="Précise le type" style="display:none;margin-top:4px">
       </div>
       <div class="sec"><label>Email</label><input type="email" id="np-email" placeholder="contact@…"></div>
       <div class="sec"><label>Téléphone</label><input type="tel" id="np-tel" placeholder="+41…"></div>
@@ -1014,7 +1015,7 @@ function fillPrestSelect(){
 
 function openAddPrest(){
   document.getElementById('np-nom').value='';
-  document.getElementById('np-type').value='';
+  document.getElementById('np-type').value='';document.getElementById('np-type-autre').value='';document.getElementById('np-type-autre').style.display='none';
   document.getElementById('np-email').value='';
   document.getElementById('np-tel').value='';
   document.getElementById('np-save-btn').disabled=false;
@@ -1031,7 +1032,7 @@ async function confirmerAddPrest(){
   var t=document.getElementById('np-type').value;
   var e=document.getElementById('np-email').value.trim();
   var tel=document.getElementById('np-tel').value.trim();
-  if(t)obj.type=t;
+  if(t==='autre'){var ta=document.getElementById('np-type-autre').value.trim();obj.type=ta||'autre';}else if(t)obj.type=t;
   if(e)obj.email=e;
   if(tel)obj.tel=tel;
   try{

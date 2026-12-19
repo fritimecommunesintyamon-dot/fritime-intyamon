@@ -310,10 +310,11 @@ function doLogout(){
   <div class="fg"><label class="fl">Nom de l'entreprise / organisation *</label><input class="fi" id="f-nom" /></div>
   <div class="fr3">
     <div class="fg"><label class="fl">Type</label>
-      <select class="fi" id="f-type">
+      <select class="fi" id="f-type" onchange="majTypeAutre()">
         <option>Association</option><option>Entreprise</option>
         <option>Indépendant</option><option>Particulier</option><option>Commune</option><option>Autre</option>
       </select>
+      <input class="fi" id="f-type-autre" placeholder="Précise le type (ex. fondation, club sportif…)" style="display:none;margin-top:4px">
     </div>
     <div class="fg"><label class="fl">Statut</label>
       <select class="fi" id="f-statut">
@@ -425,6 +426,7 @@ var categories=[];      // var : liste partagée avec fritime_categories.js (win
 var sousCategories=[];
 let editActs=[];
 let activitesListe=[];
+function majTypeAutre(){var a=document.getElementById("f-type-autre");if(a)a.style.display=document.getElementById("f-type").value==="Autre"?"block":"none";}
 function remplirLienAct(){
   var sel=document.getElementById('f-lien-act');if(!sel)return;
   sel.innerHTML='<option value="">— Aucune —</option>'+activitesListe.map(function(a){var d=a.date?String(a.date).slice(0,10).split('-').reverse().join('.'):'';return '<option value="'+a.id+'">'+String(a.nom||'').replace(/</g,'&lt;')+(d?' ('+d+')':'')+(a.prestId&&a.prestId!==editId?' — a déjà un prestataire':'')+'</option>';}).join('');
@@ -581,6 +583,7 @@ function openCreate(){
   document.getElementById("f-statut").value="auto";
   remplirLienAct();
   document.getElementById("f-type").selectedIndex=0;
+  document.getElementById("f-type-autre").value="";majTypeAutre();
   editActs=[];
   FriCats.fillCatSelect("f-cat");FriCats.fillSousCatSelect("f-souscat","");renderActsList();
   document.getElementById("mCreate").style.display="flex";
@@ -593,7 +596,7 @@ function openEdit(id){
   document.getElementById("create-title").textContent="Modifier le prestataire";
   document.getElementById("f-del-btn").style.display="inline-block";
   document.getElementById("f-nom").value=p.nom;
-  document.getElementById("f-type").value=p.type;
+  (function(){var sel=document.getElementById("f-type"),ok=Array.prototype.some.call(sel.options,function(o){return o.value===p.type;});if(ok||!p.type){sel.value=p.type||sel.options[0].value;document.getElementById("f-type-autre").value="";}else{sel.value="Autre";document.getElementById("f-type-autre").value=p.type;}majTypeAutre();})();
   document.getElementById("f-statut").value=p.statutManuel?p.statut:"auto";
   remplirLienAct();
   document.getElementById("f-cp").value=p.cp||"";
@@ -623,7 +626,7 @@ async function lierActivite(prestId){
 async function savePrest(){
   const nom=document.getElementById("f-nom").value.trim();
   if(!nom){alert("Le nom est obligatoire");return;}
-  const data={nom:nom,type:document.getElementById("f-type").value,statut:(document.getElementById("f-statut").value==="auto"?((prestataires.find(function(q){return q.id===editId;})||{}).statut||"acontacter"):document.getElementById("f-statut").value),statutManuel:document.getElementById("f-statut").value!=="auto",cat:document.getElementById("f-cat").value,souscat:document.getElementById("f-souscat")?document.getElementById("f-souscat").value:"",cp:document.getElementById("f-cp").value.trim(),cn:document.getElementById("f-cn").value.trim(),email:document.getElementById("f-email").value.trim(),tel:document.getElementById("f-tel").value.trim(),url:document.getElementById("f-url").value.trim(),adresse:document.getElementById("f-adresse").value.trim(),gratuit:document.getElementById("f-gratuit").checked,acts:[...editActs],notes:document.getElementById("f-notes").value.trim()};
+  const data={nom:nom,type:(function(){var v=document.getElementById("f-type").value;if(v==="Autre"){var x=document.getElementById("f-type-autre").value.trim();return x||"Autre";}return v;})(),statut:(document.getElementById("f-statut").value==="auto"?((prestataires.find(function(q){return q.id===editId;})||{}).statut||"acontacter"):document.getElementById("f-statut").value),statutManuel:document.getElementById("f-statut").value!=="auto",cat:document.getElementById("f-cat").value,souscat:document.getElementById("f-souscat")?document.getElementById("f-souscat").value:"",cp:document.getElementById("f-cp").value.trim(),cn:document.getElementById("f-cn").value.trim(),email:document.getElementById("f-email").value.trim(),tel:document.getElementById("f-tel").value.trim(),url:document.getElementById("f-url").value.trim(),adresse:document.getElementById("f-adresse").value.trim(),gratuit:document.getElementById("f-gratuit").checked,acts:[...editActs],notes:document.getElementById("f-notes").value.trim()};
   if(editId&&!confirm('Enregistrer les modifications de ce prestataire ?\n\nLes anciennes informations seront remplacées.'))return;
     if(editId){
       prestataires=prestataires.slice().sort(function(a,b){return (a.nom||"").localeCompare(b.nom||"","fr");}).map(function(p){return p.id===editId?Object.assign({},p,data):p;});
