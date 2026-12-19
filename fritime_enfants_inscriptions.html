@@ -1274,6 +1274,8 @@ async function envoyerListeAttente(){
   if(!limitePassee(act)){alert("La date limite d'inscription de cette activité n'est pas encore passée. Lance d'abord la sélection après la date limite.");return;}
   var inscs=getInscForAct(selectedActId).filter(function(i){return i.statut==="attente";});
   if(!inscs.length){alert("Personne en liste d'attente.");return;}
+  var dejaRetenus=getInscForAct(selectedActId).filter(function(i){return i.statut==="confirme"||i.statut==="selectionne"||i.statut==="inscrit";}).length;
+  if(!dejaRetenus){alert("⛔ Aucun enfant n'est encore retenu pour cette activité.\n\nAvant la sélection, tous les inscrits sont « en attente » : le mail partirait à tout le monde. Lance d'abord 🎯 la sélection et confirme-la.");return;}
   if(!confirm("Envoyer un mail « liste d'attente » à "+inscs.length+" famille(s) pour : "+act.nom+" ?\n\nÀ envoyer une seule fois, après la sélection."))return;
   var ok=0,erreurs=0;
   for(var k=0;k<inscs.length;k++){
