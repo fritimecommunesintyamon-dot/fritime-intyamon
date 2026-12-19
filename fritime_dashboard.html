@@ -671,7 +671,7 @@ function render(){
   var inscrits=dbInscriptions.length;
   var prestActifs=dbPrestataires.filter(function(p){return p.statut==="actif";});
   var tachesOuv=dbTaches.filter(function(t){return t.statut!=="terminee"&&t.statut!=="done"&&t.statut!=="archivee"&&(!t.type||t.type==="ponctuelle");});
-  var entrees=dbBudgetE.reduce(function(s,e){return s+(parseFloat(e.recu)||parseFloat(e.prevu)||0);},0);
+  var entrees=dbBudgetE.reduce(function(s,e){return s+(parseFloat(e.recu)||0);},0);
   var depenses=dbBudgetD.reduce(function(s,d){return s+(parseFloat(d.realise)||parseFloat(d.reel)||0);},0);
   var solde=entrees-depenses;
 
