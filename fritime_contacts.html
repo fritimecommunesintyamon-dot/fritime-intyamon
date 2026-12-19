@@ -485,7 +485,6 @@ function getAllContacts(){
 
   // Prestataires
   dbPrestataires.forEach(function(p){
-    if(p.statut === 'inactif') return;
     all.push({
       _type: 'prestataire',
       _id: 'prest_'+p.id,

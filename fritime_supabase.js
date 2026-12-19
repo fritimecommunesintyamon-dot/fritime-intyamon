@@ -204,8 +204,26 @@ const FriDB = {
   async deleteCategorie(id) {
     return await this.query('categories', 'DELETE', null, '?id=eq.'+id);
   },
-  async getPrestataires() {
-    return await this.query('prestataires', 'GET', null, '?order=nom');
+    async getPrestataires() {
+    const liste = await this.query('prestataires', 'GET', null, '?order=nom');
+    // Statut automatique : « à contacter » tant qu'aucune activité n'est liée, « actif » si au moins une activité
+    // n'est pas terminée (ni réalisée, ni annulée), « inactif » quand toutes ses activités sont terminées.
+    try {
+      const acts = await this.query('activites', 'GET', null, '?select=prest_id,statut');
+      const lies = {};
+      (acts || []).forEach(function (a) {
+        if (a.prest_id == null) return;
+        const k = String(a.prest_id);
+        const enCours = a.statut !== 'realise' && a.statut !== 'annule';
+        lies[k] = lies[k] || { total: 0, enCours: 0 };
+        lies[k].total++; if (enCours) lies[k].enCours++;
+      });
+      (liste || []).forEach(function (p) {
+        const l = lies[String(p.id)];
+        p.statut = !l ? 'acontacter' : (l.enCours > 0 ? 'actif' : 'inactif');
+      });
+    } catch (e) { /* si les activités sont illisibles, on garde le statut enregistré */ }
+    return liste;
   },
   async savePrestataire(p) {
     if (p.id) {

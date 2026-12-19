@@ -284,7 +284,7 @@ function doLogout(){
   <div><h1>Prestataires</h1><div class="subtitle">Les personnes et les entreprises qui animent les activités</div></div>
   <div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-prestataires')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openCreate()">+ Nouveau prestataire</button></div>
 </div>
-<div class="ft-intro"><span class="ico">🤝</span><div><strong>Ici tu gères les prestataires, c'est-à-dire ceux qui animent les activités.</strong><ul><li>Chaque fiche contient les coordonnées, le tarif et l'historique des activités.</li><li><strong>À contacter</strong> : prestataires que le comité souhaite appeler. <strong>Actifs</strong> : ceux avec qui tu travailles déjà.</li><li>Après une activité, tu peux noter le prestataire pour t'en souvenir.</li></ul></div></div>
+<div class="ft-intro"><span class="ico">🤝</span><div><strong>Ici tu gères les prestataires, c'est-à-dire ceux qui animent les activités.</strong><ul><li>Chaque fiche contient les coordonnées, le tarif et l'historique des activités.</li><li>Le statut se met à jour tout seul : <strong>À contacter</strong> tant que le prestataire n'est lié à aucune activité, <strong>Actif</strong> quand une de ses activités est en cours, <strong>Inactif</strong> quand toutes ses activités sont terminées.</li><li>Après une activité, tu peux noter le prestataire pour t'en souvenir.</li></ul></div></div>
 <div id="help-prestataires" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x1F91D; Module Prestataires &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x2795; <strong>Ajouter</strong> : <em>+ Nouveau prestataire</em> &rarr; nom, type d'activit&eacute;, contact, tarif.</div><div style="padding:2px 0">&#x1F4CB; <strong>Fiche</strong> : coordonn&eacute;es, activit&eacute;s pass&eacute;es, &eacute;valuations.</div><div style="padding:2px 0">&#x2B50; <strong>&Eacute;valuer</strong> : apr&egrave;s une activit&eacute;, ajoutez note + commentaire depuis la fiche.</div><div style="padding:2px 0">&#x1F50D; <strong>Recherche</strong> : barre de recherche par nom ou type d'activit&eacute;.</div><div style="padding:2px 0">&#x1F4CC; <strong>Lien auto</strong> : en associant un prestataire &agrave; une activit&eacute;, il appara&icirc;t dans sa fiche.</div></div></div>
 <div class="metrics" id="metrics"></div>
 
@@ -315,7 +315,8 @@ function doLogout(){
       </select>
     </div>
     <div class="fg"><label class="fl">Statut</label>
-      <select class="fi" id="f-statut">
+      <div style="font-size:12px;line-height:1.6;background:#f5f5f3;border-radius:8px;padding:8px 10px;color:#555"><strong>Le statut est automatique</strong> : « À contacter » tant qu'aucune activité n'est liée, « Actif » quand une activité liée est en cours (ni réalisée, ni annulée), « Inactif » quand toutes ses activités sont terminées.</div>
+      <select class="fi" id="f-statut" style="display:none">
         <option value="actif">Actif</option>
         <option value="acontacter">À contacter</option>
         <option value="inactif">Inactif</option>
