@@ -223,6 +223,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
   </div>
   <div class="contacts-body">
     <div id="contacts-list" class="contacts-grid"></div>
+    <div id="presta-embed" style="display:none"><iframe id="presta-frame" title="Prestataires" style="width:100%;height:calc(100vh - 230px);min-height:520px;border:0;background:transparent"></iframe></div>
   </div>
 </div>
 
@@ -372,7 +373,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
           <input type="tel" id="pTel" placeholder="+41 79 000 00 00">
         </div>
       </div>
-      <p style="font-size:12px;color:#aaa;margin-top:.25rem">Les autres informations (tarifs, catégorie…) sont modifiables dans le module <a href="fritime_prestataires.html" style="color:#3a7bd5">Prestataires</a>.</p>
+      <p style="font-size:12px;color:#aaa;margin-top:.25rem">Les autres informations (tarifs, catégorie…) se modifient dans la fiche complète de l\'onglet « Prestataires ».</p>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeModal('mPrest')">Annuler</button>
@@ -406,8 +407,44 @@ function setFilter(f, btn){
   currentFilter = f;
   document.querySelectorAll('.filter-tab').forEach(function(b){ b.classList.remove('active'); });
   btn.classList.add('active');
+  afficherPrestataires();
   renderContacts();
 }
+// Onglet « Prestataires » : on affiche le module complet (fiches, tarifs, historique, notes…)
+function afficherPrestataires(){
+  var p = (currentFilter === 'prestataire');
+  var emb = document.getElementById('presta-embed');
+  var list = document.getElementById('contacts-list');
+  var fr = document.getElementById('presta-frame');
+  if(p && fr && !fr.getAttribute('src')) fr.setAttribute('src', 'fritime_prestataires.html?embed=1');
+  if(emb) emb.style.display = p ? 'block' : 'none';
+  if(list) list.style.display = p ? 'none' : '';
+  var s = document.getElementById('search'); if(s) s.style.display = p ? 'none' : '';
+  var nb = document.querySelector('.page-head .btn-primary'); if(nb) nb.style.display = p ? 'none' : '';
+}
+// Depuis n'importe quel onglet : le crayon d'un prestataire ouvre sa fiche complète
+function ouvrirFichePrestataire(id){
+  var btn = document.querySelector('.filter-tab[data-filter="prestataire"]');
+  if(btn) setFilter('prestataire', btn);
+  var fr = document.getElementById('presta-frame');
+  var essais = 0;
+  var t = setInterval(function(){
+    essais++;
+    try{
+      var w = fr.contentWindow;
+      var arr = w ? w.eval('typeof prestataires!=="undefined"?prestataires:[]') : [];
+      var p = arr.find(function(x){ return String(x.id)===String(id); });
+      if(p && typeof w.openDetail === 'function'){ clearInterval(t); w.openDetail(p.id); return; }
+    }catch(e){}
+    if(essais > 40){ clearInterval(t); }
+  }, 300);
+}
+(function(){
+  var m = /[?&]f=(\w+)/.exec(location.search);
+  if(m){ window.addEventListener('DOMContentLoaded', function(){
+    var b = document.querySelector('.filter-tab[data-filter="'+m[1]+'"]'); if(b) setFilter(m[1], b);
+  }); }
+})();
 
 function initials(prenom, nom){
   var p = (prenom||'').trim();
@@ -521,7 +558,7 @@ function renderContacts(){
     } else if(c._type === 'membre'){
       editBtn = '<button class="cc-btn" title="Modifier" onclick="openEditMembre(\''+c._sourceId+'\')">✏️</button>';
     } else if(c._type === 'prestataire'){
-      editBtn = '<button class="cc-btn" title="Modifier" onclick="openEditPrestataire(\''+c._sourceId+'\')">✏️</button>';
+      editBtn = '<button class="cc-btn" title="Modifier" onclick="ouvrirFichePrestataire(\''+c._sourceId+'\')">✏️</button>';
     }
     html += '<div class="contact-card">'+
       '<div class="cc-head">'+
