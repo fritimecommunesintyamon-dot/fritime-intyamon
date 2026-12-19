@@ -133,6 +133,10 @@ const FriBrevo = {
     // Strip tel number from nom if included (e.g. "Karine Rebelo (0797937642)")
     responsableNom = responsableNom.replace(/\s*\(\d[\d\s]+\)$/, '').trim();
     var responsableTel = activite.responsableTel || '';
+    // Heure d'arrivée = début - 10 minutes
+    var heureArrivee = '';
+    var mh = /^(\d{1,2})[:h](\d{2})/.exec(heureDebut);
+    if (mh) { var tot = parseInt(mh[1],10)*60 + parseInt(mh[2],10) - 10; if (tot < 0) tot = 0; heureArrivee = ('0'+Math.floor(tot/60)).slice(-2) + ':' + ('0'+(tot%60)).slice(-2); }
     // Charger les rappels depuis Supabase (avec fallback)
     var _SB_URL_BR='https://pixktldfpjtnimngvgqz.supabase.co';
     var _SB_KEY_BR='sb_publishable_ZV04eYw85SDFQi43SwZJTg_igofPU8X';
@@ -208,8 +212,8 @@ const FriBrevo = {
 
     <div style="background:#FFF8E1;border-left:4px solid #EF9F27;border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:24px">
       <div style="font-size:14px;font-weight:700;color:#633806;margin-bottom:6px">⏰ Merci d'être à l'heure</div>
-      <div style="font-size:13px;color:#633806;line-height:1.6">Présentez-vous <strong>10 minutes avant le début</strong> (${heureDebut || 'heure indiquée ci-dessus'}) : les explications et l'accueil des enfants ne doivent pas prendre sur le temps de l'activité.<br>
-      En cas d'empêchement, prévenez-nous <strong>au plus tôt</strong> par email.</div>
+      <div style="font-size:13px;color:#633806;line-height:1.6">${heureArrivee ? 'Présentez-vous à <strong>' + heureArrivee + '</strong>, soit <strong>10 minutes avant le début</strong> de l\'activité (' + heureDebut + ').' : 'Présentez-vous <strong>10 minutes avant le début</strong> de l\'activité.'} Les explications et l'accueil des enfants ne doivent pas prendre sur le temps de l'activité.<br>
+      En cas d'empêchement, prévenez-nous <strong>au plus tôt</strong> par email (<a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#633806">fritimecommunesintyamon@gmail.com</a>)${responsableNom ? ' ou contactez directement le responsable du jour, ' + responsableNom + (responsableTel ? ' (<a href="tel:' + responsableTel + '" style="color:#633806">' + responsableTel + '</a>)' : '') : ''}.</div></div>
     </div>
 
     <div style="background:#1a1a1a;border-radius:8px;padding:16px;margin-bottom:16px;text-align:center">
