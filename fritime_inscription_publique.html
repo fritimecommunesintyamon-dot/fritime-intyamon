@@ -333,7 +333,6 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
         <strong>Rappel important :</strong> Cet email confirme uniquement la réception de votre demande. La sélection est mécanique et impartiale. Vous recevrez un second email avec la décision finale.<br><br>
         <strong>⚠️ Vérifiez vos spams.</strong>
       </div>
-      <div style="display:inline-block;background:#f5f5f3;border-radius:8px;padding:8px 16px;font-size:13px;font-weight:600;color:#888;letter-spacing:.05em" id="ref-numero">Référence : FT-2026-XXXX</div>
       <div style="margin-top:1.5rem;font-size:12px;color:#bbb">Fri-Time Intyamon · fritimecommunesintyamon@gmail.com</div>
     </div>
   </div>
@@ -828,7 +827,6 @@ function submitForm(){
 
       // Tout est ok → afficher succès
       document.getElementById('success-email').textContent=email;
-      document.getElementById('ref-numero').textContent='Référence : '+ref;
       showStep(recapStepN()+1);
 
       // Créer / mettre à jour les enfants et leurs inscriptions
@@ -895,15 +893,12 @@ function submitForm(){
         body:JSON.stringify({
           sender:{email:'fritimecommunesintyamon@gmail.com',name:'Fri-Time Intyamon'},
           to:[{email:email}],
-          subject:'Confirmation d\'inscription Fri-Time — '+ref,
+          subject:'Confirmation d\'inscription Fri-Time',
           htmlContent:'<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">'
             +'<div style="background:#1a1a1a;color:#fff;padding:24px;border-radius:10px 10px 0 0;text-align:center"><div style="font-size:20px;font-weight:700">Fri-Time Intyamon</div><div style="font-size:13px;color:#aaa;margin-top:4px">Confirmation d\'inscription</div></div>'
             +'<div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.7">'
             +'<p>Bonjour <strong>'+document.getElementById('p-prenom').value.trim()+' '+document.getElementById('p-nom').value.trim()+'</strong>,</p>'
             +'<p>Nous avons bien reçu votre demande d\'inscription aux activités Fri-Time Intyamon.</p>'
-            +'<div style="background:#eaf3de;border-left:4px solid #27ae60;padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0">'
-            +'<p style="margin:0;font-weight:600">Référence : '+ref+'</p>'
-            +'<p style="margin:4px 0 0;font-size:13px;color:#555">Conservez cette référence pour tout contact avec nous.</p></div>'
             +'<h3 style="color:#275a0a;margin-top:24px;margin-bottom:12px">Activités demandées</h3>'
             +enfantsText
             +'<div style="background:#fff8e6;border:1px solid #f6c84b;border-radius:8px;padding:16px;margin-top:24px">'
