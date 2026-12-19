@@ -1065,6 +1065,36 @@ function fillRespSelect(){
     +membres.map(function(m){var n=(m.prenom||'')+' '+(m.nom||'');return`<option value="${esc(n.trim())}">${esc(n.trim())}</option>`;}).join('');
 }
 
+// Champs obligatoires avant publication (statuts « Publié » et « Complet », calendriers, formulaire d'inscription)
+function _vide(v){return v===null||v===undefined||String(v).trim()==='';}
+function manquantsActivite(a){
+  var m=[];
+  if(_vide(a.nom))m.push('Titre');
+  if(_vide(a.date))m.push('Date');
+  if(_vide(a.dateLimite))m.push("⏰ Date limite d'inscription");
+  if(_vide(a.heureDebut))m.push('Heure début');
+  if(_vide(a.heureFin))m.push('Heure fin');
+  if(_vide(a.lieu))m.push('Lieu');
+  if(!(Number(a.places)>0))m.push('Nb places max');
+  if(_vide(a.coutType))m.push('Participation enfants (CHF)');
+  if(_vide(a.prestId))m.push('Prestataire');
+  if(_vide(a.responsable_nom))m.push('Responsable');
+  if(_vide(a.ageMin))m.push('Âge min');
+  if(_vide(a.ageMax))m.push('Âge max');
+  if(_vide(a.desc))m.push('Description');
+  if(_vide(a.image))m.push('Photo');
+  return m;
+}
+function manquantsListe(ids){
+  var out=[];
+  (ids||[]).forEach(function(id){
+    var a=activites.find(function(x){return String(x.id)===String(id);});
+    if(!a)return;
+    var mq=manquantsActivite(a);
+    if(mq.length)out.push('• '+a.nom+' : '+mq.join(', '));
+  });
+  return out;
+}
 function telMembre(nom){
   var m=membres.find(function(x){return((x.prenom||'')+' '+(x.nom||'')).trim()===String(nom||'').trim();});
   return m&&m.tel?m.tel:'';
@@ -1153,7 +1183,12 @@ async function saveActivite(){
   var photo=document.getElementById('f-photo').value.trim();
   var erreurs=[];
   if(!nom) erreurs.push('Le <strong>titre</strong> est obligatoire.');
-  if(!date) erreurs.push('La <strong>date</strong> est obligatoire.');
+    if(!date) erreurs.push('La <strong>date</strong> est obligatoire.');
+  if(_currentStatut==='publie'||_currentStatut==='complet'){
+    var pm=manquantsActivite({nom:nom,date:date,dateLimite:document.getElementById('f-limite').value,heureDebut:hdeb,heureFin:hfin,lieu:lieu,places:places,
+      coutType:coutParticipant,prestId:document.getElementById('f-prest').value,responsable_nom:resp,ageMin:ageMin,ageMax:ageMax,desc:desc,image:photo});
+    pm.forEach(function(x){if(x!=='Titre'&&x!=='Date')erreurs.push('<strong>'+x+'</strong> est obligatoire pour un statut « Publié » ou « Complet ». Pour enregistrer sans tout remplir, choisis « Brouillon ».');});
+  }
   var errBox=document.getElementById('act-form-error');
   if(erreurs.length){
     errBox.innerHTML='⚠️ Merci de compléter les champs suivants :<ul style="margin:.5rem 0 0 1rem;padding:0">'+erreurs.map(function(e){return'<li>'+e+'</li>';}).join('')+'</ul>';
@@ -1338,6 +1373,10 @@ async function changeStatut(id,statut){
   var msg='';
   var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
 
+    if(statut==='publie'||statut==='complet'){
+    var mqs=manquantsActivite(a);
+    if(mqs.length){alert('⛔ Informations manquantes\n\n« '+a.nom+' » ne peut pas passer à « '+(statut==='publie'?'Publié':'Complet')+' » tant que ces champs ne sont pas remplis :\n\n• '+mqs.join('\n• ')+'\n\nOuvre l\'activité (✏️ Modifier) pour les compléter.');return;}
+  }
   if(statut==='publie'){
     msg='📢 Publier cette activité ?\n\nL\'activité sera visible uniquement par le comité.\nElle ne sera pas encore accessible aux inscriptions publiques à ce stade.\n\nConfirmer ?';
     if(!confirm(msg))return;
@@ -2091,8 +2130,10 @@ async function campSaveCampaign(statut){
   var actsSelected=campGetSelectedActivites();
   var erreurs=[];
   if(!titre)erreurs.push('Le <strong>titre</strong> est obligatoire.');
-  var minActs=campMinActivites();
+    var minActs=campMinActivites();
   if(statut==='pret'){
+    var incomp=manquantsListe(actsSelected);
+    if(incomp.length)erreurs.push('Des activités ont des informations manquantes :<br>'+incomp.join('<br>'));
     if(!periode)erreurs.push('La <strong>période</strong> est obligatoire.');
     if(!deadline)erreurs.push('La <strong>date limite</strong> d\'inscription est obligatoire.');
     if(!message)erreurs.push('Le <strong>message</strong> pour les familles est obligatoire.');
@@ -2160,6 +2201,8 @@ async function campConfirmEnvoi(){
     if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi du calendrier d\'inscriptions',{type:'email-groupe',element:'Envoi du calendrier d\'inscriptions à l\'école'})))return;
 
   var campaign=campaigns.find(function(c){return c.id===campEnvoiTargetId;});if(!campaign)return;
+    var incompE=manquantsListe(campaign.activites||[]);
+  if(incompE.length){alert('⛔ Envoi impossible : des activités du calendrier ont des informations manquantes.\n\n'+incompE.join('\n')+'\n\nCompète-les dans le module Activités avant d\'envoyer.');return;}
   var emailVal=document.getElementById('camp-envoi-email').value.trim();
   if(!emailVal){alert('Veuillez saisir l\'adresse email de l\'école.');return;}
     if(!confirm('Envoyer ce calendrier d\'inscriptions à '+emailVal+' ?\n\nUn email va partir, il ne pourra pas être rappelé.'))return;
