@@ -82,7 +82,7 @@ const FriDB = {
   async saveMembre(m) {
     var allowed = ['prenom','nom','role','statut','email','tel','commune','date_entree','fin_engagement','notes','responsabilites'];
     var clean = {};
-    allowed.forEach(function(k){ if(k in m && m[k] !== undefined && m[k] !== null) clean[k] = m[k]; });
+    allowed.forEach(function(k){ if(k in m && m[k] !== undefined && (m[k] !== null || m.id)) clean[k] = m[k]; }); // en modification, null efface le champ
     if (m.id) {
       delete clean.id;
       return await this.query('membres', 'PATCH', clean, '?id=eq.'+m.id);
@@ -125,7 +125,7 @@ const FriDB = {
   async saveEnfant(e) {
     var allowed = ['prenom','nom','ddn','age','commune','pp','pn','pe','pt','notes','parts','statut','ban_motif','urg_nom','urg_tel'];
     var clean = {};
-    allowed.forEach(function(k){ if(k in e && e[k] !== undefined && e[k] !== null) clean[k] = e[k]; });
+    allowed.forEach(function(k){ if(k in e && e[k] !== undefined && (e[k] !== null || e.id)) clean[k] = e[k]; }); // en modification, null efface le champ
     if (e.id) {
       delete clean.id;
       return await this.query('enfants', 'PATCH', clean, '?id=eq.'+e.id);
@@ -179,7 +179,7 @@ const FriDB = {
   async saveTacheModele(t) {
     const allowed = ['titre','role','description','suppleant_id','ordre','categorie'];
     const clean = {};
-    allowed.forEach(function(k){ if(k in t && t[k] !== undefined && t[k] !== null) clean[k] = t[k]; });
+    allowed.forEach(function(k){ if(k in t && t[k] !== undefined && (t[k] !== null || t.id)) clean[k] = t[k]; }); // en modification, null efface le champ
     if (t.id) {
       return await this.query('taches_modeles', 'PATCH', clean, `?id=eq.${t.id}`);
     }
@@ -370,7 +370,7 @@ const FriDB = {
   async saveContact(c) {
     var allowed = ['nom','prenom','role','organisation','email','tel','notes'];
     var clean = {};
-    allowed.forEach(function(k){ if(k in c && c[k] !== undefined && c[k] !== null) clean[k] = c[k]; });
+    allowed.forEach(function(k){ if(k in c && c[k] !== undefined && (c[k] !== null || c.id)) clean[k] = c[k]; }); // en modification, null efface le champ
     if (c.id) {
       return await this.query('contacts', 'PATCH', clean, '?id=eq.'+c.id);
     }
@@ -580,7 +580,7 @@ FriDB.quickSave = async function(table, obj) {
   var clean = {};
   if(cols) {
     cols.forEach(function(c){
-      if(c in converted && converted[c] !== undefined && converted[c] !== null) {
+      if(c in converted && converted[c] !== undefined && (converted[c] !== null || (obj.id && obj.created_at))) {
         clean[c] = converted[c];
       }
     });
