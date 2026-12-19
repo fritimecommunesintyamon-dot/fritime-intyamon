@@ -263,10 +263,10 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
     </div>
     <div class="form-section">
       <div class="form-section-title">Contact d'urgence (si vous êtes injoignable)</div>
-      <div style="font-size:13px;color:#555;margin-bottom:1rem;background:#f5f5f3;border-radius:8px;padding:10px 14px">Personne à contacter en cas d'urgence si vous ne répondez pas. Facultatif mais recommandé.</div>
+      <div style="font-size:13px;color:#555;margin-bottom:1rem;background:#f5f5f3;border-radius:8px;padding:10px 14px">Personne à contacter en cas d'urgence si vous êtes injoignable. Ces champs sont obligatoires.</div>
       <div class="fr">
-        <div class="fg"><label class="fl">Nom et prénom</label><input class="fi" id="p-urg-nom" placeholder="Ex: Grand-mère Marie Dupont" /></div>
-        <div class="fg"><label class="fl">Téléphone</label><input class="fi" type="tel" id="p-urg-tel" placeholder="+41 79 000 00 00" /></div>
+        <div class="fg"><label class="fl">Nom et prénom <span class="req">*</span></label><input class="fi" id="p-urg-nom" placeholder="Ex: Grand-mère Marie Dupont" /><div class="err" id="err-p-urg-nom">Obligatoire</div></div>
+        <div class="fg"><label class="fl">Téléphone <span class="req">*</span></label><input class="fi" type="tel" id="p-urg-tel" placeholder="+41 79 000 00 00" /><div class="err" id="err-p-urg-tel">Obligatoire</div></div>
       </div>
     </div>
     <div class="form-section">
@@ -709,7 +709,7 @@ function chk(fid,eid){
 }
 function v2(){return[['e-prenom','err-prenom'],['e-nom','err-nom'],['e-ddn','err-ddn'],['e-commune','err-commune']].map(function(p){return chk(p[0],p[1]);}).every(Boolean);}
 function v3(){
-  var ok=[['p-prenom','err-p-prenom'],['p-nom','err-p-nom'],['p-tel','err-p-tel']].map(function(p){return chk(p[0],p[1]);}).every(Boolean);
+  var ok=[['p-prenom','err-p-prenom'],['p-nom','err-p-nom'],['p-tel','err-p-tel'],['p-urg-nom','err-p-urg-nom'],['p-urg-tel','err-p-urg-tel']].map(function(p){return chk(p[0],p[1]);}).every(Boolean);
   var em=document.getElementById('p-email').value.trim();
   var eok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
   document.getElementById('p-email').classList.toggle('error',!eok);
