@@ -276,7 +276,7 @@ function doLogout(){
 <div class="toolbar">
   <input class="search" id="search" placeholder="Rechercher un document..." oninput="renderDocs()" />
   <select class="sort-select" id="sort" onchange="renderDocs()">
-    <option value="nom">Trier par nom</option>
+    <option value="nom">Trier par ordre alphabétique</option>
     <option value="date">Trier par date</option>
     <option value="type">Trier par type</option>
   </select>
@@ -419,13 +419,16 @@ function renderMetrics(){
   ].map(x=>`<div class="metric"><div class="metric-val">${x.val}</div><div class="metric-lbl">${x.lbl}</div></div>`).join("");
 }
 
+// Tri alphabétique (français, sans tenir compte des majuscules ni des accents)
+function cmpAlpha(a,b){return String(a||'').localeCompare(String(b||''),'fr',{sensitivity:'base',numeric:true});}
+function catsTriees(){return [...categories].sort(function(a,b){return cmpAlpha(a.nom,b.nom);});}
 function renderCats(){
   const list=document.getElementById("cat-list");
   const allCount=docsActifs().length;
   list.innerHTML=`<div class="cat-item${selectedCat==="toutes"?" active":""}" onclick="selectCat('toutes')">
     <span class="cat-name">Tous les documents</span>
     <span class="cat-count">${allCount}</span>
-  </div>`+categories.map(c=>{
+  </div>`+catsTriees().map(c=>{
     const count=docsActifs().filter(d=>d.cat===c.id).length;
     return`<div class="cat-item${selectedCat===c.id?" active":""}" onclick="selectCat(${c.id})">
       <span class="cat-name">${c.nom}</span>
@@ -469,9 +472,9 @@ function renderDocs(){
     const ms=!q||d.nom.toLowerCase().includes(q)||(d.desc||"").toLowerCase().includes(q);
     return mc&&ms;
   });
-  if(sort==="nom")filtered=[...filtered].sort((a,b)=>a.nom.localeCompare(b.nom));
-  else if(sort==="date")filtered=[...filtered].sort((a,b)=>b.date.localeCompare(a.date));
-  else if(sort==="type")filtered=[...filtered].sort((a,b)=>a.type.localeCompare(b.type));
+  if(sort==="date")filtered=[...filtered].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||cmpAlpha(a.nom,b.nom));
+  else if(sort==="type")filtered=[...filtered].sort((a,b)=>cmpAlpha(a.type,b.type)||cmpAlpha(a.nom,b.nom));
+  else filtered=[...filtered].sort((a,b)=>cmpAlpha(a.nom,b.nom));
 
   const g=document.getElementById("doc-grid");
   if(!filtered.length){
@@ -498,7 +501,7 @@ function updateCatSelects(){
     const sel=document.getElementById(id);
     if(!sel)return;
     const cur=sel.value;
-    sel.innerHTML=`<option value="">— Choisir —</option>`+categories.map(c=>`<option value="${c.id}"${c.id==cur?" selected":""}>${c.nom}</option>`).join("");
+    sel.innerHTML=`<option value="">— Choisir —</option>`+catsTriees().map(c=>`<option value="${c.id}"${c.id==cur?" selected":""}>${c.nom}</option>`).join("");
   });
 }
 
@@ -628,7 +631,7 @@ function openManageCats(){
 }
 function closeMCats(){document.getElementById("mCats").style.display="none";renderCats();}
 function renderCatsEdit(){
-  document.getElementById("cats-edit-list").innerHTML=categories.map(c=>`
+  document.getElementById("cats-edit-list").innerHTML=catsTriees().map(c=>`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
       <input class="fi" value="${c.nom}" id="cat-edit-${c.id}" style="flex:1;font-size:13px;padding:6px 10px" />
       <button class="btn btn-sm" onclick="saveCatEdit(${c.id})">✓</button>
