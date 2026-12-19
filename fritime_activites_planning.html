@@ -2402,23 +2402,24 @@ function campOpenEnvoi(id,test){
   var camp=campaigns.find(function(c){return c.id===id;})||{};
   var lien='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id='+id;
   var msgKlapp=
+    '**'+(camp.titre||'Calendrier d\'activités Fri-Time Intyamon')+'**\n\n'+
     'Chers parents,\n'+
     'Les inscriptions aux activités Fri-Time sont ouvertes !\n\n'+
-    'Qu\'est-ce que Fri-Time ?\n'+
-    'C\'est un projet cantonal, arrivé dans la vallée de l\'Intyamon en 2026, qui propose des activités extra-scolaires aux enfants scolarisés.\n'+
+    '**Qu\'est-ce que Fri-Time ?**\n'+
+    'C\'est un projet cantonal, arrivé dans la vallée de l\'Intyamon en 2026, qui propose **des activités extra-scolaires GRATUITES**\\* aux enfants scolarisés de cycle primaire et secondaire.\n'+
     'Notre objectif : offrir à chaque enfant de l\'Intyamon la possibilité de découvrir de nouvelles activités, sur un pied d\'égalité. Les activités sont proposées dans la mesure du possible de manière gratuite, afin que chaque enfant puisse y participer dans les mêmes conditions.\n\n'+
-    'Les activités sont ponctuelles : chaque activité n\'a lieu qu\'une seule fois et les places sont limitées. L\'inscription est obligatoire pour y participer. Chaque année, 12 activités minimum sont proposées.\n\n'+
-    'Important :\n'+
-    '- La confirmation d\'inscription reçue par email ne garantit pas la participation.\n'+
-    '- Une sélection automatique donne une chance égale à tous les enfants, avec priorité à ceux qui n\'ont pas encore participé.\n'+
-    '- Si votre enfant est sélectionné, vous recevrez une confirmation de participation par email avec toutes les informations.\n'+
-    '- Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.\n'+
-    '- En cas d\'empêchement, merci de prévenir le responsable d\'activité (infos dans le mail de confirmation) au plus vite pour libérer la place.\n'+
-    '- Certaines activités peuvent demander une participation financière modeste, toujours indiquée dans le formulaire.\n'+
-    '- Les photos peuvent être utilisées pour la communication de l\'association, sauf indication contraire par écrit.\n\n'+
-    'Pour inscrire votre enfant, rendez-vous ici :\n'+
+    '**Ces activités sont toujours proposées de manière ponctuelle :** chaque activité n\'a lieu qu\'une seule fois et les places sont limitées. L\'inscription est obligatoire pour y participer. Et leur accès est contrôlé. Chaque année, 12 activités minimum sont proposées.\n\n'+
+    '⚠️ Important\n'+
+    '* La confirmation d\'inscription reçue par email ne garantit pas la participation de votre enfant.\n'+
+    '* Une sélection automatique donne une chance égale à tous les enfants, avec priorité à ceux qui n\'ont pas encore participé à une activité.\n'+
+    '* Si votre enfant est sélectionné, vous recevrez une confirmation de participation par email avec toutes les informations.\n'+
+    '* Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.\n'+
+    '* En cas d\'empêchement, merci de prévenir le responsable d\'activité au plus vite (les infos seront dans le mail de confirmation), afin que nous puissions proposer la place à un autre enfant.\n'+
+    '* Certaines activités peuvent demander une participation financière modeste. Si tel est le cas, l\'information sera toujours indiquée dans le formulaire d\'inscription.\n'+
+    '* Les photos peuvent être utilisées pour la communication effectuée par le comité d\'organisation, vous pouvez vous y opposer dans le formulaire d\'inscription.\n\n'+
+    '**Pour inscrire votre enfant, rendez-vous ici :**\n'+
     lien+'\n\n'+
-    'Nous vous souhaitons beaucoup de plaisir à la découverte du programme !\n'+
+    'Nous vous souhaitons beaucoup de plaisir à la découverte de ce nouveau calendrier d\'activité !\n\n'+
     'Le comité Fri-Time Intyamon';
   document.getElementById('camp-envoi-message').value=
     'Bonjour,\n\n'+

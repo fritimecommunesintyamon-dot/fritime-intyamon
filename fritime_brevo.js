@@ -34,16 +34,17 @@ const FriBrevo = {
         const messageEcole = campaign._messageEcole || '';
         const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         const br = t => t.replace(/\r?\n/g,'<br>');
+        const gras = h => h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\\\*/g,'*');
         const titres = h => h.replace(/(^|<br>)(Qu&#39;est-ce que Fri-Time ?\?|Qu'est-ce que Fri-Time ?\?|Important ?:)(?=<br>|$)/g,'$1<strong style="font-size:15px;color:#1a1a1a">$2</strong>');
         const segs = messageEcole.split(/\n?-{10,}\n?/).map(x=>x.trim()).filter(Boolean);
         const partEcole = esc(segs.length>1 ? segs[0] : "Madame, Monsieur,\n\nNous vous remercions de bien vouloir transmettre le message ci-dessous aux familles de vos élèves.\n\nLe comité Fri-Time Intyamon");
         const partParents = (segs.length>1 ? segs.slice(1).join('\n\n') : segs[0]||'').split(/(https?:\/\/[^\s<]+)/).map((x,n)=> n%2 ? '<a href="'+esc(x)+'" style="color:#1a4a7a">'+esc(x)+'</a>' : esc(x)).join('');
         const partParentsHtml = partParents.split(/(?:\r?\n){2,}/).map(par => {
-          if (/^Important ?:/.test(par)) {
-            const lignes = par.split(/\r?\n/).slice(1).map(l => l.replace(/^-\s*/, '')).filter(Boolean);
-            return '<div style="background:#FFF8E1;border-left:4px solid #EF9F27;border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0"><div style="font-weight:700;font-size:15px;color:#633806;margin-bottom:6px">⚠️ Important</div><ul style="margin:0;padding-left:18px;font-size:13px;color:#633806;line-height:1.7">' + lignes.map(l => '<li style="margin:0 0 4px">' + l + '</li>').join('') + '</ul></div>';
+          if (/^(⚠️\s*)?Important\s*:?\s*(\r?\n|$)/.test(par)) {
+            const lignes = par.split(/\r?\n/).slice(1).map(l => l.replace(/^[-*]\s*/, '')).filter(Boolean);
+            return '<div style="background:#FFF8E1;border-left:4px solid #EF9F27;border-radius:0 6px 6px 0;padding:12px 16px;margin:14px 0"><div style="font-weight:700;font-size:15px;color:#633806;margin-bottom:6px">⚠️ Important</div><ul style="margin:0;padding-left:18px;font-size:13px;color:#633806;line-height:1.7">' + lignes.map(l => '<li style="margin:0 0 4px">' + gras(l) + '</li>').join('') + '</ul></div>';
           }
-          return titres(br(par)) + '<br><br>';
+          return gras(titres(br(par))) + '<br><br>';
         }).join('');
         const html = `
           <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#1a1a1a">
