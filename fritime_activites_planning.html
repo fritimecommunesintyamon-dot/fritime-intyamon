@@ -2360,7 +2360,7 @@ async function campSaveCampaign(statut){
   var data={titre:titre,type:document.getElementById('cc-type').value,duree:campGetDuree(),periode:periode,message:'',activites:actsSelected,statut:statut};
   if(campEditId){
     campaigns=campaigns.map(function(c){return c.id===campEditId?Object.assign({},c,data):c;});
-    if(typeof FriDB!=='undefined')try{await FriDB.quickSave('campagnes',Object.assign({id:campEditId},data));}catch(e){console.warn(e);}
+    if(typeof FriDB!=='undefined')try{await FriDB.quickSave('campagnes',Object.assign({id:campEditId,created_at:'edition'},data));}catch(e){console.warn(e);}
   }else{
     var newC=Object.assign({id:campNid++},data,{dateEnvoi:null,reponses:[]});
     if(typeof FriDB!=='undefined'){try{var _r=await FriDB.quickSave('campagnes',newC);if(_r&&_r[0]&&_r[0].id)newC.id=_r[0].id;}catch(e){console.warn(e);}}

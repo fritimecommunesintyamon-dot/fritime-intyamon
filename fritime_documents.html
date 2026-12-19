@@ -567,7 +567,7 @@ async function saveDoc(){
   if(editDocId&&!confirm('Enregistrer les modifications de ce document ?\n\nLes anciennes informations seront remplacées.'))return;
     if(editDocId){
       docs=docs.map(function(d){return String(d.id)===String(editDocId)?Object.assign({},d,data):d;});
-    if(typeof FriDB!=='undefined') try{await FriDB.quickSave('documents',Object.assign({id:editDocId},data));}catch(e){console.warn(e);}
+    if(typeof FriDB!=='undefined') try{await FriDB.quickSave('documents',Object.assign({id:editDocId,created_at:'edition'},data));}catch(e){console.warn(e);}
   } else {
     var newD=Object.assign({id:nDoc++},data);
     if(typeof FriDB!=='undefined'){
