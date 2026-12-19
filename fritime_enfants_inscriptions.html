@@ -702,6 +702,7 @@ function calcAgeFrom(d){
   if(t.getMonth()-b.getMonth()<0||(t.getMonth()===b.getMonth()&&t.getDate()<b.getDate()))a--;
   return a;
 }
+function ddnSous(e){return e&&e.ddn?'<div style="font-size:11px;color:#888">né(e) le '+String(e.ddn).slice(0,10).split('-').reverse().join('.')+'</div>':'';}
 function ageE(e){return calcAgeFrom(e.ddn)??e.age;}
 function getEnfant(id){return enfants.find(function(e){return e.id==id;});}
 function getAct(id){return activites.find(function(a){return a.id==id;});}
@@ -799,7 +800,7 @@ function imprimerPhotosNonAutorisees(){
         var a=calcAgeFrom(e.ddn);
         var acts=actsEnfant(e);
         var cell=acts.length?acts.map(function(x){return esc(x.nom)+(x.date?' <span class="dt">('+esc(fmtDate(x.date))+')</span>':'');}).join('<br>'):'<span class="dt">Aucune activité confirmée</span>';
-        return '<tr><td>'+esc(e.prenom)+' '+esc(e.nom)+'</td><td>'+(a!==null?a:esc(e.age))+' ans</td><td>'+esc(e.commune)+'</td><td>'+cell+'</td></tr>';
+        return '<tr><td>'+esc(e.prenom)+' '+esc(e.nom)+'</td><td>'+(a!==null?a:esc(e.age))+' ans'+(e.ddn?' <span class="dt">('+esc(String(e.ddn).slice(0,10).split('-').reverse().join('.'))+')</span>':'')+'</td><td>'+esc(e.commune)+'</td><td>'+cell+'</td></tr>';
       }).join('')+'</tbody></table>';
   };
   var w=window.open('','_blank');
@@ -840,7 +841,7 @@ function renderEnfants(){
       '<div><div style="font-weight:500;display:flex;align-items:center;gap:6px">'+(e.prenom||"")+' '+(e.nom||"")+
       (e.notes?'<span title="'+(e.notes||'').replace(/"/g,'&quot;')+'" style="display:inline-flex;align-items:center;justify-content:center;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:50%;width:18px;height:18px;font-size:11px;cursor:help;flex-shrink:0">⚠</span>':'')+
       '</div><div style="font-size:11px;color:#888">'+(e.pp||"")+' '+(e.pn||"")+'</div></div></div></td>'+
-      '<td>'+(calcAgeFrom(e.ddn)??e.age)+' ans</td><td>'+(e.commune||"")+'</td>'+
+      '<td>'+(calcAgeFrom(e.ddn)??e.age)+' ans'+ddnSous(e)+'</td><td>'+(e.commune||"")+'</td>'+
       '<td>'+cellAllerg(e)+'</td><td>'+cellUrg(e)+'</td>'+
       '<td><span class="part-badge">'+e.parts+'</span></td>'+
       '<td>'+(aConf.length?aConf.map(function(a){return '<span style="display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:#e6f1fb;color:#0c447c;margin:1px">'+a+'</span>';}).join(' '):'<span style="color:#bbb;font-size:12px">—</span>')+'</td>'+
@@ -1084,7 +1085,7 @@ function renderListe(){
         (e.notes?'<span title="'+(e.notes||'').replace(/"/g,'&quot;')+'" style="display:inline-flex;align-items:center;justify-content:center;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:50%;width:17px;height:17px;font-size:11px;cursor:help">⚠</span>':'')+
         '</div>'+(i.notes?'<div style="font-size:11px;color:#888">'+i.notes+'</div>':'')+
         '</div></div></td>'+
-        '<td>'+ageE(e)+' ans</td>'+
+        '<td>'+ageE(e)+' ans'+ddnSous(e)+'</td>'+
         '<td><div style="font-size:12px">'+(e.pp||"")+' '+(e.pn||"")+'</div><div style="font-size:11px;color:#888">'+(e.pt||e.pe||"")+'</div></td>'+
         '<td>'+cellAllerg(e)+'</td><td>'+cellUrg(e)+'</td>'+
         '<td style="text-align:center">'+(i.pref?'#'+i.pref:'—')+'</td>'+
@@ -1111,7 +1112,7 @@ function renderAttente(){
         '<td><span style="font-size:16px;font-weight:700;color:#633806">'+(idx+1)+'</span></td>'+
         '<td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">'+ini((e.prenom||"")+" "+(e.nom||""))+'</div>'+
         '<div style="font-weight:500">'+(e.prenom||"")+' '+(e.nom||"")+'</div></div></td>'+
-        '<td>'+ageE(e)+' ans</td>'+
+        '<td>'+ageE(e)+' ans'+ddnSous(e)+'</td>'+
         '<td><div style="font-size:12px">'+(e.pp||"")+' '+(e.pn||"")+'</div><div style="font-size:11px;color:#888">'+(e.pt||e.pe||"")+'</div></td>'+
         '<td>'+cellAllerg(e)+'</td><td>'+cellUrg(e)+'</td>'+
         '<td>#'+(i.pref||"—")+'</td>'+
