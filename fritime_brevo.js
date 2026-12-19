@@ -55,7 +55,7 @@ const FriBrevo = {
               </div>
             </div>
           </div>`;
-        const r = await FriBrevo.sendEmail(dest.email, 'Fri-Time Intyamon — ' + campaign.titre, html);
+        const r = await FriBrevo.sendEmail(dest.email, (campaign._test?'[TEST] ':'') + 'Fri-Time Intyamon — ' + campaign.titre, html);
         results.push({success: true, email: dest.email, id: r.messageId});
       } catch(e) {
         results.push({success: false, email: dest.email, error: e.message});
