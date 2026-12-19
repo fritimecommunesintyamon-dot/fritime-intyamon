@@ -46,6 +46,7 @@ h1{font-size:20px;font-weight:600}
 .card-acts{margin-top:8px;padding-top:8px;border-top:1px solid #eee}
 .act-chip{display:inline-block;font-size:11px;padding:2px 8px;background:#f1efea;border-radius:20px;margin:2px;color:#555}
 .eval-mini{font-size:12px;color:#888;margin-top:6px;padding-top:6px;border-top:1px solid #eee}
+.card-notes{background:#fafaf8;border-radius:8px;padding:8px 10px;font-size:12px;color:#555;margin-top:8px;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:flex-start;justify-content:center;padding:1rem;overflow-y:auto}
 .modal{background:#fff;border-radius:12px;border:1px solid #eee;padding:1.5rem;width:min(600px,100%);margin:auto}
 .modal-title{font-size:16px;font-weight:600;margin-bottom:1.25rem;padding-bottom:1rem;border-bottom:1px solid #eee}
@@ -440,6 +441,7 @@ function renderStars(note,max=5){
   for(let i=1;i<=max;i++) s+=`<span style="color:${i<=note?"#ef9f27":"#ddd"}">★</span>`;
   return s;
 }
+function escP(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
 function avgNote(evals){
   if(!evals.length)return null;
   return Math.round(evals.reduce((s,e)=>s+e.note,0)/evals.length*10)/10;
@@ -497,7 +499,8 @@ function render(){
         ${p.url?`<span>🌐 <a href="${p.url}" target="_blank" onclick="event.stopPropagation()" style="color:#0c447c">${p.url.replace("https://","")}</a></span>`:""}
       </div>
       ${(p.acts||[]).length?`<div class="card-acts">${(p.acts||[]).map(a=>`<span class="act-chip">${a}</span>`).join("")}</div>`:""}
-      ${(p.evals||[]).length?`<div class="eval-mini">Dernière éval. : ${(p.evals||[])[(p.evals||[]).length-1].activite}</div>`:""}
+      ${p.notes?`<div class="card-notes">📝 ${escP(p.notes)}</div>`:""}
+      ${(p.evals||[]).length?(function(){var e=(p.evals||[])[(p.evals||[]).length-1];return `<div class="eval-mini">⭐ Dernière évaluation : <strong>${escP(e.activite)}</strong>${e.note?" · "+e.note+"/5":""}${e.comment?`<div style="margin-top:3px;white-space:pre-line">« ${escP(e.comment)} »</div>`:""}</div>`;})():""}
     </div>`;
   }).join("");
 }
