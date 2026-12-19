@@ -163,10 +163,10 @@ const FriBrevo = {
     var urgTel = enfant.urg_tel || '';
     var photoAccord = enfant.photo_accord; // true / false / null
     var photoLigne = photoAccord === true
-      ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Vous avez autorisé la prise et l\'utilisation de photos/vidéos de votre enfant lors des activités Fri-Time. Merci !</td></tr>'
+      ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Vous avez autorisé la prise et l\'utilisation de photos/vidéos de votre enfant pour la communication effectuée par le comité d\'organisation. Vous pouvez changer d\'avis à tout moment en nous écrivant.</td></tr>'
       : photoAccord === false
-      ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Vous avez refusé la prise et l\'utilisation de photos/vidéos de votre enfant. Nous en tiendrons compte.</td></tr>'
-      : '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> En participant, vous acceptez que des photos prises lors des activités puissent être utilisées à des fins de promotion. Opposition : <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#0c447c">fritimecommunesintyamon@gmail.com</a></td></tr>';
+      ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Vous vous êtes opposé à la prise et à l\'utilisation de photos/vidéos de votre enfant. Nous en tiendrons compte.</td></tr>'
+      : '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Aucun choix n\'a été enregistré. Les photos peuvent être utilisées pour la communication effectuée par le comité d\'organisation ; vous pouvez vous y opposer en nous écrivant à <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#0c447c">fritimecommunesintyamon@gmail.com</a></td></tr>';
     var urgLigne = (urgNom || urgTel)
       ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">🆘</td><td style="padding:5px 0"><strong>Contact d\'urgence déclaré :</strong> '+(urgNom||'—')+(urgTel?' — '+urgTel:'')+'</td></tr>'
       : '';
@@ -225,7 +225,7 @@ const FriBrevo = {
       <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:12px">⚠️ Rappels importants</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px;color:#555">
         ${rappelsRows}
-        <tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:20px">🌦️</td><td style="padding:5px 0"><strong>Annulation :</strong> Fri-Time Intyamon se réserve le droit d'annuler une activité en cas de force majeure (conditions météo, santé, etc.).</td></tr>
+        <tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:20px">🌦️</td><td style="padding:5px 0"><strong>Annulation :</strong> Fri-Time Intyamon se réserve le droit d'annuler une activité en cas de force majeure (conditions météo, santé, etc.). En cas d'annulation, nous essaierons dans la mesure du possible de proposer une nouvelle date pour l'activité en question.</td></tr>
         ${photoLigne}
         ${urgLigne}
       </table>
