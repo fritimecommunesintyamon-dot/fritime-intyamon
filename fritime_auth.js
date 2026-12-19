@@ -248,10 +248,10 @@ const FriAuth = {
     const st = document.createElement("style");
     let css = ".ft-ro [onclick*='deleteActivite']{display:none!important}";
     if (page === "fritime_enfants_inscriptions.html") {
-      css += ".ft-ro .btn-primary,.ft-ro .btn-danger,.ft-ro #btn-nouvel-enfant,.ft-ro #header-actions," +
-        ".ft-ro [onclick*='ouvrirSelection'],.ft-ro [onclick*='openAdd'],.ft-ro [onclick*='openEnf'],.ft-ro [onclick*='delete'],.ft-ro [onclick*='supprim']," +
-        ".ft-ro [onclick*='regles'],.ft-ro [onclick*='conditions'],.ft-ro [onclick*='Ban'],.ft-ro [onclick*='ban'],.ft-ro [onclick*='setPhotoAccord']," +
-        ".ft-ro [onclick*='confirmerSelection'],.ft-ro [onclick*='runEnfSelection'],.ft-ro [onclick*='changeStatut']{display:none!important}";
+      // On masque uniquement les BOUTONS de modification : les lignes, fiches et listes restent visibles
+      const noms = ["ouvrirSelection","openAdd","openEnfCreate","openEnfEdit","openEnfBan","delete","supprim","Supprimer","Descendre","reglesAjouter","reglesMonter","reglesSauvegarder",
+        "conditionsAjouter","conditionsMonter","conditionsSauvegarder","confirmRappels","Ban","debannir","setPhotoAccord","confirmerSelection","runEnfSelection","changeStatut","reglementEnvoyer"];
+      css += ".ft-ro #header-actions,.ft-ro #btn-nouvel-enfant," + noms.map(n => ".ft-ro button[onclick*='" + n + "']").join(",") + "{display:none!important}";
       this._bandeau("👁 <strong>Module réservé à la présidence :</strong> tu peux consulter les inscriptions et cocher les présences, mais pas les modifier.");
     }
     st.textContent = css;
