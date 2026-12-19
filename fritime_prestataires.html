@@ -420,8 +420,8 @@ function doLogout(){
 </div>
 
 <script>
-let categories=[];
-let sousCategories=[];
+var categories=[];      // var : liste partagée avec fritime_categories.js (window.categories)
+var sousCategories=[];
 let editActs=[];
 let activitesListe=[];
 function remplirLienAct(){
@@ -509,10 +509,7 @@ function setFilter(f,btn){
   render();
 }
 
-function fillCatSelect(current){
-  const sel=document.getElementById("f-cat");
-  sel.innerHTML=categories.map(c=>`<option value="${c}"${c===current?" selected":""}>${c}</option>`).join("");
-}
+function fillCatSelect(current){ FriCats.fillCatSelect("f-cat", current||""); }
 function fillSousCatSelect(cat){ FriCats.fillSousCatSelect("f-souscat", cat); }
 // onCatChange replaced
 async function onCatChange_old(){
@@ -605,7 +602,8 @@ function openEdit(id){
   document.getElementById("f-gratuit").checked=p.gratuit||false;
   document.getElementById("f-notes").value=p.notes||"";
   editActs=[...(p.acts||[])];
-  fillCatSelect(p.cat);
+    FriCats.fillCatSelect("f-cat",p.cat||"");
+  FriCats.fillSousCatSelect("f-souscat",p.cat||"",p.souscat||"");
   renderActsList();
   closeDetail();
   document.getElementById("mCreate").style.display="flex";
@@ -767,7 +765,6 @@ render();
 </script>
 <script>
 function toggleNewSousCat(){ var d=document.getElementById("new-souscat-row");if(d)d.style.display=d.style.display==="none"?"block":"none"; }
-async function onCatChange(){ await FriCats.onCatChange("f-cat","f-souscat"); }
 async function onCatChangeIdees(){ await FriCats.onCatChange("f-cat","f-souscat"); }
 async function addSousCat(){ await FriCats.addSousCategorie("f-new-souscat-val","f-cat","f-souscat","new-souscat-row"); }
 async function addSousCatIdees(){ await FriCats.addSousCategorie("f-new-souscat-val","f-cat","f-souscat","f-new-souscat"); }
