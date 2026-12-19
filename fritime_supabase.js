@@ -105,7 +105,9 @@ const FriDB = {
     // Convert camelCase to snake_case first
     var converted = FriDB.toDb(Object.assign({}, a));
     var clean = {};
-    allowed.forEach(function(k){ if(k in converted && converted[k] !== undefined && converted[k] !== null) clean[k] = converted[k]; });
+    // À la modification, une valeur vide (null) doit bien effacer le champ en base ; à la création on l'omet.
+    var isUpdate = !!a.id;
+    allowed.forEach(function(k){ if(k in converted && converted[k] !== undefined && (converted[k] !== null || isUpdate)) clean[k] = converted[k]; });
     if (a.id) {
       delete clean.id;
       return await this.query('activites', 'PATCH', clean, '?id=eq.'+a.id);

@@ -1284,7 +1284,7 @@ async function saveActivite(){
       data.id=actEditId;
       await FriDB.saveActivite(data);
       var idx=activites.findIndex(function(a){return a.id===actEditId;});
-      if(idx>=0)activites[idx]=Object.assign({},activites[idx],data);
+      if(idx>=0)activites[idx]=Object.assign({},activites[idx],FriDB.fromDb(Object.assign({},data)));
     } else {
       var res=await FriDB.saveActivite(data);
       if(res&&res[0])activites.push(res[0]);
