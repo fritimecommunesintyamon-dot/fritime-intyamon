@@ -1321,21 +1321,32 @@ function actionsFiche(a,id,insc){
   var mq=manquantsActivite(a),ck=isChecklistComplete(a.id);
   var publiable=a.statut==='brouillon'&&!mq.length;
   var ordre=['brouillon','publie','complet','realise'],pos=ordre.indexOf(a.statut);
-  var h='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.4rem">';
-  // 1. Publier : mis en évidence quand l'activité peut être publiée
-  h+='<button class="btn btn-sm '+(publiable?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'publie\')" style="'+(publiable?'box-shadow:0 0 0 3px #EF9F27;font-weight:700;':(a.statut==='brouillon'?'':'opacity:.55;'))+'">'+(a.statut==='brouillon'?'📢 Publier (disponible pour les calendriers)'+(publiable?' · prête !':''):'✓ Publiée')+'</button>';
+  function bst(etat,col){
+    if(etat==='actuel')return 'background:'+col+';border-color:'+col+';color:#fff;font-weight:800;font-size:14px;padding:.45rem .9rem;box-shadow:0 0 0 3px '+col+'33';
+    if(etat==='fait')return 'background:#eaf3de;border-color:#3f7d20;color:#27500a;font-weight:700';
+    if(etat==='pret')return 'background:#EF9F27;border-color:#EF9F27;color:#fff;font-weight:800;font-size:14px;padding:.45rem .9rem;box-shadow:0 0 0 4px #EF9F2744';
+    return 'opacity:.7';
+  }
+  var pos2=['brouillon','publie','complet','realise'].indexOf(a.statut);
+  var ePub=a.statut==='publie'?'actuel':(pos2>1?'fait':(publiable?'pret':'a'));
+  var eCpl=a.statut==='complet'?'actuel':(pos2>2?'fait':'a');
+  var eRea=a.statut==='realise'?'actuel':'a';
+  var h='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem">';
+  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'publie\')" style="'+bst(ePub,'#0c447c')+'">'+(ePub==='actuel'?'✓ Publiée · activée':ePub==='fait'?'✓ Publiée':'📢 Publier (disponible pour les calendriers)'+(ePub==='pret'?' · prête !':''))+'</button>';
   h+='<span style="color:#aaa">→</span>';
-  // 2. Complet : automatique
-  h+='<button class="btn btn-sm '+(a.statut==='complet'?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'complet\')" style="'+(pos>2?'opacity:.55;':'')+'">'+(pos>2?'✓ ':'🔒 ')+'Prête jour J</button>';
+  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'complet\')" style="'+bst(eCpl,'#27500a')+'">'+(eCpl==='actuel'?'✓ Prête jour J · activée':eCpl==='fait'?'✓ Prête jour J':'🔒 Prête jour J')+'</button>';
   h+='<span style="color:#aaa">→</span>';
-  // 3. Réalisé : automatique le lendemain
-  h+='<button class="btn btn-sm '+(a.statut==='realise'?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'realise\')">'+(a.statut==='realise'?'✓ ':'✅ ')+'Réalisé</button>';
+  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'realise\')" style="'+bst(eRea,'#444')+'">'+(eRea==='actuel'?'✓ Réalisée · activée':'✅ Réalisé')+'</button>';
   h+='</div>';
-  var note='';
-  if(a.statut==='brouillon')note=publiable?'Toutes les informations obligatoires sont remplies : tu peux publier.':'Pour publier, il manque : '+esc(mq.join(', '))+'.';
-  else if(a.statut==='publie')note='Cette activité peut être ajoutée à un calendrier d\'inscriptions. Elle passe <strong>automatiquement en « Prête jour J »</strong> quand la checklist « Avant le jour J » est faite'+(mq.length?' (manque : '+esc(mq.join(', '))+')':ck?'':' (checklist à terminer)')+'.';
-  else if(a.statut==='complet')note='Tout est prêt pour le jour J. Passe <strong>automatiquement en Réalisé</strong> le lendemain de l\'activité.';
-  if(note)h+='<div style="font-size:12px;color:#666;margin-bottom:.4rem">'+note+'</div>';
+  if(a.statut==='brouillon'&&mq.length){
+    h+='<div style="background:#fdecea;border:2px solid #c0392b;border-radius:10px;padding:.7rem .9rem;margin-bottom:.6rem"><div style="font-size:14px;font-weight:800;color:#a32d2d;margin-bottom:.4rem">⛔ Pour publier, il manque ('+mq.length+') :</div><div style="display:flex;flex-wrap:wrap;gap:.35rem">'+mq.map(function(x){return '<span style="background:#c0392b;color:#fff;border-radius:999px;padding:.2rem .65rem;font-size:13px;font-weight:700">'+esc(x)+'</span>';}).join('')+'</div><div style="font-size:12px;color:#7a2a20;margin-top:.45rem">Clique sur ✏️ Modifier pour les compléter.</div></div>';
+  } else {
+    var note='';
+    if(a.statut==='brouillon')note='<strong style="color:#a35f00">Toutes les informations obligatoires sont remplies : tu peux publier.</strong>';
+    else if(a.statut==='publie')note='Cette activité peut être ajoutée à un calendrier d\'inscriptions. Elle passe <strong>automatiquement en « Prête jour J »</strong> quand la checklist « Avant le jour J » est faite'+(mq.length?' (manque : '+esc(mq.join(', '))+')':ck?'':' (checklist à terminer)')+'.';
+    else if(a.statut==='complet')note='Tout est prêt pour le jour J. Passe <strong>automatiquement en Réalisé</strong> le lendemain de l\'activité.';
+    if(note)h+='<div style="font-size:12px;color:#666;margin-bottom:.5rem">'+note+'</div>';
+  }
   if(a.statut!=='annule'&&a.statut!=='realise'){
     h+='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.75rem;padding-top:.4rem;border-top:1px dashed #e5e5e5"><span style="font-size:11px;color:#888">Actions manuelles :</span>'
       +'<button class="btn btn-outline btn-sm" onclick="changeStatut('+id+',\'annule\')">❌ Annuler</button>'
