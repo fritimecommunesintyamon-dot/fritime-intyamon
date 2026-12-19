@@ -1320,7 +1320,9 @@ function actionsFiche(a,id,insc){
   var mq=manquantsActivite(a),ck=isChecklistComplete(a.id);
   var publiable=a.statut==='brouillon'&&!mq.length;
   var ordre=['brouillon','publie','complet','realise'],pos=ordre.indexOf(a.statut);
-  var h='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.4rem">';
+  var SC={brouillon:['✏️','#6b6b6b','#f1f1f1'],publie:['📢','#0c447c','#e6f1fb'],complet:['🔒','#27500a','#eaf3de'],realise:['✅','#444','#e8e8e8'],annule:['❌','#791f1f','#fcebeb']}[a.statut]||['•','#444','#f1f1f1'];
+  var h0='<div style="display:flex;align-items:center;gap:.6rem;background:'+SC[2]+';border:2px solid '+SC[1]+';border-radius:10px;padding:.65rem .9rem;margin-bottom:.75rem"><span style="font-size:26px;line-height:1">'+SC[0]+'</span><div><div style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:'+SC[1]+';opacity:.8">Statut actuel</div><div style="font-size:20px;font-weight:800;color:'+SC[1]+'">'+libStatut(a.statut)+(a.tMeteo?' 🌧️':'')+'</div></div></div>';
+  var h=h0+'<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.4rem">';
   // 1. Publier : mis en évidence quand l'activité peut être publiée
   h+='<button class="btn btn-sm '+(publiable?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'publie\')" style="'+(publiable?'box-shadow:0 0 0 3px #EF9F27;font-weight:700;':(a.statut==='brouillon'?'':'opacity:.55;'))+'">'+(a.statut==='brouillon'?'📢 Publier (disponible pour les calendriers)'+(publiable?' · prête !':''):'✓ Publiée')+'</button>';
   h+='<span style="color:#aaa">→</span>';
