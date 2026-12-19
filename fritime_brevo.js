@@ -45,51 +45,13 @@ const FriBrevo = {
                 <p style="margin:0 0 8px;font-size:13px;color:#1a4a7a">Le comité Fri-Time Intyamon vous adresse ses cordiales salutations et vous remercie chaleureusement pour votre précieuse collaboration.</p>
                 <p style="margin:0 0 8px;font-size:13px;color:#1a4a7a">Nous nous permettons de vous solliciter afin de bien vouloir transmettre le message ci-dessous aux familles de vos élèves, par le biais de votre canal de communication habituel (Klapp ou autre).</p>
                 <p style="margin:0;font-size:13px;color:#1a4a7a">En vous remerciant par avance de votre aide, nous vous adressons nos meilleures salutations.<br><em>Le comité Fri-Time Intyamon</em></p>
-                ${messageEcole ? '<hr style="border:none;border-top:1px solid #b8d4f0;margin:12px 0"/><p style="margin:0;font-size:13px;color:#1a4a7a;white-space:pre-line">'+messageEcole+'</p>' : ''}
+                ${messageEcole ? '<hr style="border:none;border-top:1px solid #b8d4f0;margin:12px 0"/><div style="margin:0;font-size:13px;color:#1a4a7a;white-space:pre-line">'+messageEcole.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>' : ''}
               </div>
-              <p style="margin:0 0 16px"><strong>Chers Parents,</strong></p>
-              <p style="margin:0 0 20px">Par ce communiqué, le comité de Fri-Time Intyamon a le plaisir de vous faire parvenir le calendrier d'activité Fri-Time pour les prochains mois.</p>
-
-              <p style="margin:0 0 8px;font-weight:600;font-size:15px">Qu'est-ce que Fri-Time ?</p>
-              <p style="margin:0 0 6px">C'est un projet associatif cantonal, organisé par des bénévoles souhaitant participer au développement et à l'épanouissement de notre jeune population.</p>
-              <p style="margin:0 0 6px">Son but est de proposer aux enfants des activités dans la grande majorité gratuites, variées, encadrées et accessibles à tous (exemples : sorties nature, ateliers créatifs, sports, découvertes culturelles).</p>
-              <p style="margin:0 0 20px">Ce projet est né du plaisir de créer ensemble des moments qui comptent et d'offrir à tous les enfants des possibilités d'activités extra-scolaires.</p>
-
-              <p style="margin:0 0 8px;font-weight:600;font-size:15px">Comment s'inscrire ?</p>
-              <p style="margin:0 0 12px">Les inscriptions se font en ligne via notre formulaire officiel Fri-Time Intyamon, en cliquant ci-dessous.</p>
-              <div style="text-align:center;margin:16px 0">
+              <div style="text-align:center;margin:20px 0 8px">
                 <a href="${inscriptionUrl}" style="background:#1a1a1a;color:#fff;padding:11px 24px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px;display:inline-block">→ Accéder au formulaire d'inscription</a>
               </div>
-              <p style="margin:8px 0 6px;font-size:12px;color:#888;text-align:center">Ou copiez ce lien : <a href="${inscriptionUrl}" style="color:#555">${inscriptionUrl}</a></p>
-
-              <div style="background:#FFF8E1;border-left:3px solid #EF9F27;padding:12px 16px;border-radius:0 6px 6px 0;margin:16px 0">
-                <p style="margin:0 0 8px;font-size:13px;color:#633806"><strong>CONFIRMATION D'INSCRIPTION :</strong> la confirmation que vous recevrez par email ne garantit pas à votre enfant de pouvoir participer aux activités choisies.</p>
-                <p style="margin:0;font-size:13px;color:#633806">Un système de sélection automatique a été mis en place pour donner une chance égale à tous les enfants. La priorité est donnée aux enfants n'ayant pas encore participé.</p>
-              </div>
-              <div style="background:#EAF3DE;border-left:3px solid #639922;padding:12px 16px;border-radius:0 6px 6px 0;margin:0 0 20px">
-                <p style="margin:0;font-size:13px;color:#27500A"><strong>CONFIRMATION DE PARTICIPATION :</strong> si votre enfant est sélectionné, vous recevrez automatiquement une confirmation par email avec toutes les informations.</p>
-              </div>
-
-              <p style="margin:0 0 8px;font-weight:600;font-size:15px">Règlement de participation</p>
-              <p style="margin:0 0 20px;font-size:13px;color:#444">La participation implique de respecter quelques règles ; un communiqué se trouve en haut du formulaire d'inscription. Vous devez confirmer en avoir pris connaissance pour que votre enfant puisse participer.</p>
-
-              <p style="margin:0 0 8px;font-weight:600;font-size:15px">Envie de vous impliquer ?</p>
-              <p style="margin:0 0 8px;font-size:13px;color:#444">Fri-Time fonctionne grâce à ses bénévoles ! Si vous souhaitez proposer une activité ou être surveillant lors d'une sortie, contactez-nous :</p>
-              <ul style="margin:0 0 20px;padding-left:18px;font-size:13px;color:#444;line-height:1.9">
-                <li>Par email : <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#1a1a1a">fritimecommunesintyamon@gmail.com</a></li>
-                <li>Par téléphone : 079 793 76 42</li>
-              </ul>
-
-              <p style="margin:0 0 8px;font-weight:600;font-size:15px">Informations importantes</p>
-              <ul style="margin:0 0 20px;padding-left:18px;font-size:13px;color:#444;line-height:1.9">
-                <li>En cas d'empêchement, merci de nous prévenir le plus tôt possible afin de libérer la place pour un autre enfant qui désirerait participer. Si l'absence n'est pas signalée en temps et en heure, nous nous réservons le droit de bannir l'enfant pour les futures inscriptions.</li>
-                <li>Certaines activités peuvent être soumises à une participation financière modeste ; le coût est toujours indiqué dans le formulaire d'inscription.</li>
-                <li>Les photos peuvent être utilisées pour la communication de l'association, sauf indication contraire par écrit.</li>
-              </ul>
-
-              <p style="margin:0 0 8px">Nous sommes impatients de partager de belles aventures avec vos enfants.</p>
-              <p style="margin:0 0 20px">Merci pour votre confiance et votre soutien pour ce projet qui nous tient à cœur !</p>
-              <p style="margin:0 0 24px">Cordialement,<br><strong>Le comité Fri-Time Intyamon</strong></p>
+              <p style="margin:8px 0 24px;font-size:12px;color:#888;text-align:center">Lien du formulaire : <a href="${inscriptionUrl}" style="color:#555">${inscriptionUrl}</a></p>
+              <p style="margin:0 0 24px;font-size:13px;color:#444">Contact : <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#1a1a1a">fritimecommunesintyamon@gmail.com</a> · 079 793 76 42</p>
 
               <div style="border-top:1px solid #eee;padding-top:14px;font-size:12px;color:#aaa;text-align:center">
                 Fri-Time Intyamon<br>
