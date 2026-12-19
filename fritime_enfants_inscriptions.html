@@ -308,11 +308,6 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
   <li>Pour ajouter un enfant à la main : bouton <strong>+ Nouvel enfant</strong>, en haut à droite.</li></ul></div></div>
 <div class="metrics" id="enf-metrics"></div>
 
-<div class="tabs">
-  <button class="tab active" onclick="switchEnfTab('liste',this)">📒 Tous les enfants</button>
-  <button class="tab" onclick="switchEnfTab('selection',this)">🎲 Simulation de sélection</button>
-</div>
-
 <div id="panel-enf-liste" class="panel active">
   <div class="toolbar">
     <input class="search" id="enf-search" placeholder="Rechercher un enfant..." oninput="renderEnfants()" />
@@ -327,34 +322,6 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
       <thead><tr><th>Enfant</th><th>Âge</th><th>Commune</th><th>Allergies / besoins particuliers</th><th>Contact d'urgence</th><th>Participations</th><th>Activités confirmées</th><th title="Consentement photo/vidéo">📸</th><th>Statut</th></tr></thead>
       <tbody id="enf-tbody"></tbody>
     </table>
-  </div>
-</div>
-
-<div id="panel-enf-selection" class="panel">
-  <div class="ft-intro ambre"><span class="ico">🎲</span><div><strong>Cet onglet sert à essayer.</strong> Il montre qui serait retenu pour une activité, sans rien enregistrer ni envoyer. Pour faire la vraie sélection, va dans l'onglet <strong>Inscriptions aux activités</strong> et clique sur « 🎯 Lancer la sélection ».</div></div>
-  <div class="algo-box">
-    <div style="font-size:14px;font-weight:700;margin-bottom:8px">Comment les enfants sont choisis</div>
-    <div style="font-size:12px;color:#555;line-height:1.8">
-      1. Priorité aux enfants ayant le moins de participations<br>
-      2. En cas d'égalité, ordre de préférence déclaré par les parents<br>
-      3. Léger facteur aléatoire pour diversifier les profils<br>
-      4. Enfants non retenus → liste d'attente automatique
-    </div>
-  </div>
-  <div class="fg" style="max-width:320px">
-    <label class="fl">Choisir une activité</label>
-    <select class="fi" id="enf-sel-act" onchange="runEnfSelection()">
-      <option value="">— Sélectionner —</option>
-    </select>
-  </div>
-  <div id="enf-sel-result" style="display:none">
-    <div class="grid2" style="margin-bottom:1rem">
-      <div><div style="font-size:13px;font-weight:600;margin-bottom:10px">Sélectionnés</div><div id="enf-sel-in"></div></div>
-      <div><div style="font-size:13px;font-weight:600;margin-bottom:10px">Liste d'attente</div><div id="enf-sel-wait"></div></div>
-    </div>
-    <div style="display:flex;gap:8px">
-      <button class="btn btn-sm" onclick="runEnfSelection()">Recalculer</button>
-    </div>
   </div>
 </div>
 
@@ -866,28 +833,8 @@ function switchEnfTab(n,btn){
   document.querySelectorAll('#section-enfants .panel').forEach(function(p){p.classList.remove('active');});
   btn.classList.add('active');
   document.getElementById('panel-enf-'+n).classList.add('active');
-  if(n==='selection') renderEnfSelection();
 }
 
-function renderEnfSelection(){
-  var sel=document.getElementById('enf-sel-act');
-  sel.innerHTML='<option value="">— Sélectionner —</option>'+
-    activites.map(function(a){return '<option value="'+a.id+'">'+a.nom+' ('+a.places+' places)</option>';}).join('');
-}
-
-function runEnfSelection(){
-  var aid=parseInt(document.getElementById('enf-sel-act').value);
-  if(!aid){document.getElementById('enf-sel-result').style.display='none';return;}
-  var act=getAct(aid);
-  if(!act)return;
-  var elig=enfants.filter(function(e){var a=calcAgeFrom(e.ddn)??e.age;return e.statut==='actif'&&(!act.ageMin||a>=act.ageMin)&&(!act.ageMax||a<=act.ageMax);});
-  var scored=elig.map(function(e){return Object.assign({},e,{score:e.parts+Math.random()*.4});}).sort(function(a,b){return a.score-b.score;});
-  var sel=scored.slice(0,act.places),wait=scored.slice(act.places);
-  document.getElementById('enf-sel-result').style.display='block';
-  var mkR=function(arr,cls){return arr.length?arr.map(function(e,i){return '<div class="sel-row"><div style="display:flex;align-items:center;gap:8px"><span class="rk '+cls+'">'+(i+1)+'</span>'+e.prenom+' '+e.nom+'</div><span style="font-size:12px;color:#888">'+e.parts+' part.</span></div>';}).join(''):'<div style="font-size:12px;color:#888;padding:8px 0">Aucun</div>';};
-  document.getElementById('enf-sel-in').innerHTML=mkR(sel,'rk-sel');
-  document.getElementById('enf-sel-wait').innerHTML=mkR(wait,'rk-wait');
-}
 
 function openEnfCreate(){document.getElementById('mEnfCreate').style.display='flex';}
 function closeEnfCreate(){
