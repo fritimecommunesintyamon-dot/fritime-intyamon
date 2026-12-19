@@ -2278,7 +2278,7 @@ function campRenderCampaigns(){
       +(c.dateEnvoi?'<span>📧 Envoyé le '+fd(c.dateEnvoi)+'</span>':'')
       +'</div>'
       +'<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;flex-wrap:wrap">'
-      +(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'')
+      +(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Renvoyer / tester</button>')
       +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
       +(c.statut==='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campCopyFormLink('+c.id+')">🔗 Copier le lien</button>':'')
@@ -2440,8 +2440,10 @@ async function campConfirmEnvoi(){
     if(typeof FriBrevo!=='undefined'){
       var results=await FriBrevo.sendCampagne(campaign,[{email:emailVal,nom:'École'}]);
       var ok=results.filter(function(r){return r.success;}).length,ko=results.filter(function(r){return !r.success;}).length;
-      campaigns=campaigns.map(function(c){return c.id===campEnvoiTargetId?Object.assign({},c,{statut:'envoye',dateEnvoi:new Date().toISOString().split('T')[0]}):c;});
-      if(typeof FriDB!=='undefined')FriDB.query('campagnes','PATCH',{statut:'envoye',date_envoi:new Date().toISOString().split('T')[0]},'?id=eq.'+campEnvoiTargetId).catch(function(e){console.warn(e);});
+      if(campaign.statut!=='envoye'){
+        campaigns=campaigns.map(function(c){return c.id===campEnvoiTargetId?Object.assign({},c,{statut:'envoye',dateEnvoi:new Date().toISOString().split('T')[0]}):c;});
+        if(typeof FriDB!=='undefined')FriDB.query('campagnes','PATCH',{statut:'envoye',date_envoi:new Date().toISOString().split('T')[0]},'?id=eq.'+campEnvoiTargetId).catch(function(e){console.warn(e);});
+      }
       campCloseMEnvoi();campRenderAll();
       alert('✓ '+ok+' email(s) envoyé(s)'+(ko?' — ⚠ '+ko+' échec(s)':'')+' .');
     }else{
