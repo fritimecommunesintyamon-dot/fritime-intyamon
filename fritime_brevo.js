@@ -250,6 +250,44 @@ const FriBrevo = {
   },
 
 
+  async sendListeAttente(enfant, parent, activite) {
+    var emailParent = parent.email || '';
+    if (!emailParent) throw new Error('Email parent manquant');
+    var prenom = enfant.prenom || 'votre enfant';
+    var prenomParent = parent.prenom || '';
+    var esc = function(t){ return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    var date = activite.date ? activite.date.split('-').reverse().join('.') : '';
+    var html = `
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f5f5f3;font-family:system-ui,sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px">
+  <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px;text-align:center">
+    <div style="font-size:20px;font-weight:700;color:#fff">Fri-Time Intyamon</div>
+    <div style="font-size:13px;color:#aaa;margin-top:4px">Activités pour enfants</div>
+  </div>
+  <div style="background:#fff;padding:28px;border:1px solid #eee;border-top:none;line-height:1.7;font-size:14px;color:#333">
+    <p style="margin:0 0 14px">Bonjour${prenomParent ? ' ' + esc(prenomParent) : ''},</p>
+    <p style="margin:0 0 14px">Merci pour votre inscription à l'activité <strong>${esc(activite.nom)}</strong>${date ? ' du ' + date : ''}.</p>
+    <div style="background:#FFF8E1;border-left:4px solid #EF9F27;border-radius:0 8px 8px 0;padding:14px 16px;margin:0 0 16px">
+      <div style="font-size:14px;font-weight:700;color:#633806;margin-bottom:6px">⏳ ${esc(prenom)} est sur liste d'attente</div>
+      <div style="font-size:13px;color:#633806;line-height:1.6">Les places étant limitées, la sélection automatique n'a pas pu retenir ${esc(prenom)} pour cette activité. Si une place se libère, nous vous contacterons par email.</div>
+    </div>
+    <p style="margin:0 0 14px">Vous n'avez rien à faire de plus pour l'instant. Pensez à ne pas organiser d'autre programme au même moment tant que vous n'avez pas de réponse de notre part.</p>
+    <p style="margin:0 0 14px">La sélection donne la priorité aux enfants qui n'ont pas encore participé : ${esc(prenom)} sera donc favorisé lors de prochaines activités.</p>
+    <p style="margin:0 0 6px">Merci pour votre compréhension,<br><strong>Le comité Fri-Time Intyamon</strong></p>
+    <p style="font-size:13px;color:#888;margin:20px 0 0;border-top:1px solid #eee;padding-top:12px">Des questions ? <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#0c447c">fritimecommunesintyamon@gmail.com</a></p>
+  </div>
+  <div style="background:#f5f5f3;border-radius:0 0 12px 12px;padding:16px 28px;text-align:center">
+    <div style="font-size:12px;color:#aaa">© Fri-Time Intyamon · Programme intercommunal de l'Intyamon</div>
+  </div>
+</div>
+</body>
+</html>`;
+    return await this.sendEmail(emailParent, 'Liste d\'attente — ' + activite.nom, html);
+  },
+
   async sendNotificationBannissement(enfant, parent, motif, estAbsenceInjustifiee) {
     var prenom = enfant.prenom || '';
     var prenomParent = parent.prenom || '';

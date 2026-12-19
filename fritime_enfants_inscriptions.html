@@ -1093,7 +1093,7 @@ function renderAttente(){
   var inscs=getInscForAct(selectedActId).filter(function(i){return i.statut==="attente";});
   var p=document.getElementById("panel-attente");
   if(!inscs.length){p.innerHTML='<div class="ft-vide"><span class="ico">🎉</span><strong>Personne n\'est en liste d\'attente</strong>Tous les enfants inscrits ont une place.</div>';return;}
-  p.innerHTML='<div class="info-box bleu" style="margin-bottom:1rem">Les enfants en liste d\'attente seront contactés si une place se libère. Ordre basé sur la préférence déclarée.</div>'+
+  p.innerHTML='<div class="info-box bleu" style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Les enfants en liste d\'attente seront contactés si une place se libère. Ordre basé sur la préférence déclarée.</span><button class="btn btn-sm btn-primary" onclick="envoyerListeAttente()">📧 Informer les familles en attente ('+inscs.length+')</button></div>'+
     '<div class="table-wrap"><table>'+
     '<thead><tr><th>Rang</th><th>Enfant</th><th>Âge</th><th>Parent / contact</th><th>Allergies / besoins particuliers</th><th>Contact d\'urgence</th><th>Préférence</th><th>Actions</th></tr></thead>'+
     '<tbody>'+[...inscs].sort(function(a,b){return (a.pref||99)-(b.pref||99);}).map(function(i,idx){
@@ -1265,6 +1265,23 @@ function renderBoutonEmail(actId){
   var confirmes=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="confirme";});
   if(!confirmes.length)return"";
   return '<button class="btn btn-sm" data-actid="'+actId+'" style="background:#eaf3de;color:#275a0a;border-color:#c0dd97;margin-top:8px" onclick="envoyerConfirmationsActivite(this.dataset.actid)">📧 Envoyer les confirmations ('+confirmes.length+')</button>';
+}
+
+async function envoyerListeAttente(){
+  if(typeof FriBrevo==="undefined"){alert("Module email non chargé.");return;}
+  var act=activites.find(function(a){return String(a.id)===String(selectedActId);});
+  if(!act){alert("Choisis d'abord une activité.");return;}
+  if(!limitePassee(act)){alert("La date limite d'inscription de cette activité n'est pas encore passée. Lance d'abord la sélection après la date limite.");return;}
+  var inscs=getInscForAct(selectedActId).filter(function(i){return i.statut==="attente";});
+  if(!inscs.length){alert("Personne en liste d'attente.");return;}
+  if(!confirm("Envoyer un mail « liste d'attente » à "+inscs.length+" famille(s) pour : "+act.nom+" ?\n\nÀ envoyer une seule fois, après la sélection."))return;
+  var ok=0,erreurs=0;
+  for(var k=0;k<inscs.length;k++){
+    var enfant=enfants.find(function(e){return String(e.id)===String(inscs[k].enfantId);});
+    if(!enfant||!enfant.pe){erreurs++;continue;}
+    try{await FriBrevo.sendListeAttente(enfant,{prenom:enfant.pp||'',nom:enfant.pn||'',email:enfant.pe},act);ok++;}catch(e){erreurs++;}
+  }
+  alert("✓ "+ok+" mail(s) envoyé(s)"+(erreurs?" — "+erreurs+" échec(s) (email manquant ou erreur)":""));
 }
 
 async function envoyerConfirmationsActivite(actId){
