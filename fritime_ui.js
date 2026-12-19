@@ -142,6 +142,7 @@
     ['Proposer une idée d\'activité','💡','fritime_idees.html',['idees'],'Bouton « + Nouvelle idée » ; les idées se votent.','idee idees proposition vote voter nouvelle','[onclick="openCreate()"]',''],
     ['Suggérer un prestataire','🤝','fritime_idees.html',['prest'],'Prestataires proposés par les membres, à contacter plus tard.','suggere suggestion prestataire idee','[onclick="openCreatePrest()"]',''],
     ['Catégories des activités','🏷️','fritime_idees.html',[],'Catégories et sous-catégories utilisées dans les activités.','categorie sous categorie theme','',''],
+    ['Marche à suivre : lancer un calendrier','📖',A,['campagnes'],'Guide pas à pas : activités, calendrier, envoi à l\'école, sélection, confirmations.','marche suivre guide calendrier lancer étapes inscriptions aide tutoriel','#btn-marche','Clique sur ce bouton pour ouvrir le guide.'],
     ['Ajouter un document','📁','fritime_documents.html',[],'Documents du comité rangés par catégorie.','document fichier ajouter classeur','[onclick="openAddDoc()"]',''],
     ['Archives des documents','🗄️','fritime_documents.html',[],'Documents archivés, toujours accessibles.','archive archives document archiver ancien','[onclick="selectCat(\'archives\')"]',''],
     ['Archiver un document','🗄️','fritime_documents.html',[],'Bouton « Archiver » dans la fiche d\'un document.','archiver archive document ranger','#d-arch-btn','Ouvre d\'abord un document : le bouton Archiver clignotera.'],
