@@ -145,7 +145,7 @@ const FriBrevo = {
     var _RAPPELS_FALLBACK=[
       {icone:'🛡️',titre:'Assurance',texte:"En cas de dégât matériel ou autre, c'est l'assurance responsabilité civile privée du participant qui prend en charge les frais."},
       {icone:'⚖️',titre:'Responsabilité',texte:"L'organisateur et le comité Fri-Time déclinent toute responsabilité en cas d'accident, de dégâts matériels ou de vol."},
-      {icone:'📋',titre:'Non-respect des règles',texte:"En cas de non-respect de la charte, des règles de sécurité ou des directives, le comité se réserve le droit de renvoi et de bannissement des futures activités."},
+      {icone:'📋',titre:'Non-respect des règles',texte:"En cas de non-respect de la charte, des règles de sécurité ou des directives, le comité se réserve le droit de renvoi et de suspension des futures activités."},
       {icone:'📝',titre:"Rapport d'incident",texte:"En cas d'accident ou d'incident, un rapport officiel sera établi et les parents informés dans les meilleurs délais."},
       {icone:'🚑',titre:'Urgences',texte:"Nos bénévoles connaissent les premiers gestes de secours. En cas d'urgence extrême, les services compétents sont contactés immédiatement (144 · 117 · 118 · 1414) et vous aussi au même moment. Il est impératif d'être joignable pendant toute la durée de l'activité."},
       {icone:'🏥',titre:'Informations médicales',texte:"Pour la sécurité de votre enfant, signalez toute allergie, traitement médical ou condition particulière (asthme, épilepsie, diabète…). Ces informations sont confidentielles."},
@@ -288,6 +288,41 @@ const FriBrevo = {
     return await this.sendEmail(emailParent, 'Liste d\'attente — ' + activite.nom, html);
   },
 
+  async sendFinSuspension(enfant, parent) {
+    var prenom = enfant.prenom || '';
+    var emailParent = parent.email || '';
+    if (!emailParent) throw new Error('Email parent manquant');
+    var html = `
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#f5f5f3;font-family:system-ui,sans-serif">
+<div style="max-width:600px;margin:0 auto;padding:24px 16px">
+  <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px">
+    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em">Fri-Time Intyamon</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">Programme d'activités intercommunal</div>
+  </div>
+  <div style="background:#fff;padding:28px;border:1px solid #eee;border-top:none">
+    <div style="font-size:22px;font-weight:700;color:#27500a;margin-bottom:6px">✅ Fin de la suspension</div>
+    <p style="font-size:14px;color:#555;margin:0 0 20px">Bonjour ${parent.prenom || ''} ${parent.nom || ''},</p>
+    <p style="font-size:14px;color:#333;margin:0 0 16px">
+      Nous vous informons que la suspension de <strong>${prenom}</strong> est levée.
+      Il ou elle peut de nouveau s'inscrire aux activités Fri-Time Intyamon.
+    </p>
+    <p style="font-size:13px;color:#888;margin:0">
+      Cordialement,<br>
+      Le comité Fri-Time Intyamon
+    </p>
+  </div>
+  <div style="background:#f5f5f3;border-radius:0 0 12px 12px;padding:16px 28px;text-align:center">
+    <div style="font-size:12px;color:#aaa">© Fri-Time Intyamon · Programme intercommunal de l'Intyamon</div>
+  </div>
+</div>
+</body>
+</html>`;
+    return await this.sendEmail(emailParent, 'Fin de la suspension — ' + prenom, html);
+  },
+
   async sendNotificationBannissement(enfant, parent, motif, estAbsenceInjustifiee) {
     var prenom = enfant.prenom || '';
     var prenomParent = parent.prenom || '';
@@ -304,7 +339,7 @@ const FriBrevo = {
         </p>
         <div style="background:#faeeda;border-radius:8px;padding:14px 16px;font-size:13px;color:#633806;margin-bottom:16px">
           ⚠️ Conformément au règlement Fri-Time, toute absence non justifiée à une activité 
-          confirmée entraîne l'exclusion des inscriptions pour le reste de la saison.
+          confirmée entraîne la suspension des inscriptions pour le reste de la saison.
         </div>`
       : `<p style="font-size:14px;color:#333;margin:0 0 16px">
           Le comité Fri-Time a pris la décision de suspendre la participation de 

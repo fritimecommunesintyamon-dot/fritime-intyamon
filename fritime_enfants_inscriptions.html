@@ -302,7 +302,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 
 <div class="ft-intro"><span class="ico">👦</span><div><strong>Ici tu trouves tous les enfants inscrits au moins une fois à Fri-Time.</strong>
   <ul><li>Clique sur une ligne pour ouvrir le <strong>dossier de l'enfant</strong> : coordonnées des parents, allergies, autorisation photo, historique.</li>
-  <li><strong>Actif</strong> = l'enfant peut s'inscrire. <strong>Banni</strong> = il ne peut plus s'inscrire.</li>
+  <li><strong>Actif</strong> = l'enfant peut s'inscrire. <strong>Suspendu</strong> = il ne peut plus s'inscrire.</li>
   <li>La colonne 📸 indique si les parents acceptent que leur enfant soit photographié.</li>
   <li>Pour ajouter un enfant à la main : bouton <strong>+ Nouvel enfant</strong>, en haut à droite.</li></ul></div></div>
 <div class="metrics" id="enf-metrics"></div>
@@ -317,7 +317,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
     <input class="search" id="enf-search" placeholder="Rechercher un enfant..." oninput="renderEnfants()" />
     <button class="filter-btn active" onclick="setEnfFiltre('tous',this)">Tous</button>
     <button class="filter-btn" onclick="setEnfFiltre('actif',this)">Actifs</button>
-    <button class="filter-btn" onclick="setEnfFiltre('banni',this)">Bannis</button>
+    <button class="filter-btn" onclick="setEnfFiltre('banni',this)">Suspendus</button>
     <button class="filter-btn" id="enf-btn-photo" onclick="toggleEnfPhotoFiltre()" title="Affiche seulement les enfants dont les photos sont refusées ou non renseignées">📸 Sans autorisation photo</button>
     <button class="filter-btn" onclick="imprimerPhotosNonAutorisees()" title="Imprime la liste des enfants actifs dont les photos sont refusées ou non renseignées">🖨 Imprimer la liste photos</button>
   </div>
@@ -573,9 +573,9 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 
 <div id="mEnfBan" class="overlay" onclick="if(event.target.id==='mEnfBan')closeEnfBan()">
 <div class="modal" style="max-width:400px" onclick="event.stopPropagation()">
-  <div class="modal-title">Bannir cet enfant</div>
-  <div class="fg"><label class="fl">Motif obligatoire</label><textarea class="fi" id="ban-motif" rows="3" placeholder="Raison du bannissement..."></textarea></div>
-  <div class="mf"><button class="btn" onclick="closeEnfBan()">Annuler</button><button class="btn btn-danger" onclick="confirmEnfBan()">Confirmer le bannissement</button></div>
+  <div class="modal-title">Suspendre cet enfant</div>
+  <div class="fg"><label class="fl">Motif obligatoire</label><textarea class="fi" id="ban-motif" rows="3" placeholder="Raison de la suspension..."></textarea></div>
+  <div class="mf"><button class="btn" onclick="closeEnfBan()">Annuler</button><button class="btn btn-danger" onclick="confirmEnfBan()">Confirmer la suspension</button></div>
 </div>
 </div>
 
@@ -753,7 +753,7 @@ function renderEnfMetrics(){
   var tot=enfants.reduce(function(s,e){return s+e.parts;},0);
   var moy=ac?+(tot/ac).toFixed(1):0;
   document.getElementById('enf-metrics').innerHTML=[
-    {val:enfants.length,lbl:'Total'},{val:ac,lbl:'Actifs'},{val:ba,lbl:'Bannis'},{val:moy,lbl:'Moy. part.'}
+    {val:enfants.length,lbl:'Total'},{val:ac,lbl:'Actifs'},{val:ba,lbl:'Suspendus'},{val:moy,lbl:'Moy. part.'}
   ].map(function(x){return '<div class="metric"><div class="metric-val">'+x.val+'</div><div class="metric-lbl">'+x.lbl+'</div></div>';}).join('');
 }
 
@@ -845,7 +845,7 @@ function renderEnfants(){
       '<td><span class="part-badge">'+e.parts+'</span></td>'+
       '<td>'+(aConf.length?aConf.map(function(a){return '<span style="display:inline-block;font-size:11px;padding:2px 7px;border-radius:20px;background:#e6f1fb;color:#0c447c;margin:1px">'+a+'</span>';}).join(' '):'<span style="color:#bbb;font-size:12px">—</span>')+'</td>'+
       '<td style="text-align:center;font-size:16px" title="'+(e.photo_accord===true?'Photos autorisées':e.photo_accord===false?'Photos refusées':'Non renseigné')+'">'+(e.photo_accord===true?'✅':e.photo_accord===false?'❌':'<span style="color:#bbb;font-size:12px">—</span>')+'</td>'+
-      '<td><span class="badge badge-'+e.statut+'">'+(e.statut==='actif'?'Actif':'Banni')+'</span></td>'+
+      '<td><span class="badge badge-'+e.statut+'">'+(e.statut==='actif'?'Actif':'Suspendu')+'</span></td>'+
       '</tr>';
   }).join('');
 }
@@ -916,9 +916,9 @@ function renderEnfDet(){
     '<div style="display:flex;align-items:center;gap:12px">'+
     '<div class="avatar" style="width:44px;height:44px;font-size:16px">'+ini((e.prenom||"")+" "+(e.nom||""))+'</div>'+
     '<div><div style="font-size:15px;font-weight:600">'+(e.prenom||"")+' '+(e.nom||"")+'</div>'+
-    '<span class="badge badge-'+e.statut+'">'+(e.statut==='actif'?'Actif':'Banni')+'</span></div></div>'+
+    '<span class="badge badge-'+e.statut+'">'+(e.statut==='actif'?'Actif':'Suspendu')+'</span></div></div>'+
     '<button class="btn btn-sm" onclick="closeEnfDetail()">✕</button></div>'+
-    (e.statut==='banni'?'<div class="ban-box">Banni : '+e.banMotif+'</div>':'')+
+    (e.statut==='banni'?'<div class="ban-box">Suspendu : '+e.banMotif+'</div>':'')+
     '<div class="grid2" style="margin-bottom:12px">'+
     '<div><div class="dl">Naissance</div><div class="dv">'+(e.ddn?e.ddn.split('-').reverse().join('.'):'—')+'</div></div>'+
     '<div><div class="dl">Âge</div><div class="dv">'+(calcAgeFrom(e.ddn)??e.age)+' ans</div></div>'+
@@ -937,7 +937,7 @@ function renderEnfDet(){
     '<div style="background:#fdf0f0;border:1px solid #f4c0c0;border-radius:8px;padding:8px 12px;font-size:13px"><div style="font-size:11px;font-weight:700;color:#791f1f;text-transform:uppercase;margin-bottom:3px">🆘 Contact d\'urgence</div>'+((e.urg_nom||e.urg_tel)?'<strong>'+escH(e.urg_nom||'')+'</strong>'+(e.urg_tel?'<div><a href="tel:'+escH(String(e.urg_tel).replace(/\s/g,''))+'" style="color:#0c447c">'+escH(e.urg_tel)+'</a></div>':''):'<span style="color:#999">Rien indiqué</span>')+'</div></div>'+
     '<div class="mf" style="flex-wrap:wrap;gap:8px">'+
     '<div style="display:flex;gap:8px">'+
-    (e.statut==='actif'?'<button class="btn btn-sm btn-danger" onclick="openEnfBan('+e.id+')">Bannir</button>':'<button class="btn btn-sm" onclick="debannirEnf('+e.id+')">Réactiver</button>')+
+    (e.statut==='actif'?'<button class="btn btn-sm btn-danger" onclick="openEnfBan('+e.id+')">Suspendre</button>':'<button class="btn btn-sm" onclick="debannirEnf('+e.id+')">Réactiver</button>')+
     '<button class="btn btn-sm" onclick="openAddPart('+e.id+')">+ Participation</button>'+
     '<button class="btn btn-sm" style="color:#791f1f;border-color:#f4c0c0" onclick="deleteEnfant('+e.id+')">🗑 Supprimer</button></div>'+
     '<div style="display:flex;gap:8px">'+
@@ -951,20 +951,27 @@ function closeEnfBan(){document.getElementById('mEnfBan').style.display='none';}
 async function confirmEnfBan(){
   var m=document.getElementById('ban-motif').value.trim();if(!m){alert('Motif obligatoire');return;}
   var enfant=enfants.find(function(e){return e.id===enfBanId;});
-    if(!confirm('Exclure cet enfant ?\n\nSi un email parent est connu, un message de notification sera envoyé.'))return;
+    if(!confirm('Suspendre cet enfant ?\n\nSi un email parent est connu, un mail de notification lui sera envoyé.'))return;
     enfants=enfants.map(function(e){return e.id===enfBanId?Object.assign({},e,{statut:'banni',banMotif:m}):e;});
   if(typeof FriDB!=="undefined"){try{await FriDB.query("enfants","PATCH",{statut:"banni",ban_motif:m},"?id=eq."+enfBanId);}catch(e){console.warn(e);}}
   if(enfant&&typeof FriBrevo!=="undefined"){
     var parent={prenom:enfant.pp||"",nom:enfant.pn||"",email:enfant.pe||""};
-    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,m,m.toLowerCase().includes("absence"));}catch(e){console.warn(e);}}
+    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,m,m.toLowerCase().includes("absence"));alert("✓ Enfant suspendu. Mail envoyé au parent.");}catch(e){console.warn(e);alert("⚠️ Enfant suspendu, mais le mail n'a pas pu être envoyé au parent.\nPrévenez la famille directement.");}}
+    else{alert("✓ Enfant suspendu.\n⚠️ Aucun email parent connu : aucun mail envoyé. Prévenez la famille directement.");}
   }
   closeEnfBan();if(enfSelId===enfBanId)renderEnfDet();renderEnfants();
 }
 async function debannirEnf(id){
-    if(!confirm('Réintégrer cet enfant ?'))return;
+  var enf=enfants.find(function(e){return e.id===id;});
+  var mailOk=!!(enf&&enf.pe&&typeof FriBrevo!=="undefined");
+  if(!confirm('Réactiver cet enfant ?'+(mailOk?'\n\nUn mail sera envoyé au parent pour l\'informer.':'')))return;
   enfants=enfants.map(function(e){return e.id===id?Object.assign({},e,{statut:'actif',banMotif:''}):e;});
   if(typeof FriDB!=="undefined"){try{await FriDB.query("enfants","PATCH",{statut:"actif",ban_motif:""},"?id=eq."+id);}catch(e){console.warn(e);}}
   renderEnfDet();renderEnfants();
+  if(mailOk){
+    try{await FriBrevo.sendFinSuspension(enf,{prenom:enf.pp||"",nom:enf.pn||"",email:enf.pe});alert("✓ Enfant réactivé. Mail envoyé au parent.");}
+    catch(e){console.warn(e);alert("⚠️ Enfant réactivé, mais le mail n'a pas pu être envoyé au parent.\nPrévenez la famille directement.");}
+  }
 }
 async function deleteEnfant(id){
   var e=enfants.find(function(x){return x.id===id;});if(!e)return;
@@ -1160,7 +1167,7 @@ async function setPresence(inscId,val){
     var insc2=inscriptions.find(function(i){return i.id===inscId;});
     var enfant=enfants.find(function(e){return insc2&&String(e.id)===String(insc2.enfantId);});
     if(enfant&&enfant.statut!=="banni"){
-      if(confirm("Marquer cet enfant ("+enfant.prenom+" "+enfant.nom+") comme absent non justifié et le bannir pour le reste de la saison ?")){openBanModal(enfant.id);}
+      if(confirm("Marquer cet enfant ("+enfant.prenom+" "+enfant.nom+") comme absent non justifié et le suspendre pour le reste de la saison ?")){openBanModal(enfant.id);}
     }
   }
   renderAll();
@@ -1717,7 +1724,7 @@ var _RAPPELS_DEFAULT=[
   {icone:'⚠️',titre:'Absence',texte:"Les places étant limitées et réservées, toute absence non justifiée peut entraîner l'exclusion des inscriptions pour le reste de la saison. En cas d'empêchement, merci de nous prévenir au plus vite."},
   {icone:'🛡️',titre:'Assurance',texte:"En cas de dégât matériel ou autre, c'est l'assurance responsabilité civile privée du participant qui prend en charge les frais."},
   {icone:'⚖️',titre:'Responsabilité',texte:"L'organisateur et le comité Fri-Time déclinent toute responsabilité en cas d'accident, de dégâts matériels ou de vol."},
-  {icone:'📋',titre:'Non-respect des règles',texte:"En cas de non-respect de la charte, des règles de sécurité ou des directives, le comité se réserve le droit de renvoi et de bannissement des futures activités."},
+  {icone:'📋',titre:'Non-respect des règles',texte:"En cas de non-respect de la charte, des règles de sécurité ou des directives, le comité se réserve le droit de renvoi et de suspension des futures activités."},
   {icone:'📝',titre:"Rapport d'incident",texte:"En cas d'accident ou d'incident, un rapport officiel sera établi et les parents informés dans les meilleurs délais."},
   {icone:'🚑',titre:'Urgences',texte:"Nos bénévoles connaissent les premiers gestes de secours. En cas d'urgence extrême, les services compétents sont contactés immédiatement (144 · 117 · 118 · 1414) ainsi que les parents. Il est impératif d'être joignable pendant toute la durée de l'activité."},
   {icone:'🏥',titre:'Informations médicales',texte:"Pour la sécurité de votre enfant, signalez au comité toute allergie, traitement médical ou condition de santé particulière (asthme, épilepsie, diabète…). Ces informations sont confidentielles."},
