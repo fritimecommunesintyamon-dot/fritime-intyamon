@@ -1264,6 +1264,7 @@ async function saveActivite(){
   }
   var errBox=document.getElementById('act-form-error');
   if(erreurs.length){
+    errBox.style.background='#fdf0f0';errBox.style.borderColor='#f4c0c0';errBox.style.color='#7a1f1f';
     errBox.innerHTML='⚠️ Merci de compléter les champs suivants :<ul style="margin:.5rem 0 0 1rem;padding:0">'+erreurs.map(function(e){return'<li>'+e+'</li>';}).join('')+'</ul>';
     errBox.style.display='block';
     errBox.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -1380,7 +1381,7 @@ function republierActivite(id){
   },100);
   document.getElementById('mCreateTitle').textContent='Republier : nouvelle édition de « '+a.nom+' »';
   var eb=document.getElementById('act-form-error');
-  if(eb){eb.style.display='block';eb.innerHTML='ℹ️ Choisis la <strong>nouvelle date</strong> et la <strong>date limite d\'inscription</strong>, vérifie les informations, puis enregistre. L\'activité sera créée en brouillon.';}
+  if(eb){eb.style.display='block';eb.style.background='#e6f1fb';eb.style.borderColor='#9cc3ea';eb.style.color='#0c447c';eb.innerHTML='ℹ️ Choisis la <strong>nouvelle date</strong> et la <strong>date limite d\'inscription</strong>, vérifie les informations, puis enregistre. L\'activité sera créée en brouillon.';}
 }
 function actionsFiche(a,id,insc){
   if(a.statut==='annule')return actionsAnnule(a,id,insc);
