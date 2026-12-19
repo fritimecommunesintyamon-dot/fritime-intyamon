@@ -180,9 +180,9 @@ textarea{resize:vertical;min-height:80px}
 .new-inline.open{display:flex}
 .empty{text-align:center;padding:3rem;color:#aaa;font-size:15px}
 .badge-brouillon{background:#f0f0f0;color:#666}
-.badge-publie{background:#cce5ff;color:#004085}
-.badge-complet{background:#fff3cd;color:#856404}
-.badge-realise{background:#d4edda;color:#155724}
+.badge-publie{background:#ffe8cc;color:#9a4a00}
+.badge-complet{background:#d4edda;color:#155724}
+.badge-realise{background:#cfe2ff;color:#0a3c82}
 .badge-annule{background:#f8d7da;color:#721c24}
 #det .dl{color:#aaa;font-size:11px;margin-bottom:2px}
 #det .dv{font-size:14px;font-weight:500;margin-bottom:.75rem}
@@ -893,7 +893,7 @@ function renderGrid(){
     var cardStyle=estPasse?'border-color:#f4c0c0;background:#fff5f5':'';
     return `<div class="card" onclick="openDetail(${a.id})" style="${cardStyle}">
       ${a.image?`<img src="${esc(a.image)}" style="width:100%;height:140px;object-fit:cover;border-radius:8px 8px 0 0;display:block">`:''}
-      ${(function(){var SC={brouillon:['✏️','#6b6b6b'],publie:['📢','#0c447c'],complet:['🔒','#27500a'],realise:['✅','#444'],annule:['❌','#791f1f']}[a.statut]||['•','#444'];
+      ${(function(){var SC={brouillon:['✏️','#6b6b6b'],publie:['📢','#d97706'],complet:['🔒','#2e7d32'],realise:['✅','#1d5fa8'],annule:['❌','#c62828']}[a.statut]||['•','#444'];
         return '<div style="display:flex;align-items:center;justify-content:center;gap:.5rem;background:'+SC[1]+';color:#fff;border-radius:8px;padding:.5rem .6rem;margin-bottom:.6rem;font-size:17px;font-weight:800;letter-spacing:.02em;text-transform:uppercase"><span style="font-size:20px">'+SC[0]+'</span>'+libStatut(a.statut)+(a.tMeteo?' 🌧️':'')+'</div>';})()}
       <div class="card-head">
         <div class="card-title">${esc(a.nom)}</div>
@@ -1370,11 +1370,11 @@ function actionsFiche(a,id,insc){
   var eCpl=a.statut==='complet'?'actuel':(pos2>2?'fait':'a');
   var eRea=a.statut==='realise'?'actuel':'a';
   var h='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem">';
-  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'publie\')" style="'+bst(ePub,'#0c447c')+'">'+(ePub==='actuel'?'✓ Publiée · activée':ePub==='fait'?'✓ Publiée':'📢 Publier (disponible pour les calendriers)'+(ePub==='pret'?' · prête !':''))+'</button>';
+  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'publie\')" style="'+bst(ePub,'#d97706')+'">'+(ePub==='actuel'?'✓ Publiée · activée':ePub==='fait'?'✓ Publiée':'📢 Publier (disponible pour les calendriers)'+(ePub==='pret'?' · prête !':''))+'</button>';
   h+='<span style="color:#aaa">→</span>';
-  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'complet\')" style="'+bst(eCpl,'#27500a')+'">'+(eCpl==='actuel'?'✓ Prête jour J · activée':eCpl==='fait'?'✓ Prête jour J':'🔒 Prête jour J')+'</button>';
+  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'complet\')" style="'+bst(eCpl,'#2e7d32')+'">'+(eCpl==='actuel'?'✓ Prête jour J · activée':eCpl==='fait'?'✓ Prête jour J':'🔒 Prête jour J')+'</button>';
   h+='<span style="color:#aaa">→</span>';
-  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'realise\')" style="'+bst(eRea,'#444')+'">'+(eRea==='actuel'?'✓ Réalisée · activée':'✅ Réalisé')+'</button>';
+  h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'realise\')" style="'+bst(eRea,'#1d5fa8')+'">'+(eRea==='actuel'?'✓ Réalisée · activée':'✅ Réalisé')+'</button>';
   h+='</div>';
   if(a.statut==='brouillon'&&mq.length){
     h+='<div style="background:#fdecea;border:2px solid #c0392b;border-radius:10px;padding:.7rem .9rem;margin-bottom:.6rem"><div style="font-size:14px;font-weight:800;color:#a32d2d;margin-bottom:.4rem">⛔ Pour publier, il manque ('+mq.length+') :</div><div style="display:flex;flex-wrap:wrap;gap:.35rem">'+mq.map(function(x){return '<span style="background:#c0392b;color:#fff;border-radius:999px;padding:.2rem .65rem;font-size:13px;font-weight:700">'+esc(x)+'</span>';}).join('')+'</div><div style="font-size:12px;color:#7a2a20;margin-top:.45rem">Clique sur ✏️ Modifier pour les compléter.</div></div>';
