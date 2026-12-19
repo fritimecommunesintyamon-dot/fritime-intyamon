@@ -903,6 +903,7 @@ function renderGrid(){
         ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:`<span style="color:#a32d2d">⚠️ Pas de date limite : invisible dans le formulaire</span>`}
         ${a.lieu?`<span>📍 ${esc(a.lieu)}</span>`:''}
         ${a.responsable_nom?`<span>👤 ${respAff(a)}</span>`:''}
+        ${(function(){var pr=a.prestId?prestataires.find(function(p){return String(p.id)===String(a.prestId);}):null;return pr?`<span>🤝 ${esc(pr.nom)}${pr.tel?` · <a href="tel:${esc(String(pr.tel).replace(/\s/g,''))}" onclick="event.stopPropagation()" style="color:inherit">📞 ${esc(pr.tel)}</a>`:''}</span>`:'';})()}
         ${(a.ageMin||a.ageMax)?`<span>👶 ${a.ageMin||'?'}–${a.ageMax||'?'} ans</span>`:''}
       </div>
       <div class="card-footer">
