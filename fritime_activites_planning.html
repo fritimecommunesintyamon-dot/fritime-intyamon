@@ -488,8 +488,8 @@ textarea{resize:vertical;min-height:80px}
   <div style="margin-bottom:.75rem"><label id="camp-envoi-label" style="font-size:12px;color:#666;margin-bottom:4px;display:block">Email de l'école</label>
     <input style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="camp-envoi-email" placeholder="secretariat@ecole-bulle.ch">
   </div>
-  <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">Message d'accompagnement</label>
-    <textarea style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:120px" id="camp-envoi-message" rows="6"></textarea>
+  <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">Message d'accompagnement <button type="button" class="btn btn-sm" onclick="campMsgReset()" title="Revenir au texte d'origine">↺ Texte par défaut</button></label>
+    <textarea style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:120px" id="camp-envoi-message" rows="6" onblur="campMsgSave()"></textarea>
   </div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #eee">
     <button class="btn" onclick="campCloseMEnvoi()">Annuler</button>
@@ -2429,6 +2429,8 @@ function campOpenEnvoi(id,test){
     '----------------------------------------\n\n'+
     msgKlapp+
     '\n\n----------------------------------------';
+  window._campMsgDefault=document.getElementById('camp-envoi-message').value;
+  campMsgLoad(id);
   document.getElementById('camp-envoi-title').textContent=campEnvoiTest?'🧪 Tester l\'envoi (mail test)':'Confirmer l\'envoi à l\'école';
   document.getElementById('camp-envoi-label').textContent=campEnvoiTest?'Ton adresse email (le test part uniquement vers elle)':'Email de l\'école';
   document.getElementById('camp-envoi-btn').textContent=campEnvoiTest?'🧪 Envoyer le test':'📧 Confirmer l\'envoi';
@@ -2436,6 +2438,31 @@ function campOpenEnvoi(id,test){
   em.value=campEnvoiTest?(function(){try{return localStorage.getItem('ft_camp_test_email')||'';}catch(e){return '';}})():'';
   em.placeholder=campEnvoiTest?'ton.adresse@exemple.ch':'secretariat@ecole-bulle.ch';
   document.getElementById('mCampEnvoi').classList.add('open');
+}
+async function campMsgGet(){
+  try{var r=await FriDB.query('parametres','GET',null,'?cle=eq.campagnes_messages&select=valeur&limit=1');
+    if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'&&!Array.isArray(v))return {exists:true,data:v};}
+    return {exists:!!(r&&r[0]),data:{}};}catch(e){console.warn('messages calendrier:',e);return {exists:false,data:{},error:true};}
+}
+async function campMsgLoad(id){
+  var g=await campMsgGet();var t=g.data[id];
+  if(t&&campEnvoiTargetId===id){document.getElementById('camp-envoi-message').value=t;}
+}
+async function campMsgSave(remove){
+  var id=campEnvoiTargetId;if(!id)return;
+  var txt=document.getElementById('camp-envoi-message').value;
+  var g=await campMsgGet();if(g.error)return;
+  if(remove||txt.trim()===(window._campMsgDefault||'').trim())delete g.data[id];else g.data[id]=txt;
+  var json=JSON.stringify(g.data);
+  try{
+    if(g.exists)await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.campagnes_messages');
+    else await FriDB.query('parametres','POST',{cle:'campagnes_messages',valeur:json},'');
+  }catch(e){console.warn('sauvegarde message:',e);}
+}
+function campMsgReset(){
+  if(!confirm('Revenir au texte par défaut ? Tes modifications de ce message seront perdues.'))return;
+  document.getElementById('camp-envoi-message').value=window._campMsgDefault||'';
+  campMsgSave(true);
 }
 function campCloseMEnvoi(){document.getElementById('mCampEnvoi').classList.remove('open');}
 
@@ -2452,6 +2479,7 @@ async function campConfirmEnvoi(){
     if(campEnvoiTest){try{localStorage.setItem('ft_camp_test_email',emailVal);}catch(e){}}
     if(!confirm(campEnvoiTest?'Envoyer un mail TEST à '+emailVal+' ?\n\nRien ne sera marqué comme envoyé.':'Envoyer ce calendrier d\'inscriptions à '+emailVal+' ?\n\nUn email va partir, il ne pourra pas être rappelé.'))return;
   var messageEcole=document.getElementById('camp-envoi-message').value.trim();
+  campMsgSave();
   var inscriptionLink='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id='+campaign.id;
   campaign._messageEcole=messageEcole;campaign._inscriptionLink=inscriptionLink;campaign._test=campEnvoiTest;
   var btn=document.getElementById('camp-envoi-btn');
