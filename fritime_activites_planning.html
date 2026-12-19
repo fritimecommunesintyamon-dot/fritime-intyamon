@@ -1354,6 +1354,34 @@ function actionsAnnule(a,id,insc){
   if(insc.length>0)h+='<div style="margin-bottom:.75rem"><button class="btn btn-primary btn-sm" onclick="openNouvelleDate('+id+')">📅 Proposer une nouvelle date</button></div>';
   return h;
 }
+// Republier : prépare une nouvelle édition d'une activité déjà réalisée (copie des informations, nouvelle date à choisir)
+function republierActivite(id){
+  var a=activites.find(function(x){return String(x.id)===String(id);});
+  if(!a)return;
+  if(!confirm('Republier « '+a.nom+' » ?\n\nUne nouvelle activité sera préparée avec les mêmes informations (lieu, prestataire, responsable, frais, photo…). Il faudra choisir une nouvelle date et une nouvelle date limite.\n\nL\'activité réalisée et ses inscriptions ne sont pas modifiées.'))return;
+  openCreate(false);
+  function v(i,x){document.getElementById(i).value=(x==null?'':x);}
+  v('f-titre',a.nom);v('f-date','');v('f-limite','');
+  v('f-hdeb',a.heureDebut);v('f-hfin',a.heureFin);v('f-lieu',a.lieu);
+  v('f-desc',a.desc);v('f-photo',a.image);previewPhoto(a.image||'');
+  v('f-places',a.places);v('f-cout-participant',a.coutType);
+  v('f-age-min',a.ageMin);v('f-age-max',a.ageMax);v('f-notes',a.notes);
+  fillRespSelect();v('f-resp',a.responsable_nom);v('f-resp-tel',telResp(a));
+  document.getElementById('f-resp-select').value=(a.responsable_nom&&membres.find(function(m){return(m.prenom+' '+m.nom).trim()===a.responsable_nom;}))?a.responsable_nom:'';
+  renderFrais(fraisDe(a));
+  if(a.prestId)document.getElementById('f-prest').value=a.prestId;
+  _publique=a.tPublic||false;_tMeteo=a.tMeteo||false;_currentStatut='brouillon';
+  updateToggleUI();updateMeteoUI();updateStatutBtns();
+  fillCatSelect();
+  setTimeout(function(){
+    document.getElementById('f-cat').value=a.categorie||'';
+    FriCats.onCatChange('f-cat','f-souscat');
+    setTimeout(function(){document.getElementById('f-souscat').value=a.sous_categorie||'';},100);
+  },100);
+  document.getElementById('mCreateTitle').textContent='Republier : nouvelle édition de « '+a.nom+' »';
+  var eb=document.getElementById('act-form-error');
+  if(eb){eb.style.display='block';eb.innerHTML='ℹ️ Choisis la <strong>nouvelle date</strong> et la <strong>date limite d\'inscription</strong>, vérifie les informations, puis enregistre. L\'activité sera créée en brouillon.';}
+}
 function actionsFiche(a,id,insc){
   if(a.statut==='annule')return actionsAnnule(a,id,insc);
   var mq=manquantsActivite(a),ck=isChecklistComplete(a.id);
@@ -1369,7 +1397,9 @@ function actionsFiche(a,id,insc){
   var ePub=a.statut==='publie'?'actuel':(pos2>1?'fait':(publiable?'pret':'a'));
   var eCpl=a.statut==='complet'?'actuel':(pos2>2?'fait':'a');
   var eRea=a.statut==='realise'?'actuel':'a';
-  var h='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem">';
+  var h='';
+  if(a.statut==='realise')h+='<div style="margin-bottom:.6rem"><button class="btn btn-primary" onclick="republierActivite('+id+')" style="font-weight:800;padding:.5rem 1rem">🔁 Republier cette activité (nouvelle date)</button></div>';
+  h+='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem">';
   h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'publie\')" style="'+bst(ePub,'#d97706')+'">'+(ePub==='actuel'?'✓ Publiée · activée':ePub==='fait'?'✓ Publiée':'📢 Publier (disponible pour les calendriers)'+(ePub==='pret'?' · prête !':''))+'</button>';
   h+='<span style="color:#aaa">→</span>';
   h+='<button class="btn btn-sm btn-outline" onclick="changeStatut('+id+',\'complet\')" style="'+bst(eCpl,'#2e7d32')+'">'+(eCpl==='actuel'?'✓ Prête jour J · activée':eCpl==='fait'?'✓ Prête jour J':'🔒 Prête jour J')+'</button>';
