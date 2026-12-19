@@ -898,6 +898,7 @@ function renderGrid(){
         <div class="card-title">${esc(a.nom)}</div>
         <span class="card-status badge-${a.statut}">${a.statut}</span>
       </div>
+      ${(function(){var mq=manquantsActivite(a);return mq.length&&a.statut!=='annule'&&a.statut!=='realise'?`<div style="margin:.4rem .75rem 0;padding:.4rem .6rem;background:#fff3cd;border:1px solid #e0a800;border-radius:6px;color:#7a5200;font-size:.78rem;font-weight:600">⚠️ Informations manquantes (${mq.length}) : ${esc(mq.join(', '))}</div>`:'';})()}
       <div class="card-meta">
         <span>📅 ${fd(a.date)}${a.heureDebut?' · '+fh(a.heureDebut)+(a.heureFin?' → '+fh(a.heureFin):''):''}</span>
         ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:`<span style="color:#a32d2d">⚠️ Pas de date limite : invisible dans le formulaire</span>`}
@@ -1286,6 +1287,7 @@ async function openDetail(id){
 
   document.getElementById('det').innerHTML=`
     ${a.image?`<img src="${esc(a.image)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:.75rem">`:''}
+    ${(function(){var mq=manquantsActivite(a);return mq.length?`<div style="margin-bottom:.75rem;padding:.6rem .8rem;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#7a5200;font-size:.85rem"><strong>⚠️ Informations manquantes pour la publication</strong><br>${esc(mq.join(' · '))}<br><span style="font-size:.78rem">Clique sur ✏️ Modifier pour les compléter. Sans elles, l'activité ne peut pas être publiée ni apparaître dans le formulaire d'inscription.</span></div>`:'';})()}
     <div class="mf">
       <div class="dl">Titre</div><div class="dv">${esc(a.nom)}</div>
       <div class="dl">Date</div><div class="dv">${fd(a.date)}${a.heureDebut?' · '+fh(a.heureDebut)+(a.heureFin?' → '+fh(a.heureFin):''):''}</div>
