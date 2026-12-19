@@ -55,7 +55,7 @@ const FriBrevo = {
             <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.75;font-size:14px">
               <div style="background:#f0f7ff;border:1px solid #b8d4f0;border-radius:8px;padding:16px 20px;margin:0 0 24px">
                 <p style="margin:0 0 6px;font-weight:600;font-size:13px;color:#1a4a7a">📢 À l'attention de l'administration scolaire</p>
-                <div style="margin:0;font-size:13px;line-height:1.6;color:#1a4a7a">${br(partEcole)}</div>
+                <div style="margin:0;font-size:13px;line-height:1.6;color:#1a4a7a">${gras(br(partEcole))}</div>
               </div>
               <p style="margin:0 0 8px;font-weight:600;font-size:13px;color:#555">Message à transmettre aux familles :</p>
               <div style="border:1px solid #ddd;border-radius:8px;padding:16px 20px;margin:0 0 24px;font-size:14px;color:#1a1a1a;line-height:1.6">${partParentsHtml}</div>
