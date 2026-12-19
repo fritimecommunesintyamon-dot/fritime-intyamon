@@ -155,7 +155,11 @@ const FriBrevo = {
     var lieu = activite.lieu || '—';
     var tenue = activite.tenue || 'Aucune tenue particulière requise';
     var materiel = activite.materiel || 'Rien à apporter';
-    var cout = activite.cout ? activite.cout + ' CHF' : 'Gratuit';
+    // Tarif = participation demandée aux familles (et non le coût supporté par le comité)
+    var partic = Number(activite.coutType != null ? activite.coutType : activite.cout_type);
+    var cout = partic > 0 ? partic + ' CHF par enfant' : 'Gratuit';
+    var tMeteo = !!(activite.tMeteo || activite.t_meteo);
+    var descr = activite.desc || activite.description || '';
     var prestataire = activite.prestContact || '';
     var responsableNom = activite.responsableNom || activite.responsable_nom || '';
     // Strip tel number from nom if included (e.g. "Karine Rebelo (0797937642)")
@@ -229,8 +233,16 @@ const FriBrevo = {
     <table style="width:100%;font-size:13px;color:#555;border-collapse:collapse;margin-bottom:24px">
       <tr><td style="padding:5px 0;width:30px">👕</td><td style="padding:5px 0"><strong>Tenue</strong></td><td style="padding:5px 0">${tenue}</td></tr>
       <tr><td style="padding:5px 0">🎒</td><td style="padding:5px 0"><strong>Matériel</strong></td><td style="padding:5px 0">${materiel}</td></tr>
-      <tr><td style="padding:5px 0">💰</td><td style="padding:5px 0"><strong>Coût</strong></td><td style="padding:5px 0">${cout}</td></tr>
+      <tr><td style="padding:5px 0">💰</td><td style="padding:5px 0"><strong>Participation</strong></td><td style="padding:5px 0">${cout}</td></tr>
     </table>
+    ${descr ? `<p style="font-size:13px;color:#555;font-style:italic;margin:0 0 16px">${descr}</p>` : ''}
+    ${tMeteo ? `<div style="background:#e6f1fb;border-radius:6px;padding:10px 12px;font-size:13px;color:#0c447c;margin-bottom:16px">🌧️ Cette activité peut être annulée en cas de mauvais temps. Vous serez prévenus au plus tôt.</div>` : ''}
+
+    <div style="background:#FFF8E1;border-left:4px solid #EF9F27;border-radius:0 8px 8px 0;padding:14px 16px;margin-bottom:24px">
+      <div style="font-size:14px;font-weight:700;color:#633806;margin-bottom:6px">⏰ Merci d'être à l'heure</div>
+      <div style="font-size:13px;color:#633806;line-height:1.6">Présentez-vous <strong>10 minutes avant le début</strong> (${heureDebut || 'heure indiquée ci-dessus'}) : les explications et l'accueil des enfants ne doivent pas prendre sur le temps de l'activité.<br>
+      En cas d'empêchement, prévenez-nous <strong>au plus tôt</strong> par email.</div>
+    </div>
 
     <div style="background:#1a1a1a;border-radius:8px;padding:16px;margin-bottom:16px;text-align:center">
       <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:6px">📌 À lire attentivement avant le jour de l'activité</div>
@@ -241,6 +253,7 @@ const FriBrevo = {
       <div style="font-size:13px;font-weight:700;color:#1a1a1a;margin-bottom:12px">⚠️ Rappels importants</div>
       <table style="width:100%;border-collapse:collapse;font-size:12px;color:#555">
         ${rappelsRows}
+        <tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:20px">🌦️</td><td style="padding:5px 0"><strong>Annulation :</strong> Fri-Time Intyamon se réserve le droit d'annuler une activité en cas de force majeure (conditions météo, santé, etc.).</td></tr>
         ${photoLigne}
         ${urgLigne}
       </table>
