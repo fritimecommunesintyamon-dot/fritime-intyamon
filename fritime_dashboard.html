@@ -246,10 +246,9 @@ tr:hover td{background:#fafaf8}
   <a class="ft-nav-item" href="fritime_taches.html" data-page="taches"><span class="ft-nav-ico">✅</span> Tâches</a>
   <a class="ft-nav-item" href="fritime_comite.html" data-page="comite"><span class="ft-nav-ico">👥</span> Comité</a>
   <a class="ft-nav-item" href="fritime_sondages.html" data-page="sondages"><span class="ft-nav-ico">⭐</span> Sondages</a>
-  <a class="ft-nav-item" href="fritime_contacts.html" data-page="contacts"><span class="ft-nav-ico">📇</span> Contacts</a>
+  <a class="ft-nav-item" href="fritime_contacts.html" data-page="contacts"><span class="ft-nav-ico">📇</span> Contacts et prestataires</a>
   <div class="ft-nav-section">Finances & Partenaires</div>
   <a class="ft-nav-item" href="fritime_budget.html" data-page="budget"><span class="ft-nav-ico">💰</span> Budget</a>
-  <a class="ft-nav-item" href="fritime_prestataires.html" data-page="prestataires"><span class="ft-nav-ico">🤝</span> Prestataires</a>
   <div class="ft-nav-section">Contenu</div>
   <a class="ft-nav-item" href="fritime_idees.html" data-page="idees"><span class="ft-nav-ico">🏷️</span> Catégories & Idées</a>
   <a class="ft-nav-item" href="fritime_documents.html" data-page="documents"><span class="ft-nav-ico">📁</span> Documents</a>
@@ -316,10 +315,9 @@ function doLogout(){
   <a href="fritime_taches.html">✅ Tâches</a>
   <a href="fritime_comite.html">👥 Comité</a>
   <a href="fritime_sondages.html">⭐ Sondages</a>
-  <a href="fritime_contacts.html">📇 Contacts</a>
+  <a href="fritime_contacts.html">📇 Contacts et prestataires</a>
   <div class="ft-sb-sec">Finances &amp; Partenaires</div>
   <a href="fritime_budget.html">💰 Budget</a>
-  <a href="fritime_prestataires.html">🤝 Prestataires</a>
   <div class="ft-sb-sec">Contenu</div>
   <a href="fritime_idees.html">🏷️ Catégories &amp; Idées</a>
   <a href="fritime_documents.html">📁 Documents</a>
@@ -467,7 +465,7 @@ function doLogout(){
       <div class="section">
         <div class="section-header">
           <span class="section-title">Prestataires confirmés</span>
-          <a class="section-link" href="fritime_prestataires.html">Voir tout →</a>
+          <a class="section-link" href="fritime_contacts.html?f=prestataire">Voir tout →</a>
         </div>
         <div id="prestataires-list"></div>
       </div>
@@ -742,7 +740,7 @@ function render(){
     return '<div class="prest-item"><div class="prest-avatar">'+(ini(nom).toUpperCase()||"?")+'</div>'+
       '<div style="flex:1"><div class="prest-name">'+nom+'</div><div class="prest-sub">'+contact+'</div></div>'+
       '<span class="prest-act">'+(p.cat||p.type||"")+'</span></div>';
-  }).join("")||'<div class="ft-vide"><span class="ico">🤝</span><strong>Aucun prestataire actif</strong>Ajoute-les dans le module Prestataires.</div>';
+  }).join("")||'<div class="ft-vide"><span class="ico">🤝</span><strong>Aucun prestataire actif</strong>Ajoute-les dans Contacts, onglet Prestataires.</div>';
 
   // Alertes
   var alertes=[];
