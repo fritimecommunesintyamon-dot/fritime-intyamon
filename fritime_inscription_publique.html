@@ -268,6 +268,8 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
         <div class="fg"><label class="fl">Nom et prénom <span class="req">*</span></label><input class="fi" id="p-urg-nom" placeholder="Ex: Grand-mère Marie Dupont" /><div class="err" id="err-p-urg-nom">Obligatoire</div></div>
         <div class="fg"><label class="fl">Téléphone <span class="req">*</span></label><input class="fi" type="tel" id="p-urg-tel" placeholder="+41 79 000 00 00" /><div class="err" id="err-p-urg-tel">Obligatoire</div></div>
       </div>
+      <div id="urg-extra"></div>
+      <button type="button" id="urg-add" onclick="addUrgExtra()" style="background:none;border:1px dashed #bbb;border-radius:8px;padding:8px 14px;font-size:13px;color:#555;cursor:pointer;font-family:inherit;margin-top:4px">+ Ajouter un autre contact d'urgence</button>
     </div>
     <div class="form-section">
       <div class="form-section-title">Autorisation photos / vidéos</div>
@@ -708,8 +710,36 @@ function chk(fid,eid){
   document.getElementById(eid).classList.toggle('on',!ok);return ok;
 }
 function v2(){return[['e-prenom','err-prenom'],['e-nom','err-nom'],['e-ddn','err-ddn'],['e-commune','err-commune']].map(function(p){return chk(p[0],p[1]);}).every(Boolean);}
+var URG_MAX_EXTRA=2;
+function addUrgExtra(){
+  var box=document.getElementById('urg-extra');
+  if(box.children.length>=URG_MAX_EXTRA)return;
+  var d=document.createElement('div');d.className='urg-x';
+  d.innerHTML='<div class="fr" style="margin-top:8px"><div class="fg"><label class="fl">Autre contact : nom et prénom</label><input class="fi urg-x-nom" placeholder="Ex: Oncle Paul Martin" /></div><div class="fg"><label class="fl">Téléphone</label><input class="fi urg-x-tel" type="tel" placeholder="+41 79 000 00 00" /></div></div><div class="err urg-x-err" style="display:none;color:#c0392b;font-size:12px">Indique le nom et le téléphone, ou supprime ce contact.</div><button type="button" onclick="this.parentNode.remove();majUrgAdd()" style="background:none;border:0;color:#a33;font-size:12px;cursor:pointer;font-family:inherit;padding:2px 0">✕ Retirer ce contact</button>';
+  box.appendChild(d);majUrgAdd();
+}
+function majUrgAdd(){var b=document.getElementById('urg-add');if(b)b.style.display=document.getElementById('urg-extra').children.length>=URG_MAX_EXTRA?'none':'';}
+function getUrgExtra(){
+  var out=[];
+  document.querySelectorAll('#urg-extra .urg-x').forEach(function(d){
+    var n=d.querySelector('.urg-x-nom').value.trim(),t=d.querySelector('.urg-x-tel').value.trim();
+    if(n||t)out.push({nom:n,tel:t});
+  });
+  return out;
+}
+function urgExtraOk(){
+  var ok=true;
+  document.querySelectorAll('#urg-extra .urg-x').forEach(function(d){
+    var n=d.querySelector('.urg-x-nom').value.trim(),t=d.querySelector('.urg-x-tel').value.trim();
+    var bad=(n||t)&&!(n&&t);
+    d.querySelector('.urg-x-err').style.display=bad?'block':'none';
+    if(bad)ok=false;
+  });
+  return ok;
+}
 function v3(){
   var ok=[['p-prenom','err-p-prenom'],['p-nom','err-p-nom'],['p-tel','err-p-tel'],['p-urg-nom','err-p-urg-nom'],['p-urg-tel','err-p-urg-tel']].map(function(p){return chk(p[0],p[1]);}).every(Boolean);
+  if(!urgExtraOk())ok=false;
   var em=document.getElementById('p-email').value.trim();
   var eok=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em);
   document.getElementById('p-email').classList.toggle('error',!eok);
@@ -761,6 +791,7 @@ function buildRecap(){
   if(urgNom||urgTel){
     recapRows.push({i:'🆘',l:'Contact d\'urgence',v:(urgNom||'')+(urgNom&&urgTel?' — ':''+(urgTel||''))});
   }
+  getUrgExtra().forEach(function(c){recapRows.push({i:'🆘',l:'Autre contact d\'urgence',v:(c.nom||'')+(c.nom&&c.tel?' — ':'')+(c.tel||'')});});
   document.getElementById('recap-parent').innerHTML=recapRows.map(function(r){return'<div class="recap-item"><span class="recap-ico">'+r.i+'</span><div><div class="recap-lbl">'+r.l+'</div><div class="recap-val">'+r.v+'</div></div></div>';}).join('');
 }
 
@@ -837,6 +868,7 @@ function submitForm(){
       var photoAccord=photoAccordVal?photoAccordVal.value==='oui':false;
       var urgNomVal=document.getElementById('p-urg-nom').value.trim()||null;
       var urgTelVal=document.getElementById('p-urg-tel').value.trim()||null;
+      var urgExtraArr=getUrgExtra();
 
       for(var ci2=0;ci2<children.length;ci2++){
         var ch2=children[ci2];
@@ -847,7 +879,15 @@ function submitForm(){
           var ed={prenom:ch2.prenom,nom:ch2.nom,ddn:ch2.ddn||null,age:ch2.age||0,
             commune:ch2.commune,pp:pp,pn:pn,pe:email,pt:pt,notes:ch2.notes,statut:'actif',parts:0,
             photo_accord:photoAccord,urg_nom:urgNomVal,urg_tel:urgTelVal};
+          if(urgExtraArr.length)ed.urg_autres=JSON.stringify(urgExtraArr);
           var er=await fetch(SB_URL+'/rest/v1/enfants',{method:'POST',headers:hdrs,body:JSON.stringify(ed)});
+          if(!er.ok&&ed.urg_autres){
+            // Colonne absente : on conserve quand même les contacts en les ajoutant au contact principal
+            var ed2=Object.assign({},ed);delete ed2.urg_autres;
+            ed2.urg_nom=[urgNomVal].concat(urgExtraArr.map(function(c){return c.nom;})).filter(Boolean).join(' / ')||null;
+            ed2.urg_tel=[urgTelVal].concat(urgExtraArr.map(function(c){return c.tel;})).filter(Boolean).join(' / ')||null;
+            er=await fetch(SB_URL+'/rest/v1/enfants',{method:'POST',headers:hdrs,body:JSON.stringify(ed2)});
+          }
           if(!er.ok){console.warn('Erreur création enfant',ci2,er.status);continue;}
           var ec=await er.json();
           enfantId2=ec[0]&&ec[0].id;

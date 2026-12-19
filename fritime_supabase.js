@@ -123,7 +123,7 @@ const FriDB = {
     return await this.query('enfants', 'GET', null, '?order=nom');
   },
   async saveEnfant(e) {
-    var allowed = ['prenom','nom','ddn','age','commune','pp','pn','pe','pt','notes','parts','statut','ban_motif','urg_nom','urg_tel'];
+    var allowed = ['prenom','nom','ddn','age','commune','pp','pn','pe','pt','notes','parts','statut','ban_motif','urg_nom','urg_tel','urg_autres'];
     var clean = {};
     allowed.forEach(function(k){ if(k in e && e[k] !== undefined && (e[k] !== null || e.id)) clean[k] = e[k]; }); // en modification, null efface le champ
     if (e.id) {
@@ -420,7 +420,7 @@ FriDB.COLUMNS = {
   membres: ['id','prenom','nom','role','statut','email','tel','commune',
     'date_entree','fin_engagement','notes'],
   enfants: ['id','prenom','nom','ddn','age','commune','pp','pn','pe','pt',
-    'notes','parts','statut','ban_motif','photo_accord','urg_nom','urg_tel'],
+    'notes','parts','statut','ban_motif','photo_accord','urg_nom','urg_tel','urg_autres'],
   inscriptions: ['id','enfant_id','activite_id','statut','pref','notes','presence'],
   taches: ['id','titre','description','assignee','priorite','activite_id','date_limite','statut','notes','type'],
   taches_modeles: ['id','titre','role','description','suppleant_id','ordre','categorie'],

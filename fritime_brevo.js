@@ -167,8 +167,12 @@ const FriBrevo = {
       : photoAccord === false
       ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Vous vous êtes opposé à la prise et à l\'utilisation de photos/vidéos de votre enfant. Nous en tiendrons compte.</td></tr>'
       : '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">📷</td><td style="padding:5px 0"><strong>Droit à l\'image :</strong> Aucun choix n\'a été enregistré. Les photos peuvent être utilisées pour la communication effectuée par le comité d\'organisation ; vous pouvez vous y opposer en nous écrivant à <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#0c447c">fritimecommunesintyamon@gmail.com</a></td></tr>';
+    var urgAutres = [];
+    try { urgAutres = typeof enfant.urg_autres === 'string' ? JSON.parse(enfant.urg_autres || '[]') : (enfant.urg_autres || []); } catch (e) { urgAutres = []; }
+    var urgExtra = (Array.isArray(urgAutres) ? urgAutres : []).filter(function(c){ return c && (c.nom || c.tel); })
+      .map(function(c){ return (c.nom || '—') + (c.tel ? ' — ' + c.tel : ''); }).join('<br>');
     var urgLigne = (urgNom || urgTel)
-      ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">🆘</td><td style="padding:5px 0"><strong>Contact d\'urgence déclaré :</strong> '+(urgNom||'—')+(urgTel?' — '+urgTel:'')+'</td></tr>'
+      ? '<tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:16px">🆘</td><td style="padding:5px 0"><strong>'+(urgExtra?'Contacts d\'urgence déclarés :':'Contact d\'urgence déclaré :')+'</strong> '+(urgNom||'—')+(urgTel?' — '+urgTel:'')+(urgExtra?'<br>'+urgExtra:'')+'</td></tr>'
       : '';
 
     var html = `
