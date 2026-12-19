@@ -553,7 +553,7 @@ textarea{resize:vertical;min-height:80px}
         <div style="font-size:.8rem;margin-top:5px">Total : <strong id="frais-total">0.00</strong> CHF · dont Comité FriTime : <strong id="frais-comite">0.00</strong> CHF</div>
         <input type="hidden" id="f-cout">
       </div>
-      <div class="sec"><label>Participation enfants (CHF)</label><input type="number" id="f-cout-participant" placeholder="0 = gratuit"></div>
+      <div class="sec"><label>Participation enfants (CHF)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-cout-participant" placeholder="Saisis le montant (0 = gratuit)" oninput="this.value=this.value.replace(/[^0-9.,]/g,'')"></div>
       <div class="sec"><label>Prestataire</label>
         <div style="display:flex;gap:6px;align-items:center">
           <select id="f-prest" style="flex:1"><option value="">Aucun</option></select>
@@ -948,7 +948,7 @@ function openCreate(editing){
       document.getElementById('f-photo').value=a.image||'';
       document.getElementById('f-places').value=a.places||'';
       renderFrais(fraisDe(a));
-      document.getElementById('f-cout-participant').value=a.coutType||'';
+      document.getElementById('f-cout-participant').value=(a.coutType==null?'':a.coutType);
       document.getElementById('f-age-min').value=a.ageMin||'';
       document.getElementById('f-age-max').value=a.ageMax||'';
       document.getElementById('f-notes').value=a.notes||'';
@@ -1266,7 +1266,7 @@ async function saveActivite(){
     t_meteo:_tMeteo,
     cout:document.getElementById('f-cout').value?parseFloat(document.getElementById('f-cout').value)||null:null,
     cout_facture:(function(){var l=lireFrais();if(!l.length)return 'comite';var p=l.map(function(f){return f.par;}).filter(function(v,i,r){return r.indexOf(v)===i;});return p.length>1?'mixte':p[0];})(),
-    cout_type:document.getElementById('f-cout-participant').value?parseFloat(document.getElementById('f-cout-participant').value)||null:null,
+    cout_type:(function(){var v=document.getElementById('f-cout-participant').value.trim().replace(',','.');if(v==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;})(),
     responsable_nom:document.getElementById('f-resp').value.trim()||null,
     responsable_tel:document.getElementById('f-resp-tel').value.trim()||null,
     description:document.getElementById('f-desc').value.trim()||null,
