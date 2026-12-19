@@ -1159,8 +1159,8 @@ function libPEC(v){v=String(v||'');if(v==='comite'||v==='commune')return 'Comit�
 function ckCarte(a){
   if(a.statut==='annule'||a.statut==='realise')return '';
   var saved={};try{saved=JSON.parse(localStorage.getItem('ck-'+a.id)||'{}');}catch(e){}
-  var g=CHECKLIST[0],tot=0,ok=0;
-  if(g){tot=g.items.length;g.items.forEach(function(it,i){if(saved[('ck-'+a.id+'-'+g.group.replace(/\s/g,'')+'-'+i)])ok++;});}
+  var tot=0,ok=0;
+  CHECKLIST.forEach(function(g){g.items.forEach(function(it,i){tot++;if(saved['ck-'+a.id+'-'+g.group.replace(/\s/g,'')+'-'+i])ok++;});});
   var fini=tot>0&&ok===tot;
   var col=fini?'#3f7d20':'#c77700',bg=fini?'#eaf3de':'#fff3e0';
   return '<div style="margin:0 0 .5rem"><button type="button" class="btn btn-outline btn-sm" title="Étapes à faire avant, pendant et après l\'activité" onclick="event.stopPropagation();openChecklist('+a.id+')" style="background:'+bg+';border-color:'+col+';color:'+col+';font-weight:600">'+(fini?'✅':'📋')+' Préparation de l\'activité'+(tot?' : '+ok+'/'+tot+' étapes faites':'')+'</button></div>';
