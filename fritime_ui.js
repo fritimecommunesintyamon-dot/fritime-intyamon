@@ -74,3 +74,26 @@
     if(sep&&sep.nextSibling)menu.insertBefore(it,sep.nextSibling);else menu.appendChild(it);
   });
 })();
+
+// Actualisation automatique : recharge la page toute seule quand personne n'est en train d'y travailler
+(function(){
+  if(window.self!==window.top)return;                       // pas dans un cadre intégré
+  var page=location.pathname.split('/').pop();
+  if(/login|inscription_publique|dashboard/.test(page))return; // le tableau de bord a déjà son rafraîchissement
+  var dirty=false,last=Date.now();
+  ['input','change'].forEach(function(ev){document.addEventListener(ev,function(){dirty=true;},true);});
+  ['click','keydown','scroll','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now();},true);});
+  function modalOuverte(){
+    return !!document.querySelector('.overlay.open,.modal-overlay.open,.overlay.show,.overlay.active,[class*="overlay"].open:not(#ft-overlay)');
+  }
+  function occupe(){
+    var el=document.activeElement;
+    if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))return true;
+    return dirty||modalOuverte()||document.hidden||window.FT_OFFLINE||(Date.now()-last<20000);
+  }
+  setInterval(function(){
+    if(occupe())return;
+    if(Date.now()-last<90000)return;   // au moins 90 s sans aucune action
+    location.reload();
+  },30000);
+})();
