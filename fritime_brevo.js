@@ -275,7 +275,7 @@ const FriBrevo = {
       <div style="font-size:13px;color:#633806;line-height:1.6">Les places étant limitées, la sélection automatique n'a pas pu retenir ${esc(prenom)} pour cette activité. Si une place se libère, nous vous contacterons par email.</div>
     </div>
     <p style="margin:0 0 14px">Vous n'avez rien à faire de plus pour l'instant. Pensez à ne pas organiser d'autre programme au même moment tant que vous n'avez pas de réponse de notre part.</p>
-    <p style="margin:0 0 14px">La sélection donne la priorité aux enfants qui n'ont pas encore participé : ${esc(prenom)} sera donc favorisé lors de prochaines activités.</p>
+    <p style="margin:0 0 14px">Pour rappel, la sélection donne la priorité aux enfants qui n'ont pas encore participé à une activité Fri-Time.</p>
     <p style="margin:0 0 6px">Merci pour votre compréhension,<br><strong>Le comité Fri-Time Intyamon</strong></p>
     <p style="font-size:13px;color:#888;margin:20px 0 0;border-top:1px solid #eee;padding-top:12px">Des questions ? <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#0c447c">fritimecommunesintyamon@gmail.com</a></p>
   </div>
