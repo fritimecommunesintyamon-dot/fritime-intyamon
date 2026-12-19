@@ -205,7 +205,12 @@ const FriDB = {
     return await this.query('categories', 'DELETE', null, '?id=eq.'+id);
   },
     async getPrestataires() {
-    const liste = await this.query('prestataires', 'GET', null, '?order=nom');
+        const liste = await this.query('prestataires', 'GET', null, '?order=nom');
+    let manuels = {};
+    try {
+      const r = await this.query('parametres', 'GET', null, '?cle=eq.statuts_prestataires_manuels&select=valeur&limit=1');
+      if (r && r[0] && r[0].valeur) manuels = typeof r[0].valeur === 'string' ? JSON.parse(r[0].valeur) : r[0].valeur;
+    } catch (e) { manuels = {}; }
     // Statut automatique : « à contacter » tant qu'aucune activité n'est liée, « actif » si au moins une activité
     // n'est pas terminée (ni réalisée, ni annulée), « inactif » quand toutes ses activités sont terminées.
     try {
@@ -220,10 +225,25 @@ const FriDB = {
       });
       (liste || []).forEach(function (p) {
         const l = lies[String(p.id)];
-        p.statut = !l ? 'acontacter' : (l.enCours > 0 ? 'actif' : 'inactif');
+                p.statut = !l ? 'acontacter' : (l.enCours > 0 ? 'actif' : 'inactif');
       });
     } catch (e) { /* si les activités sont illisibles, on garde le statut enregistré */ }
+    // Statut choisi à la main : il remplace le statut automatique
+    (liste || []).forEach(function (p) {
+      const m = manuels && manuels[String(p.id)];
+      if (m === 'actif' || m === 'acontacter' || m === 'inactif') { p.statut = m; p.statutManuel = true; }
+    });
     return liste;
+  },
+  // val = 'auto' (retour au statut automatique) ou 'actif' / 'acontacter' / 'inactif'
+  async setStatutManuel(id, val) {
+    const r = await this.query('parametres', 'GET', null, '?cle=eq.statuts_prestataires_manuels&select=id,valeur&limit=1');
+    let m = {};
+    try { if (r && r[0] && r[0].valeur) m = typeof r[0].valeur === 'string' ? JSON.parse(r[0].valeur) : r[0].valeur; } catch (e) { m = {}; }
+    if (val === 'auto') delete m[String(id)]; else m[String(id)] = val;
+    const json = JSON.stringify(m);
+    if (r && r[0] && r[0].id) return await this.query('parametres', 'PATCH', { valeur: json }, '?cle=eq.statuts_prestataires_manuels');
+    return await this.query('parametres', 'POST', { cle: 'statuts_prestataires_manuels', valeur: json }, '');
   },
   async savePrestataire(p) {
     if (p.id) {

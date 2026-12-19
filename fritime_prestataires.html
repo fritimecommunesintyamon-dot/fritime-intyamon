@@ -315,12 +315,13 @@ function doLogout(){
       </select>
     </div>
     <div class="fg"><label class="fl">Statut</label>
-      <div style="font-size:12px;line-height:1.6;background:#f5f5f3;border-radius:8px;padding:8px 10px;color:#555"><strong>Le statut est automatique</strong> : « À contacter » tant qu'aucune activité n'est liée, « Actif » quand une activité liée est en cours (ni réalisée, ni annulée), « Inactif » quand toutes ses activités sont terminées.</div>
-      <select class="fi" id="f-statut" style="display:none">
+      <select class="fi" id="f-statut">
+        <option value="auto">Automatique (recommandé)</option>
         <option value="actif">Actif</option>
         <option value="acontacter">À contacter</option>
         <option value="inactif">Inactif</option>
       </select>
+      <div style="font-size:12px;line-height:1.6;color:#777;margin-top:4px"><strong>Automatique</strong> : « À contacter » sans activité liée, « Actif » si une activité liée est en cours, « Inactif » quand toutes sont terminées. Choisis un statut précis seulement pour forcer cette règle.</div>
     </div>
     <div class="fg"><label class="fl">Catégorie</label>
       <div style="display:flex;gap:6px">
@@ -474,7 +475,7 @@ function render(){
           <div class="card-type">${p.type}</div>
         </div>
         <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
-          <span class="badge badge-${p.statut}">${p.statut==="actif"?"Actif":p.statut==="inactif"?"Inactif":"À contacter"}</span>
+          <span class="badge badge-${p.statut}">${p.statut==="actif"?"Actif":p.statut==="inactif"?"Inactif":"À contacter"}${p.statutManuel?" ✋":""}</span>
           ${p.cat?`<span class="badge badge-cat">${p.cat}</span>`:""}
           ${p.gratuit?`<span class="badge badge-gratuit">Gratuit</span>`:""}
         </div>
@@ -568,7 +569,7 @@ function openCreate(){
   document.getElementById("f-del-btn").style.display="none";
   ["f-nom","f-cp","f-cn","f-email","f-tel","f-url","f-adresse","f-notes","new-act-val"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("f-gratuit").checked=false;
-  document.getElementById("f-statut").value="actif";
+  document.getElementById("f-statut").value="auto";
   document.getElementById("f-type").selectedIndex=0;
   editActs=[];
   FriCats.fillCatSelect("f-cat");FriCats.fillSousCatSelect("f-souscat","");renderActsList();
@@ -583,7 +584,7 @@ function openEdit(id){
   document.getElementById("f-del-btn").style.display="inline-block";
   document.getElementById("f-nom").value=p.nom;
   document.getElementById("f-type").value=p.type;
-  document.getElementById("f-statut").value=p.statut;
+  document.getElementById("f-statut").value=p.statutManuel?p.statut:"auto";
   document.getElementById("f-cp").value=p.cp||"";
   document.getElementById("f-cn").value=p.cn||"";
   document.getElementById("f-email").value=p.email||"";
@@ -602,13 +603,13 @@ function openEdit(id){
 async function savePrest(){
   const nom=document.getElementById("f-nom").value.trim();
   if(!nom){alert("Le nom est obligatoire");return;}
-  const data={nom:nom,type:document.getElementById("f-type").value,statut:document.getElementById("f-statut").value,cat:document.getElementById("f-cat").value,souscat:document.getElementById("f-souscat")?document.getElementById("f-souscat").value:"",cp:document.getElementById("f-cp").value.trim(),cn:document.getElementById("f-cn").value.trim(),email:document.getElementById("f-email").value.trim(),tel:document.getElementById("f-tel").value.trim(),url:document.getElementById("f-url").value.trim(),adresse:document.getElementById("f-adresse").value.trim(),gratuit:document.getElementById("f-gratuit").checked,acts:[...editActs],notes:document.getElementById("f-notes").value.trim()};
+  const data={nom:nom,type:document.getElementById("f-type").value,statut:(document.getElementById("f-statut").value==="auto"?((prestataires.find(function(q){return q.id===editId;})||{}).statut||"acontacter"):document.getElementById("f-statut").value),statutManuel:document.getElementById("f-statut").value!=="auto",cat:document.getElementById("f-cat").value,souscat:document.getElementById("f-souscat")?document.getElementById("f-souscat").value:"",cp:document.getElementById("f-cp").value.trim(),cn:document.getElementById("f-cn").value.trim(),email:document.getElementById("f-email").value.trim(),tel:document.getElementById("f-tel").value.trim(),url:document.getElementById("f-url").value.trim(),adresse:document.getElementById("f-adresse").value.trim(),gratuit:document.getElementById("f-gratuit").checked,acts:[...editActs],notes:document.getElementById("f-notes").value.trim()};
   if(editId&&!confirm('Enregistrer les modifications de ce prestataire ?\n\nLes anciennes informations seront remplacées.'))return;
     if(editId){
       prestataires=prestataires.slice().sort(function(a,b){return (a.nom||"").localeCompare(b.nom||"","fr");}).map(function(p){return p.id===editId?Object.assign({},p,data):p;});
     if(typeof FriDB!=='undefined'){
       try{
-        var res=await FriDB.savePrestataire(Object.assign({id:editId},data));
+        var envoi=Object.assign({id:editId},data);delete envoi.statutManuel;var res=await FriDB.savePrestataire(envoi);await FriDB.setStatutManuel(editId,document.getElementById("f-statut").value);
         console.log("Prestataire modifié Supabase ✓");
       }catch(e){console.warn("Save prestataire:",e);}
     }
@@ -616,8 +617,9 @@ async function savePrest(){
     var newP=Object.assign({id:nid++},data,{evals:[]});
     if(typeof FriDB!=='undefined'){
       try{
-        var res2=await FriDB.quickSave('prestataires',newP);
+        var envoi2=Object.assign({},newP);delete envoi2.statutManuel;var res2=await FriDB.quickSave('prestataires',envoi2);
         if(res2&&res2[0]&&res2[0].id) newP.id=res2[0].id;
+        if(document.getElementById("f-statut").value!=="auto") await FriDB.setStatutManuel(newP.id,document.getElementById("f-statut").value);
       }catch(e){console.warn("Save prestataire:",e);}
     }
     prestataires.push(newP);
@@ -651,7 +653,7 @@ function renderDet(){
       <div>
         <div style="font-size:16px;font-weight:600">${p.nom}</div>
         <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap">
-          <span class="badge badge-${p.statut}">${p.statut==="actif"?"Actif":p.statut==="inactif"?"Inactif":"À contacter"}</span>
+          <span class="badge badge-${p.statut}">${p.statut==="actif"?"Actif":p.statut==="inactif"?"Inactif":"À contacter"}${p.statutManuel?" ✋":""}</span>
           ${p.cat?`<span class="badge badge-cat">${p.cat}</span>`:""}
           <span class="badge" style="background:#f1efea;color:#444">${p.type}</span>
           ${p.gratuit?`<span class="badge badge-gratuit">🆓 Gratuit</span>`:""}
