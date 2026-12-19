@@ -1297,8 +1297,11 @@ async function envoyerConfirmationsActivite(actId){
   if(!confirmes.length){alert("Aucune inscription confirmée.");return;}
   var respNom=act.responsableNom||act.responsable_nom||"";
   if(!respNom){alert("⚠️ Aucun responsable du jour assigné à cette activité.\n\nAssigne un responsable dans le module Activités avant d'envoyer les confirmations.");return;}
-  if(!confirm("Envoyer "+confirmes.length+" mail(s) de confirmation pour : "+act.nom+" ?"))return;
-  var ok=0,erreurs=0;
+  var attenteL=limitePassee(act)?inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="attente";}):[];
+  var msgC="Envoyer "+confirmes.length+" mail(s) de confirmation pour : "+act.nom+" ?";
+  if(attenteL.length)msgC+="\n\nLes "+attenteL.length+" famille(s) en liste d'attente recevront aussi leur mail dans la foulée.";
+  if(!confirm(msgC))return;
+  var ok=0,erreurs=0,okA=0,errA=0;
   var respTelGlobal=act.responsableTel||act.responsable_tel||"";
   if(!respTelGlobal&&(act.responsableId||act.responsable_id)){
     try{var membresCache=await FriDB.getMembres()||[];var respMembre=membresCache.find(function(m){return String(m.id)===String(act.responsableId||act.responsable_id);});if(respMembre)respTelGlobal=respMembre.tel||"";}catch(e){}
@@ -1313,7 +1316,12 @@ async function envoyerConfirmationsActivite(actId){
     if(!parent.email){erreurs++;continue;}
     try{await FriBrevo.sendConfirmationParticipation(enfant,parent,act);ok++;}catch(e){erreurs++;}
   }
-  alert("✓ "+ok+" mail(s) envoyé(s)"+(erreurs?" — "+erreurs+" échec(s)":""));
+  for(var q=0;q<attenteL.length;q++){
+    var enfA=enfants.find(function(e){return String(e.id)===String(attenteL[q].enfantId);});
+    if(!enfA||!enfA.pe){errA++;continue;}
+    try{await FriBrevo.sendListeAttente(enfA,{prenom:enfA.pp||'',nom:enfA.pn||'',email:enfA.pe},act);okA++;}catch(e){errA++;}
+  }
+  alert("✓ "+ok+" confirmation(s) envoyée(s)"+(erreurs?" — "+erreurs+" échec(s)":"")+(attenteL.length?"\n✓ "+okA+" mail(s) liste d'attente envoyé(s)"+(errA?" — "+errA+" échec(s)":""):""));
 }
 
 // ---- Modal sélection auto ----
