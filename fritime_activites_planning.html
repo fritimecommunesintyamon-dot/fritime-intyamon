@@ -893,9 +893,10 @@ function renderGrid(){
     var cardStyle=estPasse?'border-color:#f4c0c0;background:#fff5f5':'';
     return `<div class="card" onclick="openDetail(${a.id})" style="${cardStyle}">
       ${a.image?`<img src="${esc(a.image)}" style="width:100%;height:140px;object-fit:cover;border-radius:8px 8px 0 0;display:block">`:''}
+      ${(function(){var SC={brouillon:['✏️','#6b6b6b'],publie:['📢','#0c447c'],complet:['🔒','#27500a'],realise:['✅','#444'],annule:['❌','#791f1f']}[a.statut]||['•','#444'];
+        return '<div style="display:flex;align-items:center;justify-content:center;gap:.5rem;background:'+SC[1]+';color:#fff;border-radius:8px;padding:.5rem .6rem;margin-bottom:.6rem;font-size:17px;font-weight:800;letter-spacing:.02em;text-transform:uppercase"><span style="font-size:20px">'+SC[0]+'</span>'+libStatut(a.statut)+(a.tMeteo?' 🌧️':'')+'</div>';})()}
       <div class="card-head">
         <div class="card-title">${esc(a.nom)}</div>
-        <span class="card-status badge-${a.statut}">${libStatut(a.statut)}</span>
       </div>
       ${ckCarte(a)}
       ${(function(){var mq=manquantsActivite(a);return mq.length&&a.statut!=='annule'&&a.statut!=='realise'?`<div style="margin:.4rem .75rem 0;padding:.4rem .6rem;background:#fff3cd;border:1px solid #e0a800;border-radius:6px;color:#7a5200;font-size:.78rem;font-weight:600">⚠️ Informations manquantes (${mq.length}) : ${esc(mq.join(', '))}</div>`:'';})()}
@@ -2021,10 +2022,8 @@ function openPlanDetail(id){
   var html=`<div class="plan-detail">
     <div class="pd-header">
       <div class="pd-title">${esc(a.nom)}</div>
-      ${(function(){var SC={brouillon:['✏️','#6b6b6b'],publie:['📢','#0c447c'],complet:['🔒','#27500a'],realise:['✅','#444'],annule:['❌','#791f1f']}[a.statut]||['•','#444'];
-        return '<div style="display:flex;align-items:center;justify-content:center;gap:1rem;background:'+SC[1]+';color:#fff;border-radius:14px;padding:1.3rem 1rem;margin:.5rem 0 .75rem;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.18)"><span style="font-size:52px;line-height:1">'+SC[0]+'</span><div><div style="font-size:13px;text-transform:uppercase;letter-spacing:.12em;opacity:.85;font-weight:600">Statut actuel</div><div style="font-size:36px;font-weight:900;line-height:1.15">'+libStatut(a.statut)+(a.tMeteo?' 🌧️':'')+'</div></div></div>';})()}
       <div class="pd-meta">
-        <span class="pd-badge ${isArch?'arch':'enc'}">${isArch?'Archive':'En cours'}</span>
+        <span class="pd-badge ${isArch?'arch':'enc'}">${a.statut}</span>
         ${a.categorie?`<span class="pd-badge cat">${esc(a.categorie)}</span>`:''}
       </div>
     </div>
