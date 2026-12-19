@@ -490,6 +490,22 @@ function progCls(p){if(p>=100)return "prog-red";if(p>=75)return "prog-amber";ret
 
 let entrees=[];
 let depenses=[];
+// Dépenses automatiques : coûts d'activités pris en charge par le Comité FriTime uniquement
+function depAuto(){
+  return (typeof activites!=="undefined"?activites:[]).filter(function(a){
+    var f=String(a.coutFacture||'');
+    return Number(a.cout)>0&&(f==='comite'||f==='commune')&&a.statut!=='annule'&&a.statut!=='brouillon';
+  }).map(function(a){
+    var an=a.annee||(a.date?String(a.date).slice(0,4):'');
+    return {id:'auto-'+a.id,auto:true,desc:'Coût activité : '+a.nom,activite:a.nom,annee:an,date_mouvement:a.date||null,
+      prevu:Number(a.cout),reel:0,realise:0,facture:'commune',type:'global'};
+  });
+}
+function depAll(){
+  // évite le doublon si une dépense manuelle existe déjà pour la même activité
+  var manuelles=depenses||[];
+  return manuelles.concat(depAuto().filter(function(x){return !manuelles.some(function(d){return d.activite===x.activite&&normAn(d.annee)===normAn(x.annee);});}));
+}
 let nEntree=5,nDepense=6,editEntreeId=null,editDepenseId=null;
 
 function libelleAnnee(v){var a=normAn(v);return a?"Année civile "+a+" (du 01.01."+a+" au 31.12."+a+")":String(v);}
@@ -536,7 +552,7 @@ function renderAll(){
 // Solde d'une année seule : entrées reçues - dépenses (réalisé, sinon réel)
 function soldeAnnee(a){
   const E=entrees.filter(e=>memeAnnee(e,a));
-  const D=depenses.filter(d=>memeAnnee(d,a));
+  const D=depAll().filter(d=>memeAnnee(d,a));
   return E.reduce((s,e)=>s+(e.recu||0),0)-D.reduce((s,d)=>s+(d.realise||d.reel||0),0);
 }
 // Report : l'argent reste dans la caisse, on additionne le solde de toutes les années précédentes
@@ -553,7 +569,7 @@ function renderGlobal(){
   const annee=getAnnee();
   const report=reportAvant(annee);
   const E=entrees.filter(e=>memeAnnee(e,annee));
-  const D=depenses.filter(d=>memeAnnee(d,annee));
+  const D=depAll().filter(d=>memeAnnee(d,annee));
   const totalEntreesPrevu=E.reduce((s,e)=>s+(e.prevu||0),0);
   const totalEntreesRecu=E.reduce((s,e)=>s+(e.recu||0),0);
   const totalDepPrevu=D.reduce((s,d)=>s+(d.prevu||0),0);
@@ -619,7 +635,7 @@ function renderGlobal(){
 
 function renderActivites(){
   const annee=getAnnee();
-  const D=depenses.filter(d=>memeAnnee(d,annee)&&d.activite);
+  const D=depAll().filter(d=>memeAnnee(d,annee)&&d.activite);
   const acts=[...new Set(D.map(d=>d.activite))];
   const tbody=document.getElementById("act-tbody");
   if(!acts.length){tbody.innerHTML=`<tr><td colspan="7" style="text-align:center;padding:2rem;color:#888">Aucune dépense liée à une activité pour cette année.</td></tr>`;return;}
@@ -670,7 +686,7 @@ function renderEntrees(){
 
 function renderDepenses(){
   const annee=getAnnee();
-  const D=depenses.filter(d=>memeAnnee(d,annee));
+  const D=depAll().filter(d=>memeAnnee(d,annee));
   const tbody=document.getElementById("dep-tbody");
   if(!D.length){tbody.innerHTML=`<tr><td colspan="8" style="text-align:center;padding:2rem;color:#888">Aucune dépense pour cette année. Clique sur « + Ajouter une dépense » pour commencer.</td></tr>`;return;}
   const rows=D.map(d=>`<tr>
@@ -681,7 +697,7 @@ function renderDepenses(){
     <td class="right">${chf(d.reel)}</td>
     <td class="right ${d.realise>0?"amount-out":""}">${chf(d.realise)}</td>
     <td><span class="badge badge-${d.facture}">${d.facture==="commune"?"Commune":d.facture==="familles"?"Familles":"Mixte"}</span></td>
-    <td style="display:flex;gap:6px"><button class="btn btn-sm" onclick="openDepenseEdit(${d.id})">Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDeleteDepense(${d.id})">Supprimer</button></td>
+    <td style="display:flex;gap:6px">${d.auto?'<span style="font-size:11px;color:#888">🔗 Automatique<br>(coût de l\'activité)</span>':`<button class="btn btn-sm" onclick="openDepenseEdit(${d.id})">Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDeleteDepense(${d.id})">Supprimer</button>`}</td>
   </tr>`).join("");
   const totP=D.reduce((s,d)=>s+(d.prevu||0),0);
   const totR=D.reduce((s,d)=>s+(d.reel||0),0);
