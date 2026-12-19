@@ -32,6 +32,10 @@ const FriBrevo = {
       try {
         const inscriptionUrl = campaign._inscriptionLink || 'https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html';
         const messageEcole = campaign._messageEcole || '';
+        const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+        const segs = messageEcole.split(/\n?-{10,}\n?/).map(x=>x.trim()).filter(Boolean);
+        const partEcole = esc(segs.length>1 ? segs[0] : "Madame, Monsieur,\n\nNous vous remercions de bien vouloir transmettre le message ci-dessous aux familles de vos élèves.\n\nLe comité Fri-Time Intyamon");
+        const partParents = (segs.length>1 ? segs.slice(1).join('\n\n') : segs[0]||'').split(/(https?:\/\/[^\s<]+)/).map((x,n)=> n%2 ? '<a href="'+esc(x)+'" style="color:#1a4a7a">'+esc(x)+'</a>' : esc(x)).join('');
         const html = `
           <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#1a1a1a">
             <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center">
@@ -41,21 +45,13 @@ const FriBrevo = {
             <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.75;font-size:14px">
               <div style="background:#f0f7ff;border:1px solid #b8d4f0;border-radius:8px;padding:16px 20px;margin:0 0 24px">
                 <p style="margin:0 0 6px;font-weight:600;font-size:13px;color:#1a4a7a">📢 À l'attention de l'administration scolaire</p>
-                <p style="margin:0 0 8px;font-size:13px;color:#1a4a7a">Madame, Monsieur,</p>
-                <p style="margin:0 0 8px;font-size:13px;color:#1a4a7a">Le comité Fri-Time Intyamon vous adresse ses cordiales salutations et vous remercie chaleureusement pour votre précieuse collaboration.</p>
-                <p style="margin:0 0 8px;font-size:13px;color:#1a4a7a">Nous nous permettons de vous solliciter afin de bien vouloir transmettre le message ci-dessous aux familles de vos élèves, par le biais de votre canal de communication habituel (Klapp ou autre).</p>
-                <p style="margin:0;font-size:13px;color:#1a4a7a">En vous remerciant par avance de votre aide, nous vous adressons nos meilleures salutations.<br><em>Le comité Fri-Time Intyamon</em></p>
-                ${messageEcole ? '<hr style="border:none;border-top:1px solid #b8d4f0;margin:12px 0"/><div style="margin:0;font-size:13px;color:#1a4a7a;white-space:pre-line">'+messageEcole.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>' : ''}
+                <div style="margin:0;font-size:13px;color:#1a4a7a;white-space:pre-line">${partEcole}</div>
               </div>
-              <div style="text-align:center;margin:20px 0 8px">
-                <a href="${inscriptionUrl}" style="background:#1a1a1a;color:#fff;padding:11px 24px;border-radius:6px;text-decoration:none;font-weight:600;font-size:14px;display:inline-block">→ Accéder au formulaire d'inscription</a>
-              </div>
-              <p style="margin:8px 0 24px;font-size:12px;color:#888;text-align:center">Lien du formulaire : <a href="${inscriptionUrl}" style="color:#555">${inscriptionUrl}</a></p>
-              <p style="margin:0 0 24px;font-size:13px;color:#444">Contact : <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#1a1a1a">fritimecommunesintyamon@gmail.com</a> · 079 793 76 42</p>
-
+              <p style="margin:0 0 8px;font-weight:600;font-size:13px;color:#555">Message à transmettre aux familles :</p>
+              <div style="border:1px solid #ddd;border-radius:8px;padding:16px 20px;margin:0 0 24px;font-size:14px;color:#1a1a1a;white-space:pre-line">${partParents}</div>
               <div style="border-top:1px solid #eee;padding-top:14px;font-size:12px;color:#aaa;text-align:center">
                 Fri-Time Intyamon<br>
-                <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#aaa">fritimecommunesintyamon@gmail.com</a> · 079 793 76 42
+                <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#aaa">fritimecommunesintyamon@gmail.com</a>
               </div>
             </div>
           </div>`;
