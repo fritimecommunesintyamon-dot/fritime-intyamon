@@ -670,7 +670,7 @@ textarea{resize:vertical;min-height:80px}
 <div class="overlay" id="mChecklist">
   <div class="modal" style="max-width:560px">
     <div class="modal-title">
-      <span id="mChecklistTitle">Checklist</span>
+      <span id="mChecklistTitle">Checklist pour préparation de l'activité</span>
       <button class="btn btn-outline btn-sm" onclick="closeOverlay('mChecklist')">✕</button>
     </div>
     <div class="modal-body" id="mChecklistBody"></div>
@@ -1861,7 +1861,7 @@ async function saveChecklistTemplate(){
 
 function openChecklist(id){
   var a=activites.find(x=>x.id===id);
-  document.getElementById('mChecklistTitle').textContent='Checklist – '+(a?a.nom:'');
+  document.getElementById('mChecklistTitle').textContent='Checklist pour préparation de l\'activité – '+(a?a.nom:'');
   var saved={};
   try{saved=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
   var html='';
