@@ -145,6 +145,7 @@
     ['Marche à suivre : lancer un calendrier','📖',A,['campagnes'],'Guide pas à pas : activités, calendrier, envoi à l\'école, sélection, confirmations.','marche suivre guide calendrier lancer étapes inscriptions aide tutoriel','#btn-marche','Clique sur ce bouton pour ouvrir le guide.'],
     ['Ajouter un document','📁','fritime_documents.html',[],'Documents du comité rangés par catégorie.','document fichier ajouter classeur','[onclick="openAddDoc()"]',''],
     ['Archives des documents','🗄️','fritime_documents.html',[],'Documents archivés, toujours accessibles.','archive archives document archiver ancien','[onclick="selectCat(\'archives\')"]',''],
+    ['Exemples de mails','📧','fritime_exemples_mails.html',[],'Aperçu de chaque type de mail envoyé aux familles et à l\'école.','mail mails exemple exemples aperçu apercu email confirmation liste attente école ecole suspension modèle texte','',''],
     ['Archiver un document','🗄️','fritime_documents.html',[],'Bouton « Archiver » dans la fiche d\'un document.','archiver archive document ranger','#d-arch-btn','Ouvre d\'abord un document : le bouton Archiver clignotera.'],
     ['Déclarer un incident','⚠️','fritime_incidents.html',[],'Bouton « + Nouveau rapport » pour un accident ou incident.','incident accident rapport blessure probleme declarer','[onclick="openCreate()"]',''],
     ['Urgences','🚨','fritime_urgences.html',[],'Numéros d\'urgence ; bouton pour ajouter un numéro.','urgence secours ambulance 144 117 118 police pompier numero','#btn-add-contact',''],

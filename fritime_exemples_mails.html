@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fri-Time Intyamon — Exemples de mails</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px}
+.top{background:#1a1a1a;color:#fff;padding:0 1.25rem;height:48px;display:flex;align-items:center;gap:1rem}
+.top a{color:#fff;text-decoration:none;font-size:13px}
+.wrap{display:flex;gap:1rem;max-width:1200px;margin:0 auto;padding:1rem;align-items:flex-start}
+.list{width:300px;flex-shrink:0;background:#fff;border:1px solid #eee;border-radius:12px;padding:8px;position:sticky;top:12px}
+.item{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:9px 10px;cursor:pointer;font-family:inherit;font-size:13px;color:#333}
+.item:hover{background:#f5f5f3}
+.item.on{background:#1a1a1a;color:#fff}
+.item small{display:block;opacity:.65;font-size:11px;margin-top:2px}
+.main{flex:1;min-width:0}
+.info{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px 16px;margin-bottom:10px;font-size:13px;line-height:1.6}
+.info b{display:block;font-size:15px;margin-bottom:2px}
+iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;background:#fff}
+.note{font-size:12px;color:#888;margin-top:8px}
+@media(max-width:800px){.wrap{flex-direction:column}.list{width:100%;position:static}}
+</style>
+<script src="fritime_auth.js"></script>
+</head>
+<body>
+<div class="top"><a href="fritime_dashboard.html">← Retour à l'application</a><span style="opacity:.6">|</span><strong>📧 Exemples de mails</strong></div>
+<div class="wrap">
+  <div class="list" id="list"></div>
+  <div class="main">
+    <div class="info" id="info"></div>
+    <iframe id="pv" title="Aperçu du mail"></iframe>
+    <div class="note">Aperçus générés avec des données d'exemple (Léa Dupont, « Initiation aux premiers secours »). Ils utilisent les textes actuels de l'application : aucun mail n'est envoyé.</div>
+  </div>
+</div>
+<script src="fritime_brevo.js"></script>
+<script>
+(function(){
+  var enf={prenom:'Léa',nom:'Dupont',id:1,photo_accord:true,urg_nom:'Paul Dupont',urg_tel:'079 222 33 44'};
+  var par={prenom:'Marie',nom:'Dupont',email:'marie@exemple.ch',tel:'079 000 00 00'};
+  var act={nom:'Initiation aux premiers secours',date:'2027-02-14',heureDebut:'14:00',heureFin:'16:30',lieu:'Salle polyvalente, Albeuve',responsableNom:'Jean Martin',responsableTel:'079 111 22 33',coutType:0,desc:"Les gestes qui sauvent, en s'amusant.",tMeteo:false,prestNom:'Croix-Rouge'};
+  var camp={titre:"Calendrier d'activités Fri-Time Intyamon 2027",_inscriptionLink:'https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id=00',
+    _messageEcole:"Bonjour,\n\nNous avons le plaisir de vous transmettre le lien vers notre formulaire d'inscription aux activités Fri-Time Intyamon.\nNous vous serions reconnaissants de bien vouloir diffuser le message ci-dessous aux familles du cercle scolaire de l'Intyamon, via le canal de communication le plus adapté.\n\nEn vous remerciant chaleureusement pour votre collaboration et votre aide,\nLe comité Fri-Time Intyamon\n\n**Titre du communiqué :**\nCalendrier d'activités Fri-Time Intyamon 2027\n\n----------------------------------------\n\nChers parents,\nLes inscriptions aux activités Fri-Time sont ouvertes !\n\n**Qu'est-ce que Fri-Time ?**\nC'est un projet cantonal, arrivé dans la vallée de l'Intyamon en 2026, qui propose des activités extra-scolaires aux enfants scolarisés.\n\n⚠️ Important\n* La confirmation d'inscription ne garantit pas la participation.\n* Une sélection automatique donne une chance égale à tous les enfants.\n\n**Pour inscrire votre enfant, rendez-vous ici :**\nhttps://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id=00\n\nLe comité Fri-Time Intyamon\n\n----------------------------------------"};
+  var TYPES=[
+    {t:"Calendrier envoyé à l'école",q:"Quand tu cliques sur « Envoyer à l'école » ou « Tester » dans Activités, onglet Calendrier d'inscriptions.",s:'sendCampagne',a:[camp,[{email:'ecole@exemple.ch'}]]},
+    {t:"Confirmation de participation",q:"Aux parents d'un enfant retenu, quand tu cliques sur « Envoyer les confirmations » dans Inscriptions.",s:'sendConfirmationParticipation',a:[enf,par,act]},
+    {t:"Liste d'attente",q:"Aux parents des enfants non retenus, bouton « Informer les familles en attente » (onglet Liste d'attente), après la sélection.",s:'sendListeAttente',a:[enf,par,act]},
+    {t:"Changement de responsable",q:"Quand le responsable du jour d'une activité change et que tu préviens les familles.",s:'sendChangementResponsable',a:[enf,par,act,'Jean est remplacé suite à un empêchement.']},
+    {t:"Suspension : absence non justifiée",q:"Quand un enfant est suspendu après une absence non signalée.",s:'sendNotificationBannissement',a:[enf,par,'Absence non signalée',true]},
+    {t:"Suspension de participation",q:"Quand un enfant est suspendu pour un autre motif.",s:'sendNotificationBannissement',a:[enf,par,'Comportement',false]}
+  ];
+  var cache={};
+  var orig=FriBrevo.sendEmail;
+  function render(i){
+    var T=TYPES[i];
+    [].forEach.call(document.querySelectorAll('.item'),function(b,k){b.classList.toggle('on',k===i);});
+    document.getElementById('info').innerHTML='<b>'+T.t+'</b>'+T.q;
+    var fr=document.getElementById('pv');
+    if(cache[i]){fr.srcdoc=cache[i];return;}
+    fr.srcdoc='<p style="font-family:system-ui;padding:20px;color:#888">Chargement…</p>';
+    var got=null;
+    FriBrevo.sendEmail=async function(to,subject,html){got={subject:subject,html:html};return {};};
+    FriBrevo[T.s].apply(FriBrevo,T.a).then(function(){
+      FriBrevo.sendEmail=orig;
+      cache[i]='<div style="font:12px system-ui;color:#666;padding:8px 12px;background:#f5f5f3;border-bottom:1px solid #eee">Objet : '+String(got.subject).replace(/</g,'&lt;')+'</div>'+got.html;
+      render(i);
+    }).catch(function(e){FriBrevo.sendEmail=orig;fr.srcdoc='<p style="font-family:system-ui;padding:20px;color:#c0392b">Aperçu indisponible : '+String(e.message).replace(/</g,'&lt;')+'</p>';});
+  }
+  document.getElementById('list').innerHTML=TYPES.map(function(T,i){return '<button class="item" onclick="window.__pvShow('+i+')">'+T.t+'<small>'+T.q.split(',')[0].slice(0,60)+'</small></button>';}).join('');
+  window.__pvShow=render;
+  render(0);
+})();
+</script>
+</body>
+</html>
