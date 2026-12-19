@@ -1305,7 +1305,7 @@ function limiteAct(a){
     var ids=c.activites;
     if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
     if(!Array.isArray(ids))return;
-    var dl=c.deadline||c.dateLimite;
+    var dl=null;
     if(dl&&ids.some(function(x){return String(x)===String(a.id);})&&String(dl).slice(0,10)>best)best=String(dl).slice(0,10);
   });
   return best;
