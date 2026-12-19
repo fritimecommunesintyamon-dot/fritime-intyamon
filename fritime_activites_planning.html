@@ -1162,7 +1162,7 @@ function ckCarte(a){
   var tot=0,ok=0;
   CHECKLIST.forEach(function(g){g.items.forEach(function(it,i){tot++;if(saved['ck-'+a.id+'-'+g.group.replace(/\s/g,'')+'-'+i])ok++;});});
   var fini=tot>0&&ok===tot;
-  var col=fini?'#3f7d20':'#c77700',bg=fini?'#eaf3de':'#fff3e0';
+  var col='#1d5fa8',bg='#e6f0fb';
   return '<div style="margin:0 0 .5rem"><button type="button" class="btn btn-outline btn-sm" title="Étapes à faire avant, pendant et après l\'activité" onclick="event.stopPropagation();openChecklist('+a.id+')" style="background:'+bg+';border-color:'+col+';color:'+col+';font-weight:600">'+(fini?'✅':'📋')+' Checklist pour préparation de l\'activité'+(tot?' : '+ok+'/'+tot+' étapes faites':'')+'</button></div>';
 }
 function telMembre(nom){
