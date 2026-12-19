@@ -491,20 +491,30 @@ function progCls(p){if(p>=100)return "prog-red";if(p>=75)return "prog-amber";ret
 let entrees=[];
 let depenses=[];
 // Dépenses automatiques : coûts d'activités pris en charge par le Comité FriTime uniquement
+var fraisActs={};
 function depAuto(){
-  return (typeof activites!=="undefined"?activites:[]).filter(function(a){
-    var f=String(a.coutFacture||'');
-    return Number(a.cout)>0&&(f==='comite'||f==='commune')&&a.statut!=='annule'&&a.statut!=='brouillon';
-  }).map(function(a){
+  var acts=(typeof activites!=="undefined"?activites:[]);
+  var out=[];
+  acts.forEach(function(a){
+    if(a.statut==='annule'||a.statut==='brouillon')return;
     var an=a.annee||(a.date?String(a.date).slice(0,4):'');
-    return {id:'auto-'+a.id,auto:true,desc:'Coût activité : '+a.nom,activite:a.nom,annee:an,date_mouvement:a.date||null,
-      prevu:Number(a.cout),reel:0,realise:0,facture:'commune',type:'global'};
+    var l=fraisActs[a.id];
+    if(!(l&&l.length)){
+      var f=String(a.coutFacture||'');
+      l=(Number(a.cout)>0&&(f==='comite'||f==='commune'))?[{lib:"Coût de l'activité",montant:Number(a.cout),par:'comite'}]:[];
+    }
+    l.forEach(function(x,i){
+      if(x.par!=='comite'||!(Number(x.montant)>0))return;
+      out.push({id:'auto-'+a.id+'-'+i,auto:true,desc:'Frais activité : '+(x.lib||'Frais')+' ('+a.nom+')',activite:a.nom,annee:an,date_mouvement:a.date||null,
+        prevu:Number(x.montant),reel:0,realise:0,facture:'commune',type:'global'});
+    });
   });
+  return out;
 }
 function depAll(){
   // évite le doublon si une dépense manuelle existe déjà pour la même activité
   var manuelles=depenses||[];
-  return manuelles.concat(depAuto().filter(function(x){return !manuelles.some(function(d){return d.activite===x.activite&&normAn(d.annee)===normAn(x.annee);});}));
+  return manuelles.concat(depAuto().filter(function(x){return true;}));
 }
 let nEntree=5,nDepense=6,editEntreeId=null,editDepenseId=null;
 
@@ -919,6 +929,7 @@ async function loadBudgetDB(){
   while(typeof FriDB==='undefined'&&a<30){await new Promise(function(r){setTimeout(r,100);});a++;}
   if(typeof FriDB==='undefined') return;
   try{
+    try{var rf=await FriDB.query('parametres','GET',null,'?cle=eq.activites_frais&select=valeur&limit=1');if(rf&&rf[0]&&rf[0].valeur){var vf=rf[0].valeur;vf=typeof vf==='string'?JSON.parse(vf):vf;if(vf&&typeof vf==='object')fraisActs=vf;}}catch(e){}
     var db_acts = await FriDB.getActivites();
     if(db_acts && db_acts.length) activites = db_acts;
     var db_entrees = await FriDB.getEntrees();

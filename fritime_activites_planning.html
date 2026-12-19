@@ -545,16 +545,13 @@ textarea{resize:vertical;min-height:80px}
       </div>
       <div class="fg">
         <div class="sec"><label>Nb places max</label><input type="number" id="f-places" placeholder="0 = illimité"></div>
-        <div class="sec"><label>Coût de l'activité (CHF)</label><input type="number" id="f-cout" placeholder="0"></div>
       </div>
-      <div class="sec"><label>Pris en charge par</label>
-        <select id="f-cout-facture" onchange="onCoutFactureChange()">
-          <option value="comite">Comité FriTime</option>
-          <option value="prestataire">Le prestataire</option>
-          <option value="autre">Autres</option>
-        </select>
-        <input id="f-cout-facture-autre" placeholder="Par qui ? (ex. commune, association, sponsor…)" style="display:none;margin-top:4px">
-        <div style="font-size:.75rem;color:#888;margin-top:3px">Seuls les coûts pris en charge par le Comité FriTime apparaissent dans le budget.</div>
+      <div class="sec"><label>Frais de l'activité</label>
+        <div style="font-size:.75rem;color:#888;margin-bottom:4px">Un frais par ligne (ex. matériel, logistique, intervenant) avec qui le prend en charge. Seuls les frais « Comité FriTime » vont dans le budget.</div>
+        <div id="frais-list"></div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addFrais()">+ Ajouter un frais</button>
+        <div style="font-size:.8rem;margin-top:5px">Total : <strong id="frais-total">0.00</strong> CHF · dont Comité FriTime : <strong id="frais-comite">0.00</strong> CHF</div>
+        <input type="hidden" id="f-cout">
       </div>
       <div class="sec"><label>Participation enfants (CHF)</label><input type="number" id="f-cout-participant" placeholder="0 = gratuit"></div>
       <div class="sec"><label>Prestataire</label>
@@ -942,13 +939,7 @@ function openCreate(editing){
       document.getElementById('f-lien').value='';
       document.getElementById('f-photo').value=a.image||'';
       document.getElementById('f-places').value=a.places||'';
-      document.getElementById('f-cout').value=a.cout||'';
-      var cfVal=a.coutFacture||'comite';
-      if(cfVal==='commune')cfVal='comite';
-      if(cfVal==='association')cfVal='Association';
-      var cfPredefined=['comite','prestataire','autre'];
-      if(cfVal&&!cfPredefined.includes(cfVal)){document.getElementById('f-cout-facture').value='autre';document.getElementById('f-cout-facture-autre').value=cfVal;document.getElementById('f-cout-facture-autre').style.display='block';}
-      else{document.getElementById('f-cout-facture').value=cfVal;document.getElementById('f-cout-facture-autre').value='';document.getElementById('f-cout-facture-autre').style.display='none';}
+      renderFrais(fraisDe(a));
       document.getElementById('f-cout-participant').value=a.coutType||'';
       document.getElementById('f-age-min').value=a.ageMin||'';
       document.getElementById('f-age-max').value=a.ageMax||'';
@@ -984,10 +975,7 @@ function openCreate(editing){
     document.getElementById('f-photo').value='';
     document.getElementById('f-photo-upload-status').textContent='';
     document.getElementById('f-places').value='';
-    document.getElementById('f-cout').value='';
-    document.getElementById('f-cout-facture').value='comite';
-    document.getElementById('f-cout-facture-autre').value='';
-    document.getElementById('f-cout-facture-autre').style.display='none';
+    renderFrais([]);
     document.getElementById('f-cout-participant').value='';
     document.getElementById('f-age-min').value='';
     document.getElementById('f-age-max').value='';
@@ -1054,11 +1042,68 @@ async function confirmerAddPrest(){
   }
 }
 
-function onCoutFactureChange(){
-  var v=document.getElementById('f-cout-facture').value;
-  var inp=document.getElementById('f-cout-facture-autre');
-  inp.style.display=(v==='autre')?'block':'none';
-  if(v!=='autre')inp.value='';
+var fraisActs={};
+function normPar(v){v=String(v||'comite');if(v==='commune'||v==='comite')return{par:'comite',autre:''};if(v==='prestataire')return{par:'prestataire',autre:''};if(v==='autre')return{par:'autre',autre:''};if(v==='association')return{par:'autre',autre:'Association'};return{par:'autre',autre:v};}
+async function chargerFrais(){
+  try{var r=await FriDB.query('parametres','GET',null,'?cle=eq.activites_frais&select=valeur&limit=1');
+    if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'&&!Array.isArray(v))fraisActs=v;}}catch(e){console.warn('frais:',e);}
+}
+function fraisDe(a){
+  var l=fraisActs[a.id];
+  if(l&&l.length)return l;
+  if(Number(a.cout)>0){var n=normPar(a.coutFacture||a.cout_facture);return[{lib:"Coût de l'activité",montant:Number(a.cout),par:n.par,autre:n.autre}];}
+  return[];
+}
+function libFrais(f){return f.par==='comite'?'Comité FriTime':f.par==='prestataire'?'Le prestataire':(f.autre||'Autres');}
+function fraisHtml(a){
+  var l=fraisDe(a);if(!l.length)return '';
+  var tot=l.reduce(function(s,f){return s+(Number(f.montant)||0);},0);
+  return l.map(function(f){return esc((f.lib||'Frais')+' : '+(Number(f.montant)||0)+' CHF · '+libFrais(f));}).join('<br>')+(l.length>1?'<br><strong>Total : '+tot+' CHF</strong>':'');
+}
+function addFrais(f){
+  f=f||{lib:'',montant:'',par:'comite',autre:''};
+  var d=document.createElement('div');d.className='frais-row';d.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;align-items:center';
+  d.innerHTML='<input class="fr-lib" placeholder="Libellé (ex. matériel)" style="flex:2;min-width:110px">'+
+    '<input class="fr-mt" type="number" min="0" step="0.05" placeholder="CHF" style="flex:1;min-width:70px">'+
+    '<select class="fr-par" style="flex:2;min-width:120px"><option value="comite">Comité FriTime</option><option value="prestataire">Le prestataire</option><option value="autre">Autres</option></select>'+
+    '<input class="fr-autre" placeholder="Par qui ?" style="flex:2;min-width:100px;display:none">'+
+    '<button type="button" class="btn btn-sm btn-danger" title="Retirer ce frais">✕</button>';
+  d.querySelector('.fr-lib').value=f.lib||'';
+  d.querySelector('.fr-mt').value=(f.montant===''||f.montant==null)?'':f.montant;
+  d.querySelector('.fr-par').value=f.par||'comite';
+  d.querySelector('.fr-autre').value=f.autre||'';
+  function maj(){d.querySelector('.fr-autre').style.display=d.querySelector('.fr-par').value==='autre'?'block':'none';majTotalFrais();}
+  d.querySelector('.fr-par').onchange=maj;d.querySelector('.fr-mt').oninput=majTotalFrais;
+  d.querySelector('button').onclick=function(){d.remove();majTotalFrais();};
+  document.getElementById('frais-list').appendChild(d);maj();
+}
+function renderFrais(l){document.getElementById('frais-list').innerHTML='';(l||[]).forEach(addFrais);majTotalFrais();}
+function lireFrais(){
+  var out=[];
+  document.querySelectorAll('#frais-list .frais-row').forEach(function(d){
+    var m=parseFloat(d.querySelector('.fr-mt').value)||0,lib=d.querySelector('.fr-lib').value.trim(),par=d.querySelector('.fr-par').value;
+    if(!m&&!lib)return;
+    out.push({lib:lib||'Frais',montant:m,par:par,autre:par==='autre'?d.querySelector('.fr-autre').value.trim():''});
+  });
+  return out;
+}
+function majTotalFrais(){
+  var l=lireFrais(),t=0,c=0;
+  l.forEach(function(f){t+=f.montant;if(f.par==='comite')c+=f.montant;});
+  document.getElementById('frais-total').textContent=t.toFixed(2);
+  document.getElementById('frais-comite').textContent=c.toFixed(2);
+  document.getElementById('f-cout').value=t||'';
+}
+async function sauverFrais(id,l){
+  if(l.length)fraisActs[id]=l;else delete fraisActs[id];
+  try{
+    var r=await FriDB.query('parametres','GET',null,'?cle=eq.activites_frais&select=valeur&limit=1');
+    var cur={};if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'&&!Array.isArray(v))cur=v;}
+    if(l.length)cur[id]=l;else delete cur[id];
+    var json=JSON.stringify(cur);
+    if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.activites_frais');
+    else await FriDB.query('parametres','POST',{cle:'activites_frais',valeur:json},'');
+  }catch(e){console.warn('sauverFrais:',e);}
 }
 
 function fillRespSelect(){
@@ -1178,7 +1223,7 @@ async function saveActivite(){
   var lieu=document.getElementById('f-lieu').value.trim();
   var cat=document.getElementById('f-cat').value;
   var places=document.getElementById('f-places').value;
-  var cout=document.getElementById('f-cout').value;
+  majTotalFrais();var cout=document.getElementById('f-cout').value;var lignesFrais=lireFrais();
   var coutParticipant=document.getElementById('f-cout-participant').value;
   var resp=document.getElementById('f-resp').value.trim();
   var ageMin=document.getElementById('f-age-min').value;
@@ -1212,7 +1257,7 @@ async function saveActivite(){
     statut:_currentStatut,
     t_meteo:_tMeteo,
     cout:document.getElementById('f-cout').value?parseFloat(document.getElementById('f-cout').value)||null:null,
-    cout_facture:(function(){var v=document.getElementById('f-cout-facture').value;if(v==='autre'){var a2=document.getElementById('f-cout-facture-autre').value.trim();return a2||'autre';}return v||'comite';})(),
+    cout_facture:(function(){var l=lireFrais();if(!l.length)return 'comite';var p=l.map(function(f){return f.par;}).filter(function(v,i,r){return r.indexOf(v)===i;});return p.length>1?'mixte':p[0];})(),
     cout_type:document.getElementById('f-cout-participant').value?parseFloat(document.getElementById('f-cout-participant').value)||null:null,
     responsable_nom:document.getElementById('f-resp').value.trim()||null,
     responsable_tel:document.getElementById('f-resp-tel').value.trim()||null,
@@ -1242,6 +1287,8 @@ async function saveActivite(){
     if(!actEditId){data.id=nextId++;activites.push(data);}
     else{var idx=activites.findIndex(function(a){return a.id===actEditId;});if(idx>=0)activites[idx]=Object.assign({},activites[idx],data);}
   }
+  var idFrais=actEditId||(activites.length?activites[activites.length-1].id:null);
+  if(idFrais!=null)await sauverFrais(idFrais,lignesFrais);
   closeCreate();
 }
 
@@ -1300,7 +1347,7 @@ async function openDetail(id){
       ${(a.ageMin||a.ageMax)?`<div class="dl">Tranche d'âge</div><div class="dv">${a.ageMin||'?'} – ${a.ageMax||'?'} ans</div>`:''}
       ${prest?`<div class="dl">Prestataire</div><div class="dv">${esc(prest.nom)}</div>`:''}
       <div class="dl">Responsable</div><div class="dv">${a.responsable_nom?respAff(a):'—'} <button class="btn btn-outline btn-sm" style="margin-left:.5rem" onclick="openModifResponsable(${id})">Modifier</button></div>
-      ${a.cout!=null?`<div class="dl">Coût</div><div class="dv">${a.cout} CHF${a.coutFacture?' · pris en charge par : '+esc(libPEC(a.coutFacture)):''}</div>`:''}
+      ${fraisHtml(a)?`<div class="dl">Frais</div><div class="dv">${fraisHtml(a)}</div>`:''}
       ${a.coutType!=null?`<div class="dl">Participation enfants</div><div class="dv">${a.coutType===0?'Gratuit':a.coutType+' CHF/enfant'}</div>`:''}
       <div class="dl">Inscriptions</div><div class="dv">${insc.length}</div>
       ${a.desc?`<div class="dl">Description</div><div class="dv">${esc(a.desc)}</div>`:''}
@@ -1904,7 +1951,7 @@ function openPlanDetail(id){
         ${a.lieu?`<div class="pd-field"><div class="pd-label">Lieu</div><div class="pd-val">${esc(a.lieu)}</div></div>`:''}
         ${a.responsable_nom?`<div class="pd-field"><div class="pd-label">Responsable</div><div class="pd-val">${respAff(a)}</div></div>`:''}
         ${(a.ageMin||a.ageMax)?`<div class="pd-field"><div class="pd-label">Tranche d'âge</div><div class="pd-val">${a.ageMin||'?'} – ${a.ageMax||'?'} ans</div></div>`:''}
-        ${(a.cout!=null)?`<div class="pd-field"><div class="pd-label">Coût</div><div class="pd-val">${a.cout} CHF${(a.coutFacture||a.cout_facture)?' · pris en charge par : '+esc(libPEC(a.coutFacture||a.cout_facture)):''}</div></div>`:''}
+        ${fraisHtml(a)?`<div class="pd-field"><div class="pd-label">Frais</div><div class="pd-val">${fraisHtml(a)}</div></div>`:''}
         ${(a.coutType!=null)?`<div class="pd-field"><div class="pd-label">Participation enfants</div><div class="pd-val">${a.coutType===0?'Gratuit':a.coutType+' CHF/enfant'}</div></div>`:''}
         <div class="pd-field"><div class="pd-label">Inscriptions</div><div class="pd-val">${insc.length}</div></div>
       </div>
@@ -1998,6 +2045,7 @@ async function loadAllData(){
   while(typeof FriDB==='undefined'&&attempts<30){await new Promise(function(r){setTimeout(r,100);});attempts++;}
   if(typeof FriDB==='undefined'){console.warn('FriDB non disponible');return;}
   try {
+    await chargerFrais();
     var actRes=await FriDB.getActivites().catch(function(){return[];});
     var inscRes=await FriDB.getInscriptions().catch(function(){return[];});
     var enfRes=await FriDB.getEnfants().catch(function(){return[];});
