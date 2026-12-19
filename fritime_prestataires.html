@@ -321,7 +321,11 @@ function doLogout(){
         <option value="acontacter">À contacter</option>
         <option value="inactif">Inactif</option>
       </select>
-      <div style="font-size:12px;line-height:1.6;color:#777;margin-top:4px"><strong>Automatique</strong> : « À contacter » sans activité liée, « Actif » si une activité liée est en cours, « Inactif » quand toutes sont terminées. Choisis un statut précis seulement pour forcer cette règle.</div>
+            <div style="font-size:12px;line-height:1.6;color:#777;margin-top:4px"><strong>Automatique</strong> : « À contacter » sans activité liée, « Actif » si une activité liée est en cours, « Inactif » quand toutes sont terminées. Choisis un statut précis seulement pour forcer cette règle.</div>
+    </div>
+    <div class="fg"><label class="fl">Lier à une activité (facultatif)</label>
+      <select class="fi" id="f-lien-act"><option value="">— Aucune —</option></select>
+      <div style="font-size:12px;color:#777;margin-top:4px">Le prestataire sera indiqué comme intervenant sur cette activité, et son statut automatique en tiendra compte.</div>
     </div>
     <div class="fg"><label class="fl">Catégorie</label>
       <div style="display:flex;gap:6px">
@@ -419,6 +423,11 @@ function doLogout(){
 let categories=[];
 let sousCategories=[];
 let editActs=[];
+let activitesListe=[];
+function remplirLienAct(){
+  var sel=document.getElementById('f-lien-act');if(!sel)return;
+  sel.innerHTML='<option value="">— Aucune —</option>'+activitesListe.map(function(a){var d=a.date?String(a.date).slice(0,10).split('-').reverse().join('.'):'';return '<option value="'+a.id+'">'+String(a.nom||'').replace(/</g,'&lt;')+(d?' ('+d+')':'')+(a.prestId&&a.prestId!==editId?' — a déjà un prestataire':'')+'</option>';}).join('');
+}
 let noteTemp=0;
 let selId=null;
 let editId=null;
@@ -570,6 +579,7 @@ function openCreate(){
   ["f-nom","f-cp","f-cn","f-email","f-tel","f-url","f-adresse","f-notes","new-act-val"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("f-gratuit").checked=false;
   document.getElementById("f-statut").value="auto";
+  remplirLienAct();
   document.getElementById("f-type").selectedIndex=0;
   editActs=[];
   FriCats.fillCatSelect("f-cat");FriCats.fillSousCatSelect("f-souscat","");renderActsList();
@@ -585,6 +595,7 @@ function openEdit(id){
   document.getElementById("f-nom").value=p.nom;
   document.getElementById("f-type").value=p.type;
   document.getElementById("f-statut").value=p.statutManuel?p.statut:"auto";
+  remplirLienAct();
   document.getElementById("f-cp").value=p.cp||"";
   document.getElementById("f-cn").value=p.cn||"";
   document.getElementById("f-email").value=p.email||"";
@@ -600,6 +611,14 @@ function openEdit(id){
   document.getElementById("mCreate").style.display="flex";
 }
 
+async function lierActivite(prestId){
+  var v=document.getElementById('f-lien-act').value;
+  if(!v)return;
+  var a=activitesListe.find(function(x){return String(x.id)===String(v);});
+  if(a&&a.prestId&&a.prestId!==prestId&&!confirm('Cette activité a déjà un prestataire. Le remplacer par celui-ci ?'))return;
+  try{await FriDB.query('activites','PATCH',{prest_id:prestId},'?id=eq.'+v);if(a)a.prestId=prestId;}
+  catch(e){alert("Le prestataire est enregistré, mais le lien avec l'activité a échoué : "+(e&&e.message?e.message:e));}
+}
 async function savePrest(){
   const nom=document.getElementById("f-nom").value.trim();
   if(!nom){alert("Le nom est obligatoire");return;}
@@ -609,7 +628,7 @@ async function savePrest(){
       prestataires=prestataires.slice().sort(function(a,b){return (a.nom||"").localeCompare(b.nom||"","fr");}).map(function(p){return p.id===editId?Object.assign({},p,data):p;});
     if(typeof FriDB!=='undefined'){
       try{
-        var envoi=Object.assign({id:editId},data);delete envoi.statutManuel;var res=await FriDB.savePrestataire(envoi);await FriDB.setStatutManuel(editId,document.getElementById("f-statut").value);
+        var envoi=Object.assign({id:editId},data);delete envoi.statutManuel;var res=await FriDB.savePrestataire(envoi);await FriDB.setStatutManuel(editId,document.getElementById("f-statut").value);await lierActivite(editId);
         console.log("Prestataire modifié Supabase ✓");
       }catch(e){console.warn("Save prestataire:",e);}
     }
@@ -620,6 +639,7 @@ async function savePrest(){
         var envoi2=Object.assign({},newP);delete envoi2.statutManuel;var res2=await FriDB.quickSave('prestataires',envoi2);
         if(res2&&res2[0]&&res2[0].id) newP.id=res2[0].id;
         if(document.getElementById("f-statut").value!=="auto") await FriDB.setStatutManuel(newP.id,document.getElementById("f-statut").value);
+        await lierActivite(newP.id);
       }catch(e){console.warn("Save prestataire:",e);}
     }
     prestataires.push(newP);
@@ -758,6 +778,7 @@ async function loadPrestatairesDB(){
   if(typeof FriDB==='undefined') return;
   try{
     await FriCats.loadAndFill("f-cat","f-souscat");
+    try{activitesListe=(await FriDB.getActivites())||[];}catch(e){activitesListe=[];}
     var db_prestataires = await FriDB.getPrestataires();
     if(db_prestataires && db_prestataires.length) prestataires = db_prestataires.map(function(p){
         var parsed = Object.assign({evals:[], acts:[]}, p);

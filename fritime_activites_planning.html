@@ -639,6 +639,7 @@ textarea{resize:vertical;min-height:80px}
       </div>
       <div class="sec"><label>Email</label><input type="email" id="np-email" placeholder="contact@…"></div>
       <div class="sec"><label>Téléphone</label><input type="tel" id="np-tel" placeholder="+41…"></div>
+      <div class="sec"><label>Statut</label><select id="np-statut"><option value="auto">Automatique (lié à cette activité : actif)</option><option value="acontacter">À contacter</option><option value="actif">Actif</option><option value="inactif">Inactif</option></select></div>
     </div>
     <div class="modal-footer">
       <button class="btn btn-outline" onclick="closeOverlay('mAddPrest')">Annuler</button>
@@ -1036,7 +1037,9 @@ async function confirmerAddPrest(){
     var res=await FriDB.query('prestataires','POST',obj,'');
     var newPrest=Array.isArray(res)?res[0]:res;
     if(newPrest&&newPrest.id){
-      prestataires.push(newPrest);
+            prestataires.push(newPrest);
+      var stV=document.getElementById('np-statut').value;
+      if(stV&&stV!=='auto'){try{await FriDB.setStatutManuel(newPrest.id,stV);}catch(e){console.warn(e);}}
       fillPrestSelect();
       document.getElementById('f-prest').value=newPrest.id;
     }
