@@ -1350,7 +1350,7 @@ async function changeStatut(id,statut){
 }
 
 function openAnnulationModal(id){
-  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'annulation d\'une activité')))return;
+  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'annulation d\'une activité',{type:'annulation',activite:((activites.find(function(x){return x.id===id;})||{}).nom||'')})))return;
   annulationActId=id;
   var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
   var nb=insc.length;
@@ -1427,7 +1427,7 @@ function openNouvelleDate(id){
   openOverlay('mNouvelleDate');
 }
 async function envoyerNouvelleDate(){
-  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi d\'un email à toutes les familles inscrites')))return;
+  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi d\'un email à toutes les familles inscrites',{type:'email-groupe',element:'Nouvelle date proposée aux familles inscrites'})))return;
 
   var newDate=document.getElementById('nd-date').value;
   if(!newDate){alert('Veuillez indiquer la nouvelle date.');return;}
@@ -1479,7 +1479,7 @@ async function envoyerNouvelleDate(){
 }
 
 async function changeStatutMeteo(id){
-  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'annulation pour cause météo')))return;
+  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'annulation pour cause météo',{type:'annulation',activite:((activites.find(function(x){return x.id===id;})||{}).nom||''),element:'Annulation pour cause météo'})))return;
   var a=activites.find(function(x){return x.id===id;});
   if(!a)return;
   var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
@@ -2137,7 +2137,7 @@ function campOpenEnvoi(id){
 function campCloseMEnvoi(){document.getElementById('mCampEnvoi').classList.remove('open');}
 
 async function campConfirmEnvoi(){
-    if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi du calendrier d\'inscriptions')))return;
+    if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi du calendrier d\'inscriptions',{type:'email-groupe',element:'Envoi du calendrier d\'inscriptions à l\'école'})))return;
 
   var campaign=campaigns.find(function(c){return c.id===campEnvoiTargetId;});if(!campaign)return;
   var emailVal=document.getElementById('camp-envoi-email').value.trim();

@@ -208,10 +208,26 @@ const FriAuth = {
   },
 
     // Actions sensibles : réservées à la présidence, les autres passent par une demande
-  exigerPresidence(action) {
+  exigerPresidence(action, opts) {
     const u = this.getUser();
     if (u && u.droits === "president") return true;
-    try { alert("⛔ " + action + " est réservé(e) à la présidence et à la vice-présidence.\n\nFais une demande dans le module 🔄 Demandes : elle ou il la traitera."); } catch (e) {}
+    opts = opts || {};
+    try {
+      if (typeof FriDB !== "undefined" && u && confirm("⛔ " + action + " est réservé(e) à la présidence et à la vice-présidence.\n\nVeux-tu leur envoyer une demande ? Elle apparaîtra dans le module 🔄 Demandes, et rien ne sera modifié en attendant leur décision.")) {
+        const motif = (prompt("Pourquoi cette demande ? (explique en une phrase)") || "").trim();
+        if (!motif) { alert("Demande annulée : il faut expliquer pourquoi."); return false; }
+        const ligne = {
+          type: opts.type || "modif-activite", activite: opts.activite || null,
+          element: opts.element || action, demandeur: u.nom || "", justification: motif,
+          urgente: false, statut: "en-attente", date_creation: new Date().toISOString().slice(0, 10)
+        };
+        FriDB.query("demandes", "POST", ligne)
+          .then(function () { alert("✅ Demande envoyée. La présidence la verra dans le module Demandes."); })
+          .catch(function (e) { alert("La demande n'a pas pu être envoyée : " + (e && e.message ? e.message : e)); });
+      } else if (!u || typeof FriDB === "undefined") {
+        alert("⛔ " + action + " est réservé(e) à la présidence et à la vice-présidence.");
+      }
+    } catch (e) {}
     return false;
   },
 
