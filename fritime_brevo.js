@@ -34,6 +34,7 @@ const FriBrevo = {
         const messageEcole = campaign._messageEcole || '';
         const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
         const br = t => t.replace(/\r?\n/g,'<br>');
+        const titres = h => h.replace(/(^|<br>)(Qu&#39;est-ce que Fri-Time ?\?|Qu'est-ce que Fri-Time ?\?|Important ?:)(?=<br>|$)/g,'$1<strong style="font-size:15px;color:#1a1a1a">$2</strong>');
         const segs = messageEcole.split(/\n?-{10,}\n?/).map(x=>x.trim()).filter(Boolean);
         const partEcole = esc(segs.length>1 ? segs[0] : "Madame, Monsieur,\n\nNous vous remercions de bien vouloir transmettre le message ci-dessous aux familles de vos élèves.\n\nLe comité Fri-Time Intyamon");
         const partParents = (segs.length>1 ? segs.slice(1).join('\n\n') : segs[0]||'').split(/(https?:\/\/[^\s<]+)/).map((x,n)=> n%2 ? '<a href="'+esc(x)+'" style="color:#1a4a7a">'+esc(x)+'</a>' : esc(x)).join('');
@@ -49,7 +50,7 @@ const FriBrevo = {
                 <div style="margin:0;font-size:13px;line-height:1.6;color:#1a4a7a">${br(partEcole)}</div>
               </div>
               <p style="margin:0 0 8px;font-weight:600;font-size:13px;color:#555">Message à transmettre aux familles :</p>
-              <div style="border:1px solid #ddd;border-radius:8px;padding:16px 20px;margin:0 0 24px;font-size:14px;color:#1a1a1a;line-height:1.6">${br(partParents)}</div>
+              <div style="border:1px solid #ddd;border-radius:8px;padding:16px 20px;margin:0 0 24px;font-size:14px;color:#1a1a1a;line-height:1.6">${titres(br(partParents))}</div>
               <div style="border-top:1px solid #eee;padding-top:14px;font-size:12px;color:#aaa;text-align:center">
                 Fri-Time Intyamon<br>
                 <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#aaa">fritimecommunesintyamon@gmail.com</a>
