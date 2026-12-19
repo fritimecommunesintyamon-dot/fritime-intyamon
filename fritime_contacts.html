@@ -422,6 +422,13 @@ function afficherPrestataires(){
   var s = document.getElementById('search'); if(s) s.style.display = p ? 'none' : '';
   var nb = document.querySelector('.page-head .btn-primary'); if(nb) nb.style.display = p ? 'none' : '';
 }
+// Une fenêtre s'ouvre dans le module intégré : le cadre prend tout l'écran pour qu'elle soit entièrement visible
+window.addEventListener('message', function(e){
+  if(!e.data || typeof e.data.ftModal === 'undefined') return;
+  var fr = document.getElementById('presta-frame'); if(!fr || e.source !== fr.contentWindow) return;
+  if(e.data.ftModal){ fr.style.cssText = 'position:fixed;top:0;left:0;width:100vw;height:100vh;min-height:0;border:0;z-index:2000;background:transparent'; }
+  else { fr.style.cssText = 'width:100%;height:calc(100vh - 230px);min-height:520px;border:0;background:transparent'; }
+});
 // Depuis n'importe quel onglet : le crayon d'un prestataire ouvre sa fiche complète
 function ouvrirFichePrestataire(id){
   var btn = document.querySelector('.filter-tab[data-filter="prestataire"]');

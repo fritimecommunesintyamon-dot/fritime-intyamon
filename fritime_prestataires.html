@@ -152,7 +152,7 @@ textarea.fi{resize:vertical;min-height:60px}
   .ft-sidebar-desktop{display:block!important}
 }
 html.ft-embed .ft-topbar,html.ft-embed .ft-sb,html.ft-embed .ft-sidebar,html.ft-embed .ft-sidebar-overlay{display:none!important}
-html.ft-embed body,html.ft-embed body.ft-body-offset{padding-top:0!important;margin:0!important;background:#f5f5f3!important}
+html.ft-embed body,html.ft-embed body.ft-body-offset{padding-top:0!important;margin:0!important;background:transparent!important}
 html.ft-embed .main-wrap{margin-left:0!important}
 html.ft-embed .container{max-width:none!important;padding:.5rem 1.5rem 1.5rem!important}
 </style>
@@ -792,6 +792,15 @@ async function loadPrestatairesDB(){
   }catch(e){console.warn('DB:',e);}
 }
 loadPrestatairesDB();
+// Affiché dans l'onglet Contacts : quand une fenêtre s'ouvre, on demande à la page parente d'agrandir le cadre à tout l'écran
+(function(){
+  if(window.parent===window||document.documentElement.className.indexOf('ft-embed')<0)return;
+  function etat(){
+    var ouvert=Array.prototype.some.call(document.querySelectorAll('.overlay'),function(o){return o.style.display&&o.style.display!=='none';});
+    try{window.parent.postMessage({ftModal:ouvert},'*');}catch(e){}
+  }
+  document.querySelectorAll('.overlay').forEach(function(o){new MutationObserver(etat).observe(o,{attributes:true,attributeFilter:['style']});});
+})();
 </script>
 </body>
 </html>
