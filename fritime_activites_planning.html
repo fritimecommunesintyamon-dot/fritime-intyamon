@@ -1158,7 +1158,7 @@ function manquantsListe(ids){
 function libPEC(v){v=String(v||'');if(v==='comite'||v==='commune')return 'Comité FriTime';if(v==='prestataire')return 'Le prestataire';if(v==='autre')return 'Autres';return v;}
 function ckCarte(a){
   if(a.statut==='annule'||a.statut==='realise')return '';
-  var saved={};try{saved=JSON.parse(localStorage.getItem('ck-'+a.id)||'{}');}catch(e){}
+  var saved={};saved=ckGet(a.id);
   var tot=0,ok=0;
   CHECKLIST.forEach(function(g){g.items.forEach(function(it,i){tot++;if(saved['ck-'+a.id+'-'+g.group.replace(/\s/g,'')+'-'+i])ok++;});});
   var fini=tot>0&&ok===tot;
@@ -1311,8 +1311,38 @@ async function saveActivite(){
   var idFrais=actEditId||(activites.length?activites[activites.length-1].id:null);
   if(idFrais!=null)await sauverFrais(idFrais,lignesFrais);
   closeCreate();
+  if(idFrais!=null)autoComplet(idFrais);
 }
 
+function actionsFiche(a,id,insc){
+  var mq=manquantsActivite(a),ck=isChecklistComplete(a.id);
+  var publiable=a.statut==='brouillon'&&!mq.length;
+  var ordre=['brouillon','publie','complet','realise'],pos=ordre.indexOf(a.statut);
+  var h='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.4rem">';
+  // 1. Publier : mis en évidence quand l'activité peut être publiée
+  h+='<button class="btn btn-sm '+(publiable?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'publie\')" style="'+(publiable?'box-shadow:0 0 0 3px #EF9F27;font-weight:700;':(a.statut==='brouillon'?'':'opacity:.55;'))+'">'+(a.statut==='brouillon'?'📢 Publier'+(publiable?' (prête !)':''):'✓ Publiée')+'</button>';
+  h+='<span style="color:#aaa">→</span>';
+  // 2. Complet : automatique
+  h+='<button class="btn btn-sm '+(a.statut==='complet'?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'complet\')" style="'+(pos>2?'opacity:.55;':'')+'">'+(pos>2?'✓ ':'🔒 ')+'Complet</button>';
+  h+='<span style="color:#aaa">→</span>';
+  // 3. Réalisé : automatique le lendemain
+  h+='<button class="btn btn-sm '+(a.statut==='realise'?'btn-primary':'btn-outline')+'" onclick="changeStatut('+id+',\'realise\')">'+(a.statut==='realise'?'✓ ':'✅ ')+'Réalisé</button>';
+  h+='</div>';
+  var note='';
+  if(a.statut==='brouillon')note=publiable?'Toutes les informations obligatoires sont remplies : tu peux publier.':'Pour publier, il manque : '+esc(mq.join(', '))+'.';
+  else if(a.statut==='publie')note='Passe <strong>automatiquement en Complet</strong> quand toutes les informations obligatoires sont remplies et que la checklist « Avant le jour J » est faite'+(mq.length?' (manque : '+esc(mq.join(', '))+')':ck?'':' (checklist à terminer)')+'.';
+  else if(a.statut==='complet')note='Passe <strong>automatiquement en Réalisé</strong> le lendemain de l\'activité.';
+  if(note)h+='<div style="font-size:12px;color:#666;margin-bottom:.4rem">'+note+'</div>';
+  if(a.statut!=='annule'&&a.statut!=='realise'){
+    h+='<div style="display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.75rem;padding-top:.4rem;border-top:1px dashed #e5e5e5"><span style="font-size:11px;color:#888">Actions manuelles :</span>'
+      +'<button class="btn btn-outline btn-sm" onclick="changeStatut('+id+',\'annule\')">❌ Annuler</button>'
+      +'<button class="btn btn-outline btn-sm" onclick="changeStatutMeteo('+id+')">🌧️ Annulé météo</button>'
+      +(a.statut==='annule'&&insc.length>0?'<button class="btn btn-primary btn-sm" onclick="openNouvelleDate('+id+')">📅 Proposer une nouvelle date</button>':'')+'</div>';
+  } else if(a.statut==='annule'&&insc.length>0){
+    h+='<div style="margin-bottom:.75rem"><button class="btn btn-primary btn-sm" onclick="openNouvelleDate('+id+')">📅 Proposer une nouvelle date</button></div>';
+  }
+  return h;
+}
 async function openDetail(id){
   actSelId=id;
   var a=activites.find(x=>x.id===id);
@@ -1357,6 +1387,7 @@ async function openDetail(id){
   }
 
   document.getElementById('det').innerHTML=`
+    ${actionsFiche(a,id,insc)}
     ${a.image?`<img src="${esc(a.image)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-bottom:.75rem">`:''}
     ${(function(){var mq=manquantsActivite(a);return mq.length?`<div style="margin-bottom:.75rem;padding:.6rem .8rem;background:#fff3cd;border:1px solid #e0a800;border-radius:8px;color:#7a5200;font-size:.85rem"><strong>⚠️ Informations manquantes pour la publication</strong><br>${esc(mq.join(' · '))}<br><span style="font-size:.78rem">Clique sur ✏️ Modifier pour les compléter. Sans elles, l'activité ne peut pas être publiée ni apparaître dans le formulaire d'inscription.</span></div>`:'';})()}
     <div class="mf">
@@ -1400,16 +1431,7 @@ async function openDetail(id){
         +'<tbody>'+rows+'</tbody></table>'
         +'</div>';
     })():''}
-    ${repHtml}
-    <div style="margin-top:1rem;display:flex;gap:.5rem;flex-wrap:wrap">
-      <button class="btn btn-outline btn-sm" onclick="changeStatut(${id},'publie')">📢 Publier</button>
-      <button class="btn btn-outline btn-sm" onclick="changeStatut(${id},'complet')">🔒 Complet</button>
-      <button class="btn btn-outline btn-sm" onclick="changeStatut(${id},'realise')">✅ Réalisé</button>
-      <button class="btn btn-outline btn-sm" onclick="changeStatut(${id},'annule')">❌ Annuler</button>
-      <button class="btn btn-outline btn-sm" onclick="changeStatutMeteo(${id})">🌧️ Annulé météo</button>
-      <button class="btn btn-outline btn-sm" onclick="openChecklist(${id})">📋 Checklist pour préparation de l'activité</button>
-      ${a.statut==='annule'&&insc.length>0?`<button class="btn btn-primary btn-sm" onclick="openNouvelleDate(${id})">📅 Proposer une nouvelle date</button>`:''}
-    </div>`;
+    ${repHtml}`;
   openOverlay('mDetail');
 }
 
@@ -1425,10 +1447,46 @@ async function deleteActivite(){
   renderAct();
 }
 
+// ═══ CHECKLIST PARTAGÉE (base de données, avec copie locale de secours) ═══
+var ckShared={};
+function ckGet(id){
+  if(ckShared[id])return ckShared[id];
+  var l={};try{l=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
+  return l;
+}
+function ckSet(id,state){
+  ckShared[id]=state;
+  try{localStorage.setItem('ck-'+id,JSON.stringify(state));}catch(e){}
+  ckPersist(id,state);
+}
+async function chargerCk(){
+  try{var r=await FriDB.query('parametres','GET',null,'?cle=eq.activites_checklist&select=valeur&limit=1');
+    if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'&&!Array.isArray(v))ckShared=v;}}catch(e){console.warn('checklist:',e);}
+}
+async function ckPersist(id,state){
+  try{
+    var r=await FriDB.query('parametres','GET',null,'?cle=eq.activites_checklist&select=valeur&limit=1');
+    var cur={};if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'&&!Array.isArray(v))cur=v;}
+    cur[id]=state;ckShared[id]=state;
+    var json=JSON.stringify(cur);
+    if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.activites_checklist');
+    else await FriDB.query('parametres','POST',{cle:'activites_checklist',valeur:json},'');
+  }catch(e){console.warn('ckPersist:',e);}
+}
+// Passage automatique en « Complet » quand les infos obligatoires et la checklist « Avant le jour J » sont complètes
+async function autoComplet(id){
+  var a=activites.find(function(x){return String(x.id)===String(id);});
+  if(!a||a.statut!=='publie')return;
+  if(manquantsActivite(a).length||!isChecklistComplete(a.id))return;
+  var today=new Date().toISOString().split('T')[0];
+  if(a.date&&a.date<today)return;
+  try{await FriDB.query('activites','PATCH',{statut:'complet'},'?id=eq.'+a.id);}catch(e){console.warn(e);return;}
+  a.statut='complet';
+  renderAct();
+}
 // ═══ CHECKLIST COMPLETENESS CHECK (section "Avant le jour J" uniquement) ═══
 function isChecklistComplete(id){
-  var saved={};
-  try{saved=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
+  var saved=ckGet(id);
   var g=CHECKLIST[0]; // première section = "Avant le jour J", obligatoire
   if(!g||!g.items.length)return true;
   var total=g.items.length,checked=0;
@@ -1655,6 +1713,7 @@ async function sendMeteoMails(actId){
 }
 function autoUpdateStatuts(){
   var today=new Date().toISOString().split('T')[0];
+  activites.forEach(function(a){autoComplet(a.id);});
   activites.forEach(function(a){
     if(a.date<today&&(a.statut==='publie'||a.statut==='complet')){
       FriDB.query('activites','PATCH',{statut:'realise'},'?id=eq.'+a.id).catch(function(){});
@@ -1862,8 +1921,7 @@ async function saveChecklistTemplate(){
 function openChecklist(id){
   var a=activites.find(x=>x.id===id);
   document.getElementById('mChecklistTitle').textContent='Checklist pour préparation de l\'activité – '+(a?a.nom:'');
-  var saved={};
-  try{saved=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
+  var saved=ckGet(id);
   var html='';
   CHECKLIST.forEach(g=>{
     html+=`<div class="checklist-group"><h4>${g.group}</h4>`;
@@ -1881,15 +1939,17 @@ function openChecklist(id){
 async function saveChecklist(id){
   var state={};
   document.querySelectorAll('#mChecklistBody input[type=checkbox]').forEach(function(cb){state[cb.id]=cb.checked;});
-  try{localStorage.setItem('ck-'+id,JSON.stringify(state));}catch(e){}
+  ckSet(id,state);
   await checkAndDowngradeStatut(id);
+  await autoComplet(id);
 }
 async function savePlanChecklist(id,cb,ckid){
   var state={};
-  try{state=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
+  state=Object.assign({},ckGet(id));
   state[ckid]=cb.checked;
-  try{localStorage.setItem('ck-'+id,JSON.stringify(state));}catch(e){}
+  ckSet(id,state);
   await checkAndDowngradeStatut(id);
+  await autoComplet(id);
 }
 async function checkAndDowngradeStatut(id){
   var a=activites.find(function(x){return x.id===id;});
@@ -1987,7 +2047,7 @@ function openPlanDetail(id){
     });
     html+=`</tbody></table></div>`;
   }
-  var pSaved={};try{pSaved=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
+  var pSaved=ckGet(id);
   html+=`<div class="pd-section"><h3>Checklist</h3>`;
   CHECKLIST.forEach(g=>{
     html+=`<div class="checklist-group"><h4>${g.group}</h4>`;
@@ -2067,6 +2127,7 @@ async function loadAllData(){
   if(typeof FriDB==='undefined'){console.warn('FriDB non disponible');return;}
   try {
     await chargerFrais();
+    await chargerCk();
     var actRes=await FriDB.getActivites().catch(function(){return[];});
     var inscRes=await FriDB.getInscriptions().catch(function(){return[];});
     var enfRes=await FriDB.getEnfants().catch(function(){return[];});
