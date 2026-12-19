@@ -548,7 +548,7 @@ textarea{resize:vertical;min-height:80px}
       </div>
       <div class="sec"><label>Frais de l'activité</label>
         <div style="font-size:.75rem;color:#888;margin-bottom:4px">Un frais par ligne (ex. matériel, logistique, intervenant) avec qui le prend en charge. Seuls les frais « Comité FriTime » vont dans le budget.</div>
-        <div id="frais-list"></div>
+        <div style="overflow-x:auto"><div id="frais-head" style="display:none;grid-template-columns:2fr 1fr 2fr 2fr 34px;gap:4px;min-width:480px;font-size:.72rem;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.03em;margin-bottom:3px"><span>Libellé</span><span>Montant (CHF)</span><span>Pris en charge par</span><span>Précision (si Autres)</span><span></span></div><div id="frais-list" style="min-width:480px"></div></div>
         <button type="button" class="btn btn-outline btn-sm" onclick="addFrais()">+ Ajouter un frais</button>
         <div style="font-size:.8rem;margin-top:5px">Total : <strong id="frais-total">0.00</strong> CHF · dont Comité FriTime : <strong id="frais-comite">0.00</strong> CHF</div>
         <input type="hidden" id="f-cout">
@@ -1072,17 +1072,17 @@ function fraisHtml(a){
 }
 function addFrais(f){
   f=f||{lib:'',montant:'',par:'comite',autre:''};
-  var d=document.createElement('div');d.className='frais-row';d.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;align-items:center';
-  d.innerHTML='<input class="fr-lib" placeholder="Libellé (ex. matériel)" style="flex:2;min-width:110px">'+
-    '<input class="fr-mt" type="number" min="0" step="0.05" placeholder="CHF" style="flex:1;min-width:70px">'+
-    '<select class="fr-par" style="flex:2;min-width:120px"><option value="comite">Comité FriTime</option><option value="prestataire">Le prestataire</option><option value="autre">Autres</option></select>'+
-    '<input class="fr-autre" placeholder="Par qui ?" style="flex:2;min-width:100px;display:none">'+
+  var d=document.createElement('div');d.className='frais-row';d.style.cssText='display:grid;grid-template-columns:2fr 1fr 2fr 2fr 34px;gap:4px;margin-bottom:6px;align-items:center';
+  d.innerHTML='<input class="fr-lib" placeholder="Libellé (ex. matériel)" style="min-width:0">'+
+    '<input class="fr-mt" type="number" min="0" step="0.05" placeholder="CHF" style="min-width:0">'+
+    '<select class="fr-par" style="min-width:0"><option value="comite">Comité FriTime</option><option value="prestataire">Le prestataire</option><option value="autre">Autres</option></select>'+
+    '<input class="fr-autre" placeholder="Par qui ?" style="min-width:0;visibility:hidden">'+
     '<button type="button" class="btn btn-sm btn-danger" title="Retirer ce frais">✕</button>';
   d.querySelector('.fr-lib').value=f.lib||'';
   d.querySelector('.fr-mt').value=(f.montant===''||f.montant==null)?'':f.montant;
   d.querySelector('.fr-par').value=f.par||'comite';
   d.querySelector('.fr-autre').value=f.autre||'';
-  function maj(){d.querySelector('.fr-autre').style.display=d.querySelector('.fr-par').value==='autre'?'block':'none';majTotalFrais();}
+  function maj(){d.querySelector('.fr-autre').style.visibility=d.querySelector('.fr-par').value==='autre'?'visible':'hidden';majTotalFrais();}
   d.querySelector('.fr-par').onchange=maj;d.querySelector('.fr-mt').oninput=majTotalFrais;
   d.querySelector('button').onclick=function(){d.remove();majTotalFrais();};
   document.getElementById('frais-list').appendChild(d);maj();
@@ -1098,6 +1098,7 @@ function lireFrais(){
   return out;
 }
 function majTotalFrais(){
+  var h=document.getElementById('frais-head');if(h)h.style.display=document.querySelectorAll('#frais-list .frais-row').length?'grid':'none';
   var l=lireFrais(),t=0,c=0;
   l.forEach(function(f){t+=f.montant;if(f.par==='comite')c+=f.montant;});
   document.getElementById('frais-total').textContent=t.toFixed(2);
