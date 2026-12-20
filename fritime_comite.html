@@ -1002,10 +1002,10 @@ async function synchroFichesMembres(){
     var manquants=comptesDB.filter(function(c){
       if(c.actif!==true||!c.email)return false;
       return !membres.some(function(m){
-        return (m.email&&norm(m.email)===norm(c.email))||(norm(m.prenom)===norm(c.prenom)&&norm(m.nom)===norm(c.nom));
+        return m.email&&norm(m.email)===norm(c.email);
       });
     });
-    var crees=[];
+    var crees=[],echecs=[];
     for(var i=0;i<manquants.length;i++){
       var c=manquants[i];
       var nm={prenom:c.prenom,nom:c.nom,role:c.role,statut:'actif',email:c.email,tel:'',commune:'',dateEntree:new Date().toISOString().split('T')[0],finEngagement:'',notes:''};
@@ -1013,8 +1013,9 @@ async function synchroFichesMembres(){
         var res=await FriDB.saveMembre(nm);
         nm.id=(res&&res[0]&&res[0].id)?res[0].id:Date.now();
         membres.push(nm);crees.push((c.prenom||'')+' '+(c.nom||''));
-      }catch(e){console.warn('Fiche membre non créée pour',c.email,e);}
+      }catch(e){console.warn('Fiche membre non créée pour',c.email,e);echecs.push((c.prenom||'')+' '+(c.nom||'')+' : '+(e&&e.message?e.message:e));}
     }
+    if(echecs.length)alert('⚠ Fiche de membre impossible à créer pour :\n\n'+echecs.join('\n')+'\n\nCopie-moi ce message, ça me dira la cause.');
     if(crees.length){render();alert('✓ '+crees.length+' fiche(s) de membre créée(s) pour des personnes qui avaient un accès sans fiche :\n\n'+crees.join('\n')+'\n\nTu peux compléter leur téléphone et leur commune.');}
   }finally{_synchroEnCours=false;}
 }
