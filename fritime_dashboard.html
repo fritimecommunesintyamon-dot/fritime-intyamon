@@ -616,7 +616,7 @@ async function loadDashboardDB(){
   if(typeof FriDB==="undefined"){console.warn("FriDB non dispo");render();return;}
   try{
     dbActivites=(await FriDB.getActivites().catch(function(){return[];}));
-    dbInscriptions=(await FriDB.getInscriptions().catch(function(){return[];}));
+    dbInscriptions=(await FriDB.getInscriptions().catch(function(){return[];})).filter(function(i){return i.statut!=='annule';});
     dbPrestataires=(await FriDB.getPrestataires().catch(function(){return[];}));
     dbBudgetE=(await FriDB.getEntrees().catch(function(){return[];}));
     dbBudgetD=(await FriDB.getDepenses().catch(function(){return[];}));

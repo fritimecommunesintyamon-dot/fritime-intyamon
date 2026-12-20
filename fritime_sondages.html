@@ -397,7 +397,7 @@ function updateParticipants(){
   var pList=document.getElementById("participants-list");
   if(!val){pList.innerHTML="";return;}
   // Load enfants registered for this activity from inscriptions
-  var inscs=inscriptions.filter(function(i){return String(i.activiteId)===String(val)||String(i.activite_id)===String(val);});
+  var inscs=inscriptions.filter(function(i){return (String(i.activiteId)===String(val)||String(i.activite_id)===String(val))&&i.statut!=='annule';});
   var actEnfants=inscs.map(function(i){
     var e=enfants.find(function(x){return String(x.id)===String(i.enfantId||i.enfant_id);});
     return e?e.prenom+' '+e.nom:'Enfant #'+(i.enfantId||i.enfant_id);
