@@ -998,12 +998,12 @@ async function loadActivitesFromSupabase(){
     if(data&&data.length){
       data=data.filter(function(a){
         function ok(v){return v!==null&&v!==undefined&&String(v).trim()!=='';}
-        return !!a.date_limite&&ok(a.nom)&&ok(a.date)&&ok(a.heure_debut)&&ok(a.heure_fin)&&ok(a.lieu)&&Number(a.places)>0
+        return (!!a.date_limite||!!CAMP_DEADLINE)&&ok(a.nom)&&ok(a.date)&&ok(a.heure_debut)&&ok(a.heure_fin)&&ok(a.lieu)&&Number(a.places)>0
           &&ok(a.cout_type)&&ok(a.prest_id)&&ok(a.responsable_nom)&&ok(a.age_min)&&ok(a.age_max)&&ok(a.description)&&ok(a.image);
       });
       ACTS=data.map(function(a){
         return{id:a.id,nom:a.nom,date:a.date,deb:a.heure_debut||'',fin:a.heure_fin||'',
-          deadline:(a.date_limite||''),lieu:a.lieu||'',desc:a.description||'',
+          deadline:(CAMP_DEADLINE||a.date_limite||''),lieu:a.lieu||'',desc:a.description||'',
           cout:a.cout||0,coutParticipant:a.cout_type||0,places:a.places||0,
           ageMin:a.age_min||null,ageMax:a.age_max||null,statut:a.statut||'ouvert',
           tenue:a.tenue||'',materiel:a.materiel||'',tMeteo:a.t_meteo||false,prest:a.prestataire||''};

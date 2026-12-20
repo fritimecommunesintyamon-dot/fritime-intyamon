@@ -451,6 +451,7 @@ textarea{resize:vertical;min-height:80px}
   </div>
   <div style="display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:.75rem">
     <div><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">Période</label><input style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="cc-periode" placeholder="Ex: Printemps 2026"></div>
+    <div style="margin-top:10px"><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">⏰ Date limite d'inscription (une seule pour tout le calendrier)</label><input type="date" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="cc-deadline"><div style="font-size:12px;color:#888;margin-top:3px">Elle s'applique à toutes les activités du calendrier. La sélection automatique se lance ensuite pour l'ensemble du calendrier.</div></div>
   </div>
   <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin:1rem 0 .75rem;padding-top:1rem;border-top:1px solid #eee">Activités incluses</div>
   <div id="camp-activites-checkboxes" style="width:100%;overflow:hidden"></div>
@@ -533,7 +534,7 @@ textarea{resize:vertical;min-height:80px}
         <div class="sec"><label>Titre *</label><input id="f-titre" placeholder="Nom de l'activité"></div>
         <div class="sec"><label>Date *</label><input type="date" id="f-date"></div>
       </div>
-      <div class="sec"><label>⏰ Date limite d'inscription</label><input type="date" id="f-limite"><div style="font-size:12px;color:#888;margin-top:3px">Obligatoire pour que l'activité apparaisse dans le formulaire d'inscription et pour lancer la sélection. Si l'activité est dans un calendrier d'inscriptions, la date du calendrier est reprise automatiquement.</div></div>
+      <div class="sec"><label>⏰ Date limite d'inscription</label><input type="date" id="f-limite"><div style="font-size:12px;color:#888;margin-top:3px">Facultatif : c'est la date limite du <strong>calendrier</strong> qui s'applique (une seule pour toutes les activités du calendrier). Ce champ ne sert que pour une activité hors calendrier.</div></div>
       <div class="fg">
         <div class="sec"><label>Heure début</label><input type="time" id="f-hdeb"></div>
         <div class="sec"><label>Heure fin</label><input type="time" id="f-hfin"></div>
@@ -892,16 +893,16 @@ function renderFilters(){
 function limiteAct(a){
   // date limite : celle de l'activité si elle existe, sinon la plus tardive des calendriers qui la contiennent
   if(!a)return '';
-  if(a.dateLimite)return String(a.dateLimite).slice(0,10);
   var best='';
   (typeof campaigns!=='undefined'?campaigns:[]).forEach(function(c){
     var ids=c.activites;
     if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
     if(!Array.isArray(ids))return;
-    var dl=null;
+    var dl=c.deadline;
     if(dl&&ids.some(function(x){return String(x)===String(a.id);})&&String(dl).slice(0,10)>best)best=String(dl).slice(0,10);
   });
-  return best;
+  if(best)return best;
+  return a.dateLimite?String(a.dateLimite).slice(0,10):'';
 }
 function renderGrid(){
   var list=actFilter==='tous'?activites:activites.filter(a=>a.categorie===actFilter);
@@ -937,7 +938,7 @@ function renderGrid(){
       ${(function(){var mq=manquantsActivite(a);return mq.length&&a.statut!=='annule'&&a.statut!=='realise'?`<div style="margin:.4rem .75rem 0;padding:.4rem .6rem;background:#fff3cd;border:1px solid #e0a800;border-radius:6px;color:#7a5200;font-size:.78rem;font-weight:600">⚠️ Informations manquantes (${mq.length}) : ${esc(mq.join(', '))}</div>`:'';})()}
       <div class="card-meta">
         <span>📅 ${fd(a.date)}${a.heureDebut?' · '+fh(a.heureDebut)+(a.heureFin?' → '+fh(a.heureFin):''):''}</span>
-        ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:`<span style="color:#a32d2d">⚠️ Pas de date limite : invisible dans le formulaire</span>`}
+        ${limiteAct(a)?`<span>⏰ Inscriptions jusqu'au ${fd(limiteAct(a))}</span>`:`<span style="color:#a32d2d">⚠️ Pas de date limite (à définir dans le calendrier)</span>`}
         ${a.lieu?`<span>📍 ${esc(a.lieu)}</span>`:''}
         ${a.responsable_nom?`<span>👤 ${respAff(a)}</span>`:''}
         ${(function(){var pr=a.prestId?prestataires.find(function(p){return String(p.id)===String(a.prestId);}):null;return pr?`<span>🤝 ${esc(pr.nom)}${pr.tel?` · <a href="tel:${esc(String(pr.tel).replace(/\s/g,''))}" onclick="event.stopPropagation()" style="color:inherit">📞 ${esc(pr.tel)}</a>`:''}</span>`:'';})()}
@@ -1184,12 +1185,12 @@ function manquantsActivite(a){
   if(_vide(a.image))m.push('Photo');
   return m;
 }
-function manquantsListe(ids){
+function manquantsListe(ids,dl){
   var out=[];
   (ids||[]).forEach(function(id){
     var a=activites.find(function(x){return String(x.id)===String(id);});
     if(!a)return;
-    var mq=manquantsActivite(a);
+    var mq=manquantsActivite(dl?Object.assign({},a,{dateLimite:dl}):a);
     if(mq.length)out.push('• '+a.nom+' : '+mq.join(', '));
   });
   return out;
@@ -1296,7 +1297,7 @@ async function saveActivite(){
   if(!nom) erreurs.push('Le <strong>titre</strong> est obligatoire.');
     if(!date) erreurs.push('La <strong>date</strong> est obligatoire.');
   if(_currentStatut==='publie'||_currentStatut==='complet'){
-    var pm=manquantsActivite({nom:nom,date:date,dateLimite:document.getElementById('f-limite').value,heureDebut:hdeb,heureFin:hfin,lieu:lieu,places:places,
+    var pm=manquantsActivite({nom:nom,date:date,dateLimite:'x',heureDebut:hdeb,heureFin:hfin,lieu:lieu,places:places,
       coutType:coutParticipant,prestId:document.getElementById('f-prest').value,responsable_nom:resp,ageMin:ageMin,ageMax:ageMax,desc:desc,image:photo});
     pm.forEach(function(x){if(x!=='Titre'&&x!=='Date')erreurs.push('<strong>'+x+'</strong> est obligatoire pour un statut « Publié » ou « Prête jour J ». Pour enregistrer sans tout remplir, choisis « Brouillon ».');});
   }
@@ -2384,7 +2385,7 @@ function campOpenCreate(){
   document.getElementById('camp-c-del-btn').style.display='none';
   document.getElementById('cc-titre').value='';
   document.getElementById('cc-type').value='inscription';
-  document.getElementById('cc-periode').value='';
+  document.getElementById('cc-periode').value='';document.getElementById('cc-deadline').value='';
   campSetDuree('semestriel');
   document.getElementById('camp-preview-link').textContent='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id=XXX';
   document.getElementById('mCampCreate').classList.add('open');
@@ -2398,7 +2399,7 @@ function campOpenEdit(id){
   document.getElementById('camp-c-del-btn').style.display='inline-block';
   document.getElementById('cc-titre').value=c.titre||'';
   document.getElementById('cc-type').value=c.type||'inscription';
-  document.getElementById('cc-periode').value=c.periode||'';
+  document.getElementById('cc-periode').value=c.periode||'';document.getElementById('cc-deadline').value=c.deadline?String(c.deadline).slice(0,10):'';
   campSetDuree(c.duree||'semestriel');
   document.getElementById('camp-preview-link').textContent='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id='+id;
   campRenderActivitesCheckboxes(c.activites||[]);
@@ -2415,9 +2416,10 @@ async function campSaveCampaign(statut){
   if(!titre)erreurs.push('Le <strong>titre</strong> est obligatoire.');
     var minActs=campMinActivites();
   if(statut==='pret'){
-    var incomp=manquantsListe(actsSelected);
+    var incomp=manquantsListe(actsSelected,document.getElementById('cc-deadline').value||'x');
     if(incomp.length)erreurs.push('Des activités ont des informations manquantes :<br>'+incomp.join('<br>'));
     if(!periode)erreurs.push('La <strong>période</strong> est obligatoire.');
+    if(!document.getElementById('cc-deadline').value)erreurs.push("La <strong>date limite d'inscription</strong> est obligatoire.");
     if(actsSelected.length<minActs)erreurs.push('Un calendrier <strong>'+campGetDuree()+'</strong> nécessite au moins <strong>'+minActs+' activités</strong> — '+actsSelected.length+' sélectionnée'+(actsSelected.length>1?'s':'')+' actuellement.');
   }
   var errBox=document.getElementById('camp-form-error');
@@ -2429,7 +2431,8 @@ async function campSaveCampaign(statut){
   }
   errBox.style.display='none';
   if(campEditId&&!confirm('Enregistrer les modifications de ce calendrier ?\n\nLes anciennes informations seront remplacées.'))return;
-  var data={titre:titre,type:document.getElementById('cc-type').value,duree:campGetDuree(),periode:periode,message:'',activites:actsSelected,statut:statut};
+  var deadline=document.getElementById('cc-deadline').value||null;
+  var data={titre:titre,type:document.getElementById('cc-type').value,duree:campGetDuree(),periode:periode,deadline:deadline,message:'',activites:actsSelected,statut:statut};
   if(campEditId){
     campaigns=campaigns.map(function(c){return c.id===campEditId?Object.assign({},c,data):c;});
     if(typeof FriDB!=='undefined')try{await FriDB.quickSave('campagnes',Object.assign({id:campEditId,created_at:'edition'},data));}catch(e){console.warn(e);}
@@ -2438,7 +2441,16 @@ async function campSaveCampaign(statut){
     if(typeof FriDB!=='undefined'){try{var _r=await FriDB.quickSave('campagnes',newC);if(_r&&_r[0]&&_r[0].id)newC.id=_r[0].id;}catch(e){console.warn(e);}}
     campaigns.push(newC);
   }
+  if(deadline&&typeof FriDB!=='undefined'){
+    // la date du calendrier devient la date limite de chacune de ses activités
+    actsSelected.forEach(function(id){
+      var a=activites.find(function(x){return String(x.id)===String(id);});
+      if(a)a.dateLimite=deadline;
+      FriDB.query('activites','PATCH',{date_limite:deadline},'?id=eq.'+id).catch(function(e){console.warn('date limite activité',id,e);});
+    });
+  }
   campCloseMCreate();campRenderAll();
+  if(typeof renderGrid==='function')try{renderGrid();}catch(e){}
 }
 
 async function campDeleteCampaign(){
@@ -2481,7 +2493,7 @@ function campOpenEnvoi(id,test){
   document.getElementById('camp-envoi-message').value=
     'Bonjour,\n\n'+
     'Nous avons le plaisir de vous transmettre le lien vers notre formulaire d\'inscription aux activités Fri-Time Intyamon.\n'+
-    'Nous vous serions reconnaissants de bien vouloir diffuser le message ci-dessous aux familles du cercle scolaire de l\'Intyamon, via le canal de communication le plus adapté.'+' La date limite d\'inscription est indiquée pour chaque activité dans le formulaire.'+'\n\n'+
+    'Nous vous serions reconnaissants de bien vouloir diffuser le message ci-dessous aux familles du cercle scolaire de l\'Intyamon, via le canal de communication le plus adapté.'+(camp.deadline?' La date limite d\'inscription est fixée au '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+' pour toutes les activités du calendrier.':' La date limite d\'inscription est indiquée dans le formulaire.')+'\n\n'+
     'En vous remerciant chaleureusement pour votre collaboration et votre aide,\n'+
     'Le comité Fri-Time Intyamon\n\n'+
     '**Titre du communiqué :**\n'+(camp.titre||'Calendrier d\'activités Fri-Time Intyamon')+'\n\n'+

@@ -1303,18 +1303,18 @@ async function envoyerConfirmationsActivite(actId){
 
 // ---- Modal sélection auto ----
 function limiteAct(a){
-  // date limite : celle de l'activité si elle existe, sinon la plus tardive des calendriers qui la contiennent
+  // date limite = celle du calendrier qui contient l'activité (une seule par calendrier), sinon celle de l'activité
   if(!a)return '';
-  if(a.dateLimite)return String(a.dateLimite).slice(0,10);
   var best='';
   (typeof campagnes!=='undefined'?campagnes:[]).forEach(function(c){
     var ids=c.activites;
     if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
     if(!Array.isArray(ids))return;
-    var dl=null;
+    var dl=c.deadline;
     if(dl&&ids.some(function(x){return String(x)===String(a.id);})&&String(dl).slice(0,10)>best)best=String(dl).slice(0,10);
   });
-  return best;
+  if(best)return best;
+  return a.dateLimite?String(a.dateLimite).slice(0,10):'';
 }
 function limitePassee(a){
   // faux si aucune limite définie, vrai seulement si la date limite est dépassée
