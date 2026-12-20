@@ -630,7 +630,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
     3. Respect de l'ordre de préférence de la famille<br>
     4. Tirage au sort en cas d'égalité
   </div>
-  <div class="fg"><label class="fl">Activité concernée</label>
+  <div class="fg"><label class="fl">Activité(s) concernée(s)</label>
     <select class="fi" id="sel-activite" onchange="previewSelection()"><option value="">— Choisir une activité —</option></select>
   </div>
   <div id="sel-preview" style="display:none;margin-bottom:1rem">
@@ -1329,6 +1329,7 @@ function ouvrirSelectionModal(){
   var actsWithWaiting=activites.filter(function(a){return inscriptions.some(function(i){return String(i.activiteId)===String(a.id)&&i.statut==="attente";});});
   var bloquees=actsWithWaiting.filter(function(a){return !limitePassee(a);});
   actsWithWaiting=actsWithWaiting.filter(limitePassee);
+  if(actsWithWaiting.length)sel.innerHTML+='<option value="__tout__">🎯 Toutes les activités prêtes ('+actsWithWaiting.length+') : recommandé</option>';
   actsWithWaiting.sort(function(a,b){return (a.nom||"").localeCompare(b.nom||"","fr");}).forEach(function(a){
     var waiting=inscriptions.filter(function(i){return String(i.activiteId)===String(a.id)&&i.statut==="attente";}).length;
     var confirmed=inscriptions.filter(function(i){return String(i.activiteId)===String(a.id)&&i.statut==="confirme";}).length;
@@ -1343,67 +1344,116 @@ function ouvrirSelectionModal(){
   document.getElementById("sel-preview").style.display="none";
   document.getElementById("sel-confirm-btn").style.display="none";
   document.getElementById("mSelection").style.display="flex";
+  if(actsWithWaiting.length){sel.value="__tout__";previewSelection();}
+}
+
+function activitesPretesSelection(){
+  return activites.filter(function(a){
+    return limitePassee(a)&&inscriptions.some(function(i){return String(i.activiteId)===String(a.id)&&i.statut==="attente";});
+  }).sort(function(a,b){
+    return String(limiteAct(a)).localeCompare(String(limiteAct(b)))||String(a.date||"").localeCompare(String(b.date||""))||(a.nom||"").localeCompare(b.nom||"","fr");
+  });
+}
+// Sélection de plusieurs activités à la suite : un enfant retenu dans une activité compte comme « ayant participé »
+// pour les activités suivantes du même lot (donc il ne passe pas prioritaire partout à la fois).
+function calculerSelection(actIds){
+  var partic={},retenuDans={};
+  inscriptions.forEach(function(i){if(i.statut==="confirme"){var k=String(i.enfantId);partic[k]=(partic[k]||0)+1;}});
+  return actIds.map(function(actId){
+    var activite=activites.find(function(a){return String(a.id)===String(actId);});
+    var places=activite.places||0;
+    var confirmes=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="confirme";}).length;
+    var dispo=Math.max(0,places-confirmes);
+    var enAttente=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="attente";});
+    var candidats=enAttente.map(function(insc){
+      var enfant=enfants.find(function(e){return String(e.id)===String(insc.enfantId);});
+      var k=String(insc.enfantId);
+      return {insc:insc,enfant:enfant,nbPartic:partic[k]||0,ailleurs:(retenuDans[k]||[]).slice(),pref:insc.pref||99,alea:Math.random(),banni:enfant&&enfant.statut==="banni"};
+    }).filter(function(c){return !c.banni;});
+    candidats.sort(function(a,b){
+      var aJ=a.nbPartic===0?0:1,bJ=b.nbPartic===0?0:1;
+      if(aJ!==bJ)return aJ-bJ;
+      if(a.nbPartic!==b.nbPartic)return a.nbPartic-b.nbPartic;
+      if(a.pref!==b.pref)return a.pref-b.pref;
+      return a.alea-b.alea;
+    });
+    var selectionnes=candidats.slice(0,dispo),nonSel=candidats.slice(dispo);
+    selectionnes.forEach(function(c){var k=String(c.insc.enfantId);partic[k]=(partic[k]||0)+1;(retenuDans[k]=retenuDans[k]||[]).push(activite.nom||"");});
+    return {actId:actId,activite:activite,dispo:dispo,candidats:candidats,selectionnes:selectionnes,nonSelectionnes:nonSel};
+  });
 }
 
 function previewSelection(){
-  var actId=document.getElementById("sel-activite").value;
-  if(!actId){document.getElementById("sel-preview").style.display="none";return;}
-  var activite=activites.find(function(a){return String(a.id)===String(actId);});if(!activite)return;
-  if(!limitePassee(activite)){alert(limiteAct(activite)?"La date limite d'inscription n'est pas encore passée ("+fmtDate(limiteAct(activite))+").":"Cette activité n'a pas de date limite d'inscription. Renseigne-la dans le module Activités.");return;}
-  var places=activite.places||0;
-  var confirmes=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="confirme";}).length;
-  var placesDisponibles=places-confirmes;
-  var enAttente=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="attente";});
-  var candidats=enAttente.map(function(insc){
-    var enfant=enfants.find(function(e){return String(e.id)===String(insc.enfantId);});
-    var nbPartic=inscriptions.filter(function(i){return String(i.enfantId)===String(insc.enfantId)&&i.statut==="confirme";}).length;
-    return {insc:insc,enfant:enfant,nbPartic:nbPartic,pref:insc.pref||99,alea:Math.random(),banni:enfant&&enfant.statut==="banni"};
-  }).filter(function(c){return !c.banni;});
-  candidats.sort(function(a,b){
-    var aJ=a.nbPartic===0?0:1,bJ=b.nbPartic===0?0:1;
-    if(aJ!==bJ)return aJ-bJ;
-    if(a.nbPartic!==b.nbPartic)return a.nbPartic-b.nbPartic;
-    if(a.pref!==b.pref)return a.pref-b.pref;
-    return a.alea-b.alea;
+  var val=document.getElementById("sel-activite").value;
+  if(!val){document.getElementById("sel-preview").style.display="none";document.getElementById("sel-confirm-btn").style.display="none";return;}
+  var ids;
+  if(val==="__tout__"){ids=activitesPretesSelection().map(function(a){return a.id;});}
+  else{
+    var activite=activites.find(function(a){return String(a.id)===String(val);});if(!activite)return;
+    if(!limitePassee(activite)){alert(limiteAct(activite)?"La date limite d'inscription n'est pas encore passée ("+fmtDate(limiteAct(activite))+").":"Cette activité n'a pas de date limite d'inscription. Renseigne-la dans le module Activités.");document.getElementById("sel-activite").value="";document.getElementById("sel-preview").style.display="none";return;}
+    ids=[val];
+  }
+  var res=calculerSelection(ids);
+  window._selectionResult={resultats:res};
+  var esc=function(x){return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;");};
+  var total=res.reduce(function(n,r){return n+r.selectionnes.length;},0);
+  var html='';
+  if(val==="__tout__"){
+    html+='<div style="background:#eaf3de;border-radius:8px;padding:9px 12px;font-size:12px;color:#275a0a;margin-bottom:10px">Les activités sont traitées <strong>dans l\'ordre de leur date limite</strong>. Un enfant retenu pour une activité compte comme ayant participé pour les suivantes : il ne passe donc pas prioritaire partout à la fois.</div>';
+  }else{
+    html+='<div style="background:#fff8e1;border-radius:8px;padding:9px 12px;font-size:12px;color:#664d03;margin-bottom:10px">Tu as choisi une seule activité. Les participations déjà confirmées ailleurs sont comptées, mais pas celles des autres activités encore à sélectionner. Le choix « Toutes les activités prêtes » évite ce risque.</div>';
+  }
+  html+='<div style="margin-bottom:8px"><strong>'+total+' enfant(s) sélectionné(s)</strong> pour '+res.length+' activité(s)</div>';
+  res.forEach(function(r){
+    html+='<div style="border:1px solid #eee;border-radius:10px;padding:10px 12px;margin-bottom:10px">';
+    html+='<div style="font-weight:700;font-size:14px">'+esc(r.activite.nom)+'</div>';
+    html+='<div style="font-size:12px;color:#888;margin-bottom:8px">Date limite : '+(limiteAct(r.activite)?fmtDate(limiteAct(r.activite)):"—")+' · '+r.dispo+' place(s) disponible(s) · '+r.candidats.length+' en attente</div>';
+    if(r.selectionnes.length){
+      html+='<div style="font-size:11px;font-weight:600;color:#275a0a;text-transform:uppercase;margin-bottom:6px">✓ Sélectionnés ('+r.selectionnes.length+')</div>';
+      html+=r.selectionnes.map(function(c){
+        var nom=c.enfant?esc((c.enfant.prenom||"")+" "+(c.enfant.nom||"")):"#"+c.insc.enfantId;
+        var raison=c.nbPartic===0?"jamais participé":c.nbPartic+" participation(s)";
+        if(c.ailleurs.length)raison+=" · déjà retenu pour "+esc(c.ailleurs.join(", "));
+        return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#eaf3de;border-radius:8px;margin-bottom:4px"><span>✓</span><div><strong>'+nom+'</strong> <span style="font-size:11px;color:#275a0a">('+raison+')</span></div></div>';
+      }).join("");
+    }else{
+      html+='<div style="font-size:12px;color:#888">Aucune place disponible ou personne en attente.</div>';
+    }
+    if(r.nonSelectionnes.length){
+      html+='<div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;margin:8px 0 6px">En attente ('+r.nonSelectionnes.length+')</div>';
+      html+=r.nonSelectionnes.map(function(c){
+        var nom=c.enfant?esc((c.enfant.prenom||"")+" "+(c.enfant.nom||"")):"#"+c.insc.enfantId;
+        return '<div style="padding:6px 10px;background:#f5f5f3;border-radius:8px;margin-bottom:4px"><strong style="color:#888">'+nom+'</strong></div>';
+      }).join("");
+    }
+    html+='</div>';
   });
-  var selectionnes=candidats.slice(0,placesDisponibles),nonSel=candidats.slice(placesDisponibles);
-  window._selectionResult={selectionnes:selectionnes,nonSelectionnes:nonSel,actId:actId};
-  var html='<div style="margin-bottom:8px"><strong>'+selectionnes.length+' sélectionné(s)</strong> sur '+candidats.length+' en attente</div>';
-  if(selectionnes.length){
-    html+='<div style="font-size:11px;font-weight:600;color:#275a0a;text-transform:uppercase;margin-bottom:6px">✓ Sélectionnés</div>';
-    html+=selectionnes.map(function(c){
-      var nom=c.enfant?(c.enfant.prenom||"")+" "+(c.enfant.nom||""):"#"+c.insc.enfantId;
-      var raison=c.nbPartic===0?"jamais participé":c.nbPartic+" participation(s)";
-      return '<div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:#eaf3de;border-radius:8px;margin-bottom:4px"><span>✓</span><div><strong>'+nom+'</strong> <span style="font-size:11px;color:#275a0a">('+raison+')</span></div></div>';
-    }).join("");
-  }
-  if(nonSel.length){
-    html+='<div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;margin:8px 0 6px">En attente</div>';
-    html+=nonSel.map(function(c){
-      var nom=c.enfant?(c.enfant.prenom||"")+" "+(c.enfant.nom||""):"#"+c.insc.enfantId;
-      return '<div style="padding:6px 10px;background:#f5f5f3;border-radius:8px;margin-bottom:4px"><strong style="color:#888">'+nom+'</strong></div>';
-    }).join("");
-  }
   document.getElementById("sel-preview-content").innerHTML=html;
   document.getElementById("sel-preview").style.display="block";
-  document.getElementById("sel-confirm-btn").style.display=selectionnes.length?"inline-block":"none";
+  document.getElementById("sel-confirm-btn").style.display=total?"inline-block":"none";
 }
 
 async function confirmerSelection(){
-  var result=window._selectionResult;if(!result)return;
-    if(!confirm('Confirmer '+result.selectionnes.length+' enfant(s) pour cette activité ?'))return;
-    var btn=document.getElementById("sel-confirm-btn");btn.textContent="Confirmation en cours...";btn.disabled=true;
+  var result=window._selectionResult;if(!result||!result.resultats)return;
+  var total=result.resultats.reduce(function(n,r){return n+r.selectionnes.length;},0);
+  if(!total)return;
+  if(!confirm('Confirmer '+total+' enfant(s) pour '+result.resultats.filter(function(r){return r.selectionnes.length;}).length+' activité(s) ?\n\nLa sélection affichée est enregistrée telle quelle.'))return;
+  var btn=document.getElementById("sel-confirm-btn");btn.textContent="Confirmation en cours...";btn.disabled=true;
   var errors=0;
-  for(var k=0;k<result.selectionnes.length;k++){
-    var insc=result.selectionnes[k].insc;
-    try{
-      await FriDB.query("inscriptions","PATCH",{statut:"confirme"},"?id=eq."+insc.id);
-      inscriptions=inscriptions.map(function(i){return i.id===insc.id?Object.assign({},i,{statut:"confirme"}):i;});
-    }catch(e){errors++;console.warn(e);}
+  for(var q=0;q<result.resultats.length;q++){
+    var sels=result.resultats[q].selectionnes;
+    for(var k=0;k<sels.length;k++){
+      var insc=sels[k].insc;
+      try{
+        await FriDB.query("inscriptions","PATCH",{statut:"confirme"},"?id=eq."+insc.id);
+        inscriptions=inscriptions.map(function(i){return i.id===insc.id?Object.assign({},i,{statut:"confirme"}):i;});
+      }catch(e){errors++;console.warn(e);}
+    }
   }
+  window._selectionResult=null;
   document.getElementById("mSelection").style.display="none";renderAll();
   btn.textContent="✓ Confirmer la sélection";btn.disabled=false;
-  alert("✓ "+result.selectionnes.length+" enfant(s) confirmé(s)"+(errors?" ("+errors+" erreur(s))":""));
+  alert("✓ "+(total-errors)+" enfant(s) confirmé(s)"+(errors?" ("+errors+" erreur(s))":"")+"\n\nPense ensuite à envoyer les confirmations de chaque activité.");
 }
 
 // ---- Chargement de données ----
