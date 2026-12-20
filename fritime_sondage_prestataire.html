@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Votre avis : Fri-Time Intyamon</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f3;margin:0;padding:20px;color:#1a1a1a}
+.card{max-width:560px;margin:0 auto;background:#fff;border:1px solid #eee;border-radius:14px;padding:26px}
+.logo{font-size:13px;font-weight:700;letter-spacing:.06em;color:#888;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 4px}
+.sub{font-size:13px;color:#888;margin-bottom:18px}
+.q{margin:18px 0 6px;font-size:14px;font-weight:600}
+.row{display:flex;gap:6px}
+.sm{flex:1;font-size:24px;padding:8px 0;border:1px solid #ddd;background:#fff;border-radius:10px;cursor:pointer}
+.sm.on{border-color:#1a1a1a;background:#f5f3ee}
+.lab{display:flex;justify-content:space-between;font-size:11px;color:#aaa;margin-top:3px}
+.opt{flex:1;padding:10px 4px;border:1px solid #ddd;background:#fff;border-radius:10px;cursor:pointer;font-size:13px}
+.opt.on{border-color:#1a1a1a;background:#f5f3ee;font-weight:600}
+textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:10px;font:inherit;font-size:14px;resize:vertical}
+.btn{width:100%;margin-top:20px;padding:13px;border:none;border-radius:10px;background:#1a1a1a;color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.msg{text-align:center;padding:30px 10px}
+.msg .ico{font-size:44px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">FRI-TIME INTYAMON</div>
+  <div id="etat-form">
+    <h1 id="titre">Votre avis sur l'activité</h1>
+    <div class="sub" id="sous-titre"></div>
+    <div id="questions"></div>
+    <div class="q">Souhaiteriez-vous renouveler la collaboration ?</div>
+    <div class="row">
+      <button class="opt" data-v="oui" onclick="choisirRefaire('oui')">👍 Oui</button>
+      <button class="opt" data-v="peutetre" onclick="choisirRefaire('peutetre')">🤔 Peut-être</button>
+      <button class="opt" data-v="non" onclick="choisirRefaire('non')">👎 Non</button>
+    </div>
+    <div class="q">Un commentaire ou une suggestion ? <span style="color:#bbb;font-weight:400">(facultatif)</span></div>
+    <textarea id="comment" rows="4" placeholder="Ce qui a bien fonctionné, ce que nous pourrions améliorer…"></textarea>
+    <button class="btn" id="envoyer" onclick="envoyer()" disabled>Envoyer mon retour</button>
+    <div style="font-size:11px;color:#bbb;margin-top:12px;text-align:center">Votre réponse est visible uniquement par le comité Fri-Time.</div>
+  </div>
+  <div id="etat-ok" class="msg hide"><div class="ico">🎉</div><h1>Merci pour votre retour !</h1><div class="sub">Il aide le comité Fri-Time à améliorer l'organisation des activités.</div></div>
+  <div id="etat-deja" class="msg hide"><div class="ico">✅</div><h1>Déjà répondu</h1><div class="sub">Vous avez déjà répondu à ce sondage. Merci !</div></div>
+  <div id="etat-err" class="msg hide"><div class="ico">⚠️</div><h1>Lien invalide</h1><div class="sub">Ce lien de sondage est incomplet. Utilisez le bouton du mail reçu.</div></div>
+</div>
+<script>
+var SB_URL='https://pixktldfpjtnimngvgqz.supabase.co';
+var SB_KEY='sb_publishable_ZV04eYw85SDFQi43SwZJTg_igofPU8X';
+var SB_HDR={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
+var QUESTIONS=[
+  {k:'organisation',l:"Organisation et préparation avec le comité"},
+  {k:'lieu',l:"Lieu et matériel mis à disposition"},
+  {k:'enfants',l:"Accueil et comportement des enfants"},
+  {k:'communication',l:"Communication avec le comité Fri-Time"},
+  {k:'global',l:"Appréciation générale de l'expérience"}
+];
+var SM=['😞','😕','😐','🙂','😄'];
+var notes={},refaire='';
+var id=new URLSearchParams(location.search).get('id')||'';
+function montrer(x){['etat-form','etat-ok','etat-deja','etat-err'].forEach(function(e){document.getElementById(e).classList.toggle('hide',e!==x);});}
+function fdate(d){var p=String(d||'').slice(0,10).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:'';}
+function maj(){document.getElementById('envoyer').disabled=!(QUESTIONS.every(function(q){return notes[q.k];})&&refaire);}
+function note(k,n){notes[k]=n;document.querySelectorAll('[data-k="'+k+'"] .sm').forEach(function(b,i){b.classList.toggle('on',i+1===n);});maj();}
+function choisirRefaire(v){refaire=v;document.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});maj();}
+document.getElementById('questions').innerHTML=QUESTIONS.map(function(q){
+  return '<div data-k="'+q.k+'"><div class="q">'+q.l+'</div><div class="row">'+SM.map(function(s,i){return '<button class="sm" onclick="note(\''+q.k+'\','+(i+1)+')">'+s+'</button>';}).join('')+'</div><div class="lab"><span>Décevant</span><span>Excellent</span></div></div>';
+}).join('');
+(async function(){
+  if(!id){montrer('etat-err');return;}
+  try{
+    var r=await fetch(SB_URL+'/rest/v1/sondages_prestataires?id=eq.'+encodeURIComponent(id)+'&select=activite,date_activite',{headers:SB_HDR});
+    var rows=await r.json();
+    if(!rows||!rows[0]){montrer('etat-err');return;}
+    document.getElementById('titre').textContent=rows[0].activite||'Votre avis';
+    document.getElementById('sous-titre').textContent=fdate(rows[0].date_activite);
+    var r2=await fetch(SB_URL+'/rest/v1/reponses_prestataires?sondage_id=eq.'+encodeURIComponent(id)+'&select=id',{headers:SB_HDR});
+    var d=await r2.json();
+    if(Array.isArray(d)&&d.length)montrer('etat-deja');
+  }catch(e){console.warn(e);}
+})();
+async function envoyer(){
+  var b=document.getElementById('envoyer');b.disabled=true;b.textContent='Envoi en cours...';
+  try{
+    var body={sondage_id:parseInt(id,10)||id,refaire:refaire,comment:document.getElementById('comment').value.trim()};
+    QUESTIONS.forEach(function(q){body[q.k]=notes[q.k];});
+    var r=await fetch(SB_URL+'/rest/v1/reponses_prestataires',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},SB_HDR),body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    montrer('etat-ok');
+  }catch(e){
+    console.warn(e);b.disabled=false;b.textContent='Envoyer mon retour';
+    alert("Votre retour n'a pas pu être envoyé. Merci de réessayer dans quelques instants.");
+  }
+}
+</script>
+</body>
+</html>

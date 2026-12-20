@@ -272,6 +272,18 @@ function doLogout(){
   </table>
 </div>
 
+<div class="section" style="margin-top:1.5rem">
+  <div class="section-header">
+    <span class="section-title">Sondages des prestataires</span>
+    <button class="btn btn-sm" onclick="openSendP()">+ Envoyer à un prestataire</button>
+  </div>
+  <div style="font-size:12px;color:#888;padding:0 16px 8px">Envoyé automatiquement au prestataire le lendemain de l'activité, s'il a une adresse email dans sa fiche. Tu peux aussi l'envoyer à la main.</div>
+  <table>
+    <thead><tr><th>Activité</th><th>Prestataire</th><th>Date activité</th><th>Réponse</th><th>Appréciation générale</th><th></th></tr></thead>
+    <tbody id="tbody-p"><tr><td colspan="6" style="color:#aaa;padding:14px">Chargement…</td></tr></tbody>
+  </table>
+</div>
+
 </div>
 
 <!-- Modal envoyer sondage -->
@@ -293,6 +305,21 @@ function doLogout(){
   <div class="mf">
     <button class="btn" onclick="closeMSend()">Annuler</button>
     <button class="btn btn-primary" onclick="saveSend()">📧 Envoyer le sondage</button>
+  </div>
+</div>
+</div>
+
+<!-- Modal envoyer sondage prestataire -->
+<div id="mSendP" class="overlay" onclick="if(event.target.id==='mSendP')document.getElementById('mSendP').style.display='none'">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-title">Envoyer un sondage à un prestataire</div>
+  <div class="fg"><label class="fl">Activité *</label>
+    <select class="fi" id="sp-activite" onchange="majInfoP()"><option value="">— Choisir une activité —</option></select>
+  </div>
+  <div id="sp-info" style="font-size:13px;color:#555;margin-bottom:.75rem"></div>
+  <div class="mf">
+    <button class="btn" onclick="document.getElementById('mSendP').style.display='none'">Annuler</button>
+    <button class="btn btn-primary" onclick="saveSendP()">📧 Envoyer le sondage</button>
   </div>
 </div>
 </div>
@@ -552,7 +579,86 @@ function openResults(id){
 }
 function closeMResults(){document.getElementById("mResults").style.display="none";}
 
-function renderAll(){renderMetrics();renderTable();}
+function renderAll(){renderMetrics();renderTable();renderTableP();}
+
+// ===== Sondages des prestataires =====
+var sondagesP=[], prestataires=[];
+var QP=[['organisation','Organisation et préparation'],['lieu','Lieu et matériel'],['enfants','Accueil et comportement des enfants'],['communication','Communication avec le comité'],['global','Appréciation générale']];
+function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderTableP(){
+  var tb=document.getElementById('tbody-p');if(!tb)return;
+  if(!sondagesP.length){tb.innerHTML='<tr><td colspan="6" style="color:#aaa;padding:14px">Aucun sondage envoyé à un prestataire pour le moment.</td></tr>';return;}
+  tb.innerHTML=sondagesP.slice().sort(function(a,b){return (b.id||0)-(a.id||0);}).map(function(x){
+    var r=x.rep;
+    return '<tr><td>'+esc(x.activite)+'</td><td>'+esc(x.prestataire||x.email)+'</td><td>'+fmtDate(String(x.date_activite||'').slice(0,10))+'</td>'+
+      '<td>'+(r?'<span style="color:#275a0a">✓ Reçue</span>':'<span style="color:#b05a00">En attente</span>')+'</td>'+
+      '<td style="font-size:20px">'+(r&&r.global?SMILEYS[r.global-1]:'—')+'</td>'+
+      '<td>'+(r?'<button class="btn btn-sm" onclick="openResultsP('+x.id+')">Voir</button>':'')+'</td></tr>';
+  }).join('');
+}
+function openResultsP(id){
+  var x=sondagesP.find(function(y){return y.id===id;});if(!x||!x.rep)return;
+  var r=x.rep;
+  var lab={oui:'👍 Oui',peutetre:'🤔 Peut-être',non:'👎 Non'};
+  document.getElementById('results-content').innerHTML='<div class="modal-title">'+esc(x.activite)+'</div>'+
+    '<div style="font-size:13px;color:#888;margin-bottom:12px">Retour de '+esc(x.prestataire||x.email)+' · '+fmtDate(String(r.created_at||'').slice(0,10))+'</div>'+
+    QP.map(function(q){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0ede6;font-size:13px"><span>'+q[1]+'</span><span style="font-size:20px">'+(r[q[0]]?SMILEYS[r[q[0]]-1]:'—')+'</span></div>';}).join('')+
+    '<div style="margin-top:12px;font-size:13px"><strong>Renouveler la collaboration :</strong> '+(lab[r.refaire]||'—')+'</div>'+
+    (r.comment?'<div class="reponse-comment" style="margin-top:10px">"'+esc(r.comment)+'"</div>':'<div style="font-size:12px;color:#bbb;font-style:italic;margin-top:10px">Aucun commentaire</div>')+
+    '<div class="mf" style="margin-top:14px"><button class="btn" onclick="closeMResults()">Fermer</button></div>';
+  document.getElementById('mResults').style.display='flex';
+}
+function emailPrest(a){
+  var pr=a.prest_id||a.prestId?prestataires.find(function(p){return String(p.id)===String(a.prest_id||a.prestId);}):null;
+  var email=String(a.prest_email||a.prestEmail||(pr&&pr.email)||'').trim();
+  return {email:email,nom:a.prest_contact||a.prestContact||(pr&&(pr.cn||pr.nom))||''};
+}
+function dispoP(){
+  return activites.filter(function(a){
+    if(!aeuLieu(a))return false;
+    if(sondagesP.some(function(x){return String(x.activite_id)===String(a.id);}))return false;
+    return !!emailPrest(a).email;
+  });
+}
+function openSendP(){
+  var dispo=dispoP();
+  var sel=document.getElementById('sp-activite');
+  sel.innerHTML='<option value="">— Choisir une activité —</option>'+dispo.map(function(a){return '<option value="'+a.id+'">'+esc(a.nom)+(a.date?' : '+a.date:'')+'</option>';}).join('');
+  document.getElementById('sp-info').textContent=dispo.length?'':"Aucune activité à sonder : il faut qu'elle ait eu lieu, qu'elle ne soit pas annulée, que son prestataire ait une adresse email et que son sondage n'ait pas déjà été envoyé.";
+  if(dispo.length){sel.value=String(dispo[0].id);majInfoP();}
+  document.getElementById('mSendP').style.display='flex';
+}
+function majInfoP(){
+  var a=activites.find(function(x){return String(x.id)===String(document.getElementById('sp-activite').value);});
+  document.getElementById('sp-info').textContent=a?('Le mail partira à : '+emailPrest(a).email):'';
+}
+async function saveSendP(){
+  if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi d\'un sondage à un prestataire',{type:'email-groupe',element:'Envoi d\'un sondage à un prestataire'})))return;
+  var a=activites.find(function(x){return String(x.id)===String(document.getElementById('sp-activite').value);});
+  if(!a){alert('Choisissez une activité');return;}
+  if(!aeuLieu(a)){alert("Cette activité n'a pas encore eu lieu.");return;}
+  var ep=emailPrest(a);
+  if(!ep.email){alert("Ce prestataire n'a pas d'adresse email.");return;}
+  if(!confirm('Envoyer le sondage à '+ep.email+' ?\n\nLe mail ne pourra pas être rappelé.'))return;
+  var row={activite_id:a.id,activite:a.nom,date_activite:a.date,prestataire:ep.nom,email:ep.email,date_envoi:new Date().toISOString().split('T')[0],statut:'envoye'};
+  try{
+    var res=await FriDB.query('sondages_prestataires','POST',row);
+    var id=res&&res[0]?res[0].id:null;
+    if(!id)throw new Error('enregistrement impossible');
+    await FriBrevo.sendSondagePrestataire({activite:a.nom,dateActivite:a.date,prestataire:ep.nom,email:ep.email},id,window.location.origin);
+    document.getElementById('mSendP').style.display='none';
+    await chargerP();renderAll();
+    alert('✓ Sondage envoyé à '+ep.email);
+  }catch(e){alert("Le sondage n'a pas pu être envoyé : "+e.message+"\n\nLes tables « sondages_prestataires » et « reponses_prestataires » ont-elles été créées dans Supabase ?");}
+}
+async function chargerP(){
+  try{
+    var rows=await FriDB.query('sondages_prestataires','GET',null,'?order=id.desc')||[];
+    var reps=await FriDB.query('reponses_prestataires','GET',null,'?order=created_at')||[];
+    sondagesP=rows.map(function(x){x.rep=reps.find(function(r){return String(r.sondage_id)===String(x.id);})||null;return x;});
+  }catch(e){console.warn('Sondages prestataires:',e);sondagesP=[];}
+  renderTableP();
+}
 renderAll();
 </script>
 
@@ -603,6 +709,8 @@ async function loadSondagesDB(){
         return m;
       });
     }
+    try{ prestataires=await FriDB.getPrestataires()||[]; }catch(e){}
+    await chargerP();
     renderAll();
   }catch(e){console.warn('DB:',e);}
 }

@@ -50,6 +50,7 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
     {t:"Suspension : absence non justifiée",q:"Quand tu suspends un enfant avec un motif contenant « absence » (ex. depuis les présences).",s:'sendNotificationBannissement',a:[enf,par,'Absence non signalée',true]},
     {t:"Fin de suspension",q:"Quand tu réactives un enfant suspendu (bouton Réactiver dans sa fiche), si son parent a un email.",s:'sendFinSuspension',a:[enf,par]},
     {t:"Sondage de satisfaction",q:"Aux familles des enfants qui ont participé, le lendemain d'une activité réalisée (envoi automatique). Même mail avec le bouton « + Envoyer un sondage » du module Sondages.",s:'sendSondage',a:[{activite:act.nom,participants:[{nom:enf.prenom+' '+enf.nom,email:par.email}]},42,'https://fritime-intyamon-1t2w.vercel.app']},
+    {t:"Sondage au prestataire",q:"Au prestataire qui a animé une activité, le lendemain de sa réalisation (envoi automatique, s'il a une adresse email). Même mail avec « + Envoyer à un prestataire » dans Sondages.",s:'sendSondagePrestataire',a:[{activite:act.nom,dateActivite:act.date,prestataire:'Croix-Rouge',email:'contact@exemple.ch'},43,'https://fritime-intyamon-1t2w.vercel.app']},
     {t:"Suspension de participation",q:"Quand tu suspends un enfant avec un autre motif (bouton Suspendre dans sa fiche).",s:'sendNotificationBannissement',a:[enf,par,'Comportement',false]}
   ];
   var cache={};

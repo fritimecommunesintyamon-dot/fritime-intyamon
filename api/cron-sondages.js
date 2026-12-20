@@ -76,7 +76,7 @@ module.exports = async function handler(req, res) {
   const hier = jourZurich(-1), debut = jourZurich(-3);
   const rapport = { simuler, du: debut, au: hier, activites: [] };
   try {
-    const acts = await sb('GET', 'activites', `?select=id,nom,date,statut&date=gte.${debut}&date=lte.${hier}`);
+    const acts = await sb('GET', 'activites', `?select=id,nom,date,statut,prest_id,prest_email,prest_contact&date=gte.${debut}&date=lte.${hier}`);
     for (const a of acts.filter(x => STATUTS_REALISES.includes(x.statut))) {
       const ligne = { activite: a.nom, date: a.date, envoyes: 0, raison: '' };
       rapport.activites.push(ligne);
@@ -114,6 +114,40 @@ module.exports = async function handler(req, res) {
           ligne.envoyes++;
         } catch (e) { ligne.erreurs = (ligne.erreurs || []).concat(e.message); }
       }
+    }
+    // sondage envoyé aux prestataires qui ont animé ces activités (indépendant de celui des familles)
+    rapport.prestataires = [];
+    for (const a of acts.filter(x => STATUTS_REALISES.includes(x.statut))) {
+      const l = { activite: a.nom, date: a.date, envoye: false, raison: '' };
+      rapport.prestataires.push(l);
+      try {
+        const deja = await sb('GET', 'sondages_prestataires', `?select=id&activite_id=eq.${a.id}`);
+        if (deja.length) { l.raison = 'sondage déjà envoyé'; continue; }
+        let email = String(a.prest_email || '').trim().toLowerCase();
+        let nom = a.prest_contact || '';
+        if (a.prest_id) {
+          const pr = (await sb('GET', 'prestataires', `?select=nom,cn,email&id=eq.${a.prest_id}`))[0];
+          if (pr) { email = email || String(pr.email || '').trim().toLowerCase(); nom = nom || pr.cn || pr.nom || ''; }
+        }
+        if (!email) { l.raison = 'pas d\'email pour ce prestataire'; continue; }
+        if (simuler) { l.raison = 'simulation : aucun mail envoyé'; l.destinataire = email; continue; }
+        const sond = (await sb('POST', 'sondages_prestataires', '', {
+          activite_id: a.id, activite: a.nom, date_activite: a.date, prestataire: nom, email,
+          date_envoi: jourZurich(0), statut: 'envoye'
+        }))[0];
+        const lien = `${SITE}/fritime_sondage_prestataire.html?id=${sond.id}`;
+        const html = `<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+  <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center"><h2 style="margin:0">Fri-Time Intyamon</h2></div>
+  <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
+    <p>Bonjour${nom ? ' ' + esc(nom) : ''},</p>
+    <p>Merci d'avoir animé l'activité <strong>${esc(a.nom)}</strong> du ${a.date.split('-').reverse().join('.')} pour Fri-Time Intyamon.</p>
+    <p>Pour améliorer l'organisation de nos prochaines activités, nous aimerions avoir votre retour. Cela ne prend que quelques minutes.</p>
+    <div style="text-align:center;margin:24px 0"><a href="${lien}" style="background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Donner mon retour</a></div>
+    <p style="font-size:13px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:16px">Fri-Time Intyamon, Commune d'Intyamon</p>
+  </div></div>`;
+        await sendEmail(email, `Votre retour sur ${a.nom} : Fri-Time Intyamon`, html);
+        l.envoye = true;
+      } catch (e) { l.erreur = e.message; }
     }
     return res.status(200).json(rapport);
   } catch (e) {

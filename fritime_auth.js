@@ -14,7 +14,8 @@ const FriAuth = {
   PUBLIC_PAGES: [
     "fritime_login.html",
     "fritime_inscription_publique.html",
-    "fritime_sondage_parent.html"
+    "fritime_sondage_parent.html",
+    "fritime_sondage_prestataire.html"
   ],
 
   // Droits par rôle

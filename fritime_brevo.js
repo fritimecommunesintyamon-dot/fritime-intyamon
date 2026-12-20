@@ -74,6 +74,33 @@ const FriBrevo = {
     return results;
   },
 
+  // Sondage envoyé au prestataire qui a animé une activité : { activite, dateActivite, prestataire, email }
+  async sendSondagePrestataire(sondage, sondageId, baseUrl) {
+    const lien = (baseUrl || window.location.origin) + '/fritime_sondage_prestataire.html?id=' + sondageId;
+    const esc = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    const d = String(sondage.dateActivite || '').slice(0,10).split('-');
+    const dateTxt = d.length === 3 ? ' du ' + d[2] + '.' + d[1] + '.' + d[0] : '';
+    const html = `
+      <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+        <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center">
+          <h2 style="margin:0">Fri-Time Intyamon</h2>
+        </div>
+        <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
+          <p>Bonjour${sondage.prestataire ? ' ' + esc(sondage.prestataire) : ''},</p>
+          <p>Merci d'avoir animé l'activité <strong>${esc(sondage.activite)}</strong>${dateTxt} pour Fri-Time Intyamon.</p>
+          <p>Pour améliorer l'organisation de nos prochaines activités, nous aimerions avoir votre retour. Cela ne prend que quelques minutes.</p>
+          <div style="text-align:center;margin:24px 0">
+            <a href="${lien}" style="background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Donner mon retour</a>
+          </div>
+          <p style="font-size:13px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:16px">
+            Fri-Time Intyamon, Commune d'Intyamon
+          </p>
+        </div>
+      </div>`;
+    const r = await FriBrevo.sendEmail(sondage.email, 'Votre retour sur ' + sondage.activite + ' : Fri-Time Intyamon', html);
+    return [{success: true, nom: sondage.prestataire, id: r.messageId}];
+  },
+
   async sendSondage(sondage, sondageId, baseUrl) {
     const participants = sondage.participants || [];
     const results = [];
