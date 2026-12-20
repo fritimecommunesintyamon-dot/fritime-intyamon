@@ -1107,7 +1107,9 @@ function whatsappInvite(){
   _ivErr('');
   var d=_ivVal('iv-tel').replace(/\D/g,'');
   if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='41'+d.slice(1);
-  window.open('https://wa.me/'+d+'?text='+encodeURIComponent(document.getElementById('iv-msg').value),'_blank');
+  // WhatsApp (lien wa.me) abîme les emojis : on les retire pour cet envoi uniquement
+  var txt=document.getElementById('iv-msg').value.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g,'').replace(/[\u2600-\u27BF\uFE0F\u200D]/g,'').replace(/^ +/gm,'').replace(/ {2,}/g,' ').replace(/ +\n/g,'\n');
+  window.open('https://wa.me/'+d+'?text='+encodeURIComponent(txt),'_blank');
 }
 async function envoyerInviteMail(){
   var email=_ivVal('iv-email');
