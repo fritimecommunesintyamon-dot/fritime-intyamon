@@ -988,6 +988,7 @@ async function chargerComptes(){
   try{ comptesDB=await FriDB.query('comptes','GET',null,'?order=id'); if(!Array.isArray(comptesDB))comptesDB=[]; }
   catch(e){ console.warn('Comptes non disponibles:',e); comptesDB=[]; }
   renderPendingAccounts();
+  appliquerRetraitsProgrammes();
   renderAccesActifs();
 }
 function renderPendingAccounts(){
@@ -1027,7 +1028,8 @@ function renderAccesActifs(){
     var moi=(c.email||'').toLowerCase()===String(me||'').toLowerCase();
     return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f0ede6">'+
       '<div style="flex:1"><div style="font-weight:500;font-size:13px">'+_esc(c.prenom)+' '+_esc(c.nom)+(moi?' <span style="font-size:11px;color:#888">(vous)</span>':'')+'</div>'+
-      '<div style="font-size:12px;color:#888;margin-top:2px">'+_esc(c.email)+' · '+_esc(c.role)+'</div></div>'+
+      '<div style="font-size:12px;color:#888;margin-top:2px">'+_esc(c.email)+' · '+_esc(c.role)+'</div>'+finAccesHtml(c)+'</div>'+
+      (moi?'':'<button onclick="programmerRetrait('+c.id+')" style="padding:5px 12px;background:#fff;color:#7a5200;border:1px solid #f0d58c;border-radius:6px;cursor:pointer;font-size:12px;margin-right:6px">📅 Programmer le retrait</button>')+
       (moi?'':'<button onclick="retirerAcces('+c.id+')" style="padding:5px 12px;background:#fff;color:#791f1f;border:1px solid #f7c1c1;border-radius:6px;cursor:pointer;font-size:12px">Retirer l\'accès</button>')+
     '</div>';
   }).join("");
@@ -1041,6 +1043,46 @@ function renderAccesActifs(){
     }).join("");
   }
   list.innerHTML=html;
+}
+function _isoLocal(d){return d.toLocaleDateString('sv-SE');}
+function finAccesHtml(c){
+  if(!c.date_fin_acces)return '';
+  var iso=String(c.date_fin_acces).slice(0,10);
+  var jours=Math.round((new Date(iso+'T00:00:00')-new Date(_isoLocal(new Date())+'T00:00:00'))/86400000);
+  var p=iso.split('-').reverse().join('.');
+  var proche=jours<=7;
+  return '<div style="font-size:12px;margin-top:3px;color:'+(proche?'#a35f00':'#555')+';font-weight:'+(proche?'700':'400')+'">📅 Fin d\'accès prévue le '+p+(jours>=0?' (dans '+jours+' jour'+(jours>1?'s':'')+')':'')+' <a href="#" onclick="annulerRetrait('+c.id+');return false" style="margin-left:6px;color:#791f1f">annuler</a></div>';
+}
+async function programmerRetrait(id){
+  if(!peutGererAcces())return;
+  var compte=comptesDB.find(function(c){return c.id===id;});
+  if(!compte)return;
+  var cur=compte.date_fin_acces?String(compte.date_fin_acces).slice(0,10).split('-').reverse().join('.'):'';
+  var saisie=prompt("Date à laquelle l'accès de "+compte.prenom+" "+compte.nom+" sera retiré (JJ.MM.AAAA).\n\nÀ partir de ce jour, cette personne ne pourra plus se connecter.",cur);
+  if(saisie===null)return;
+  var m=String(saisie).trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);
+  if(!m){alert('Date non valide. Écris-la sous la forme JJ.MM.AAAA, par exemple 31.12.2026.');return;}
+  var iso=m[3]+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2);
+  var test=new Date(iso+'T00:00:00');
+  if(isNaN(test)||test.getDate()!==parseInt(m[1],10)){alert('Cette date n\'existe pas.');return;}
+  if(iso<=_isoLocal(new Date())){alert('La date doit être dans le futur. Pour retirer l\'accès tout de suite, utilise « Retirer l\'accès ».');return;}
+  try{ await _majCompte(id,{date_fin_acces:iso}); }
+  catch(e){ alert("Impossible de programmer le retrait : "+e.message+"\n\nLa commande SQL (colonne date_fin_acces) a-t-elle été lancée dans Supabase ?"); }
+}
+async function annulerRetrait(id){
+  if(!peutGererAcces())return;
+  if(!confirm("Annuler le retrait programmé de cet accès ?"))return;
+  try{ await _majCompte(id,{date_fin_acces:null}); }
+  catch(e){ alert("Impossible d'annuler : "+e.message); }
+}
+// Applique les retraits programmés dont la date est atteinte
+async function appliquerRetraitsProgrammes(){
+  if(!peutGererAcces())return;
+  var today=_isoLocal(new Date());
+  var echus=comptesDB.filter(function(c){return c.actif===true&&c.date_fin_acces&&String(c.date_fin_acces).slice(0,10)<=today;});
+  for(var i=0;i<echus.length;i++){
+    try{ await _majCompte(echus[i].id,{actif:false,statut:'retire'}); }catch(e){console.warn('Retrait programmé:',e);}
+  }
 }
 async function _majCompte(id,patch){
   await FriDB.query('comptes','PATCH',patch,'?id=eq.'+id);

@@ -75,6 +75,13 @@ const FriAuth = {
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   },
 
+  // Vrai si la date de fin d'accès programmée est atteinte (le jour choisi, l'accès est retiré)
+  accesExpire(c) {
+    if (!c || !c.date_fin_acces) return false;
+    const today = new Date().toLocaleDateString('sv-SE');
+    return String(c.date_fin_acces).slice(0, 10) <= today;
+  },
+
   // Vérifie en base que le compte de la session est toujours actif.
   // En cas de panne réseau on ne déconnecte pas (seule une réponse « compte absent ou désactivé » déconnecte).
   async verifierCompteActif(user) {
@@ -82,7 +89,13 @@ const FriAuth = {
       let n = 0;
       while (typeof FriDB === "undefined" && n < 30) { await new Promise(r => setTimeout(r, 100)); n++; }
       if (typeof FriDB === "undefined") return;
-      const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(user.email) + "&select=actif");
+      const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(user.email) + "&select=actif,date_fin_acces");
+      if (Array.isArray(r) && r.length && r[0].actif === true && this.accesExpire(r[0])) {
+        try { await FriDB.query("comptes", "PATCH", { actif: false, statut: "retire" }, "?email=eq." + encodeURIComponent(user.email)); } catch (e2) {}
+        alert("Votre accès à l'application a pris fin. Vous allez être déconnecté.");
+        this.logout();
+        return;
+      }
       if (Array.isArray(r) && (!r.length || r[0].actif !== true)) {
         alert("Votre accès à l'application a été retiré. Vous allez être déconnecté.");
         this.logout();
@@ -94,8 +107,9 @@ const FriAuth = {
   async loginDB(email, pwd) {
     if (typeof FriDB === "undefined") return null;
     const h = await this.hashPwd(email, pwd);
-    const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(email.trim().toLowerCase()) + "&actif=eq.true&select=prenom,nom,email,role,pwd_hash");
+    const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(email.trim().toLowerCase()) + "&actif=eq.true&select=prenom,nom,email,role,pwd_hash,date_fin_acces");
     if (!Array.isArray(r) || !r.length || r[0].pwd_hash !== h) return null;
+    if (this.accesExpire(r[0])) return null;
     const c = r[0];
     const user = {
       nom: ((c.prenom || "") + " " + (c.nom || "")).trim(),
