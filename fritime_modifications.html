@@ -581,6 +581,15 @@ async function loadModifDB(){
     return;
   }
   renderAll();
+  // les décisions rendues sur mes demandes sont considérées comme vues (pastille du menu)
+  try{
+    var u=(typeof FriAuth!=='undefined'&&FriAuth.getUser)?FriAuth.getUser():null;
+    if(u&&u.droits!=='president'){
+      var vues=demandes.filter(function(d){return d.demandeur===u.nom&&d.statut!=='en-attente';}).map(function(d){return d.id;});
+      localStorage.setItem('ft_dem_vues_'+String(u.email||'').toLowerCase(),JSON.stringify(vues));
+      if(window.FTBadges)FTBadges.refresh();
+    }
+  }catch(e){}
 }
 loadModifDB();
 </script>

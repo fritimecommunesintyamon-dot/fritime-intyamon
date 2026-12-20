@@ -296,7 +296,17 @@
         var t=await compter('taches','?assignee=eq.'+esc(u.nom)+'&statut=not.in.(terminee,archivee,done)&select=id');
         mettre('taches',t.length,t.length+' tâche(s) à faire pour toi');
       }catch(e){}
-      if(!chefs){ mettre('comite',0); mettre('modifications',0); return; }
+      if(!chefs){
+        mettre('comite',0);
+        // Demandes : décisions rendues sur mes demandes que je n'ai pas encore consultées
+        try{
+          var mine=await compter('demandes','?demandeur=eq.'+esc(u.nom)+'&statut=neq.en-attente&select=id,statut');
+          var vues=[]; try{vues=JSON.parse(localStorage.getItem('ft_dem_vues_'+String(u.email||'').toLowerCase())||'[]');}catch(e){}
+          var nv=mine.filter(function(x){return vues.indexOf(x.id)<0;}).length;
+          mettre('modifications',nv,nv+' réponse(s) à tes demandes');
+        }catch(e){}
+        return;
+      }
       // Comité : demandes d'accès à valider + membres dont le rôle reste à définir
       try{
         var c=await compter('comptes','?select=id,actif,statut');
