@@ -389,7 +389,7 @@ textarea{resize:vertical;min-height:80px}
               <div>📋 <strong>Liste à gauche</strong> : toutes les activités en cours ou archivées. Cliquez sur une pour ouvrir sa fiche détaillée à droite.</div>
               <div>🔍 <strong>Recherche</strong> : tapez le nom d'une activité dans le champ de recherche pour la retrouver rapidement.</div>
               <div>✅ <strong>Checklist</strong> : dans la fiche à droite, cochez les étapes de préparation au fur et à mesure. La section <em>"Avant le jour J"</em> doit être complète pour passer en statut « Prête jour J ».</div>
-              <div>👥 <strong>Présences</strong> : le jour de l'activité, la liste des inscrits s'affiche dans la fiche. Vous pouvez marquer chaque enfant présent ou absent.</div>
+              <div>👥 <strong>Présences</strong> : le bouton « 👥 Présences » de chaque activité ouvre la feuille des enfants confirmés (infos de la fiche, présent / absent, et case « Payé » si l'activité est payante).</div>
               <div>✏️ <strong>Modifier</strong> : le bouton <em>Modifier l'activité</em> dans la fiche renvoie vers l'onglet Activités pour éditer les infos.</div>
               <div>📁 <strong>Archives</strong> : les activités passées basculent automatiquement dans l'onglet Archives.</div>
             </div>
@@ -497,6 +497,17 @@ textarea{resize:vertical;min-height:80px}
   </div>
 </div>
 </div>
+<div id="mPres" class="overlay" onclick="if(event.target.id==='mPres')presClose()">
+<div class="modal" style="max-width:760px" onclick="event.stopPropagation()">
+  <div class="modal-title" id="pr-title">👥 Présences</div>
+  <div class="modal-body" id="pr-body"></div>
+  <div class="modal-footer" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+    <button class="btn" onclick="presClose()">Fermer</button>
+    <button class="btn btn-primary" onclick="presImprimer()">🖨️ Imprimer la feuille</button>
+  </div>
+</div>
+</div>
+
 <div id="mSendPrest" class="overlay" onclick="if(event.target.id==='mSendPrest')prestCloseSend()">
 <div class="modal" style="max-width:640px" onclick="event.stopPropagation()">
   <div class="modal-title" id="ps-title">📨 Envoyer au prestataire</div>
@@ -1006,6 +1017,7 @@ function renderGrid(){
       </div>
       <div style="display:flex;gap:.5rem;padding:.5rem .75rem .75rem">
         <button class="btn btn-outline btn-sm" style="flex:1;font-weight:700" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
+        <button class="btn btn-outline btn-sm" title="Feuille de présence et paiements" onclick="event.stopPropagation();presOpen(${a.id})">👥 Présences</button>
         ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn btn-outline btn-sm" title="Envoyer les détails, le règlement et les infos données aux parents" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Prestataire</button>`:''}
       </div>
     </div>`;
@@ -2795,6 +2807,105 @@ async function prestChargerRegl(){
   var r3=await lire('confirmation_rappels');if(Array.isArray(r3))out.rappels=r3.filter(function(x){return x&&(x.titre||x.texte);});
   _psRegl=out;return out;
 }
+
+/* ===== Feuille de présence + paiements ===== */
+var _presActId=null;
+function presInscs(id){
+  return inscriptions.filter(function(i){
+    return String(i.activiteId||i.activite_id)===String(id)&&['confirme','present','absent'].indexOf(i.statut)>=0;
+  });
+}
+function presEnf(i){return enfants.find(function(e){return String(e.id)===String(i.enfantId||i.enfant_id);});}
+function presOpen(id){
+  _presActId=id;
+  var a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
+  document.getElementById('pr-title').textContent='👥 Présences : '+a.nom;
+  presRender();
+  document.getElementById('mPres').classList.add('open');
+}
+function presClose(){document.getElementById('mPres').classList.remove('open');}
+function presRender(){
+  var a=activites.find(function(x){return String(x.id)===String(_presActId);});if(!a)return;
+  var list=presInscs(a.id);
+  var payant=Number(a.coutType)>0;
+  var h='<div style="font-size:13px;color:#555;margin-bottom:.6rem">'+(a.date?fd(String(a.date).slice(0,10)):'')+(a.deb?' · '+a.deb+(a.fin?'–'+a.fin:''):'')+(a.lieu?' · '+esc(a.lieu):'')+'</div>';
+  if(payant){
+    var rs=payResume(a);
+    h+='<div style="background:#fff4e0;border:1px solid #e0a020;border-radius:8px;padding:8px 12px;margin-bottom:.75rem;font-size:13px;color:#5a3500"><strong>💳 Activité payante : '+a.coutType+' CHF par enfant</strong>'+(rs?'<br>'+esc(rs):'')+'</div>';
+  }
+  if(!list.length){
+    h+='<div style="color:#888;font-size:13px;padding:1rem 0">Aucun enfant confirmé pour cette activité pour le moment.</div>';
+    document.getElementById('pr-body').innerHTML=h;return;
+  }
+  var np=list.filter(function(i){return i.presence==='present';}).length;
+  var na=list.filter(function(i){return i.presence==='absent';}).length;
+  var npay=list.filter(function(i){return i.paye===true;}).length;
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:.6rem"><div style="font-size:13px;color:#666">'+list.length+' enfant(s) · '+np+' présent(s) · '+na+' absent(s) · '+(list.length-np-na)+' non coché(s)'+(payant?' · 💳 '+npay+'/'+list.length+' payé(s)':'')+'</div><button class="btn btn-sm" onclick="presTous()">✓ Tous présents</button></div>';
+  list.forEach(function(i){
+    var e=presEnf(i);if(!e)return;
+    var nom=((e.prenom||'')+' '+(e.nom||'')).trim();
+    var age=e.ddn?Math.floor((Date.now()-new Date(e.ddn).getTime())/31557600000):(e.age||'?');
+    var par=((e.pp||'')+' '+(e.pn||'')).trim();
+    var photo=e.photo_accord===true?'📸 Photos autorisées':e.photo_accord===false?'🚫 Photos refusées':'📸 Photos non renseigné';
+    var photoCol=e.photo_accord===false?'#a32d2d':'#666';
+    h+='<div style="border:1px solid #e5e5e0;border-radius:10px;padding:10px 12px;margin-bottom:8px">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start">'
+      +'<div style="min-width:200px;flex:1"><div style="font-weight:700;font-size:14px">'+esc(nom)+' <span style="font-weight:400;color:#888;font-size:12px">'+age+' ans'+(e.commune?' · '+esc(e.commune):'')+'</span></div>'
+      +'<div style="font-size:12px;color:#555;margin-top:3px">👤 '+esc(par||'—')+(e.pt?' · '+esc(e.pt):'')+(e.pe?' · '+esc(e.pe):'')+'</div>'
+      +((e.urg_nom||e.urg_tel)?'<div style="font-size:12px;color:#7a4a00;margin-top:2px">🆘 '+esc(e.urg_nom||'—')+(e.urg_tel?' · '+esc(e.urg_tel):'')+(e.urg_autres?' · '+esc(e.urg_autres):'')+'</div>':'')
+      +(e.notes?'<div style="font-size:12px;color:#791f1f;margin-top:2px">⚠️ '+esc(e.notes)+'</div>':'')
+      +'<div style="font-size:11px;color:'+photoCol+';margin-top:2px">'+photo+'</div></div>'
+      +'<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'
+      +'<div style="display:flex;gap:6px"><button class="btn btn-sm" style="'+(i.presence==='present'?'background:#e8f5e0;border-color:#3f7d20;font-weight:700':'')+'" onclick="presSet('+i.id+',\'present\')">✓ Présent</button>'
+      +'<button class="btn btn-sm" style="'+(i.presence==='absent'?'background:#fde8e8;border-color:#a32d2d;font-weight:700':'')+'" onclick="presSet('+i.id+',\'absent\')">✗ Absent</button></div>'
+      +(payant?'<label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;'+(i.paye===true?'color:#3f7d20;font-weight:700':'color:#7a4a00')+'"><input type="checkbox" '+(i.paye===true?'checked':'')+' onchange="presPaye('+i.id+',this.checked)"> 💳 Payé</label>':'')
+      +'</div></div></div>';
+  });
+  document.getElementById('pr-body').innerHTML=h;
+}
+function presAlerte(e,col){
+  alert("L'enregistrement n'a pas abouti : "+((e&&e.message)||e)+(col?"\n\nSi le message parle d'une colonne inconnue, exécute dans Supabase (SQL Editor) :\nalter table inscriptions add column if not exists paye boolean default false;":""));
+}
+async function presSet(inscId,val){
+  var i=inscriptions.find(function(x){return x.id===inscId;});if(!i)return;
+  var old={presence:i.presence,statut:i.statut};
+  var np=i.presence===val?null:val;
+  var ns=i.presence===val?i.statut:val;
+  i.presence=np;i.statut=ns;presRender();
+  try{await FriDB.query('inscriptions','PATCH',{presence:np,statut:ns},'?id=eq.'+inscId);}
+  catch(e){i.presence=old.presence;i.statut=old.statut;presRender();presAlerte(e,false);}
+}
+async function presPaye(inscId,v){
+  var i=inscriptions.find(function(x){return x.id===inscId;});if(!i)return;
+  var old=i.paye;i.paye=v;presRender();
+  try{await FriDB.query('inscriptions','PATCH',{paye:v},'?id=eq.'+inscId);}
+  catch(e){i.paye=old;presRender();presAlerte(e,true);}
+}
+async function presTous(){
+  var list=presInscs(_presActId).filter(function(i){return i.presence!=='present';});
+  if(!list.length)return;
+  for(var k=0;k<list.length;k++){
+    var i=list[k];var oldP=i.presence,oldS=i.statut;i.presence='present';i.statut='present';
+    try{await FriDB.query('inscriptions','PATCH',{presence:'present',statut:'present'},'?id=eq.'+i.id);}
+    catch(e){i.presence=oldP;i.statut=oldS;presAlerte(e,false);break;}
+  }
+  presRender();
+}
+function presImprimer(){
+  var a=activites.find(function(x){return String(x.id)===String(_presActId);});if(!a)return;
+  var list=presInscs(a.id);var payant=Number(a.coutType)>0;
+  var rows=list.map(function(i,n){
+    var e=presEnf(i);if(!e)return '';
+    var age=e.ddn?Math.floor((Date.now()-new Date(e.ddn).getTime())/31557600000):(e.age||'');
+    var par=((e.pp||'')+' '+(e.pn||'')).trim();
+    var urg=(e.urg_nom||e.urg_tel)?((e.urg_nom||'')+(e.urg_tel?' '+e.urg_tel:'')+(e.urg_autres?' ('+e.urg_autres+')':'')):'';
+    return '<tr><td>'+(n+1)+'</td><td><strong>'+esc((e.prenom||'')+' '+(e.nom||''))+'</strong><br>'+age+' ans'+(e.commune?' · '+esc(e.commune):'')+'</td><td>'+esc(par)+'<br>'+esc(e.pt||'')+'</td><td>'+esc(urg)+'</td><td class="al">'+esc(e.notes||'')+'</td><td class="c">'+(e.photo_accord===true?'oui':e.photo_accord===false?'<strong>NON</strong>':'?')+'</td><td class="c box">'+(i.presence==='present'?'☑':'☐')+'</td>'+(payant?'<td class="c box">'+(i.paye===true?'☑':'☐')+'</td>':'')+'</tr>';
+  }).join('');
+  var w=window.open('','_blank');if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Présences '+esc(a.nom)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#222}h1{font-size:17px;margin:0 0 3px}.s{color:#555;margin-bottom:8px}.p{background:#fff4e0;border:1px solid #e0a020;padding:5px 8px;margin-bottom:8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eee}.c{text-align:center}.box{font-size:18px}.al{color:#791f1f}</style></head><body><h1>Feuille de présence : '+esc(a.nom)+'</h1><div class="s">'+(a.date?fd(String(a.date).slice(0,10)):'')+(a.deb?' · '+esc(a.deb)+(a.fin?'–'+esc(a.fin):''):'')+(a.lieu?' · '+esc(a.lieu):'')+' · '+list.length+' enfant(s)</div>'+(payant?'<div class="p"><strong>Activité payante : '+esc(a.coutType)+' CHF par enfant</strong>'+(payResume(a)?' · '+esc(payResume(a)):'')+'</div>':'')+'<table><thead><tr><th>#</th><th>Enfant</th><th>Parent / tél.</th><th>Contact d\'urgence</th><th>Allergies / remarques</th><th>Photo</th><th>Présent</th>'+(payant?'<th>Payé</th>':'')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="8">Aucun enfant confirmé.</td></tr>')+'</tbody></table><script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+  w.document.close();
+}
+
 function prestOpenSend(id){
   var a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
   var pr=a.prestId?prestataires.find(function(p){return String(p.id)===String(a.prestId);}):null;
