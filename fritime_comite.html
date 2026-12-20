@@ -330,6 +330,9 @@ function doLogout(){
           <button class="btn btn-sm" onclick="addNewRole('cr')" type="button">OK</button>
         </div>
       </div>
+      <div style="margin-top:8px"><label class="fl" style="font-size:12px">Remplaçant du rôle (facultatif)</label>
+        <select class="fi" id="csu"><option value="">— Aucun —</option></select>
+      </div>
     </div>
     <div class="fg"><label class="fl">Statut</label>
       <select class="fi" id="cs">
@@ -369,9 +372,6 @@ function doLogout(){
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Fin d\'engagement (facultatif)</label><input class="fi" type="date" id="cfe" /></div>
-    <div class="fg"><label class="fl">Remplaçant du rôle</label>
-      <select class="fi" id="csu"><option value="">— Aucun —</option></select>
-    </div>
 
   </div>
   <div class="fg"><label class="fl">Notes</label><textarea class="fi" id="cno" placeholder="Informations complémentaires..."></textarea></div>
@@ -406,6 +406,9 @@ function doLogout(){
           <input class="fi" id="er-new-val" placeholder="Nouveau rôle..." style="flex:1" />
           <button class="btn btn-sm" onclick="addNewRole('er')" type="button">OK</button>
         </div>
+      </div>
+      <div style="margin-top:8px"><label class="fl" style="font-size:12px">Remplaçant du rôle (facultatif)</label>
+        <select class="fi" id="esu"><option value="">— Aucun —</option></select>
       </div>
     </div>
     <div class="fg"><label class="fl">Statut</label>
@@ -446,9 +449,6 @@ function doLogout(){
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Fin d\'engagement</label><input class="fi" type="date" id="efe" /></div>
-    <div class="fg"><label class="fl">Remplaçant du rôle</label>
-      <select class="fi" id="esu"><option value="">— Aucun —</option></select>
-    </div>
   </div>
   <div class="fg"><label class="fl">Notes</label><textarea class="fi" id="eno"></textarea></div>
 
