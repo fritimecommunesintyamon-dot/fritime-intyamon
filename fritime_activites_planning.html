@@ -607,10 +607,11 @@ textarea{resize:vertical;min-height:80px}
       <div class="sec" id="f-pay-bloc" style="display:none;background:#f7f9fc;border:1px solid #dbe5f1;border-radius:10px;padding:10px 12px">
         <label>💳 Paiement par les familles</label>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
-          <div><div style="font-size:12px;color:#666;margin-bottom:3px">Mode de paiement</div><select id="f-pay-mode"><option value="">À définir</option><option>Sur place, en espèces</option><option>TWINT</option><option>Virement bancaire</option><option>Sur facture</option><option>Autre (voir précisions)</option></select></div>
-          <div><div style="font-size:12px;color:#666;margin-bottom:3px">Date limite de paiement</div><input type="date" id="f-pay-limite"></div>
+          <div><div style="font-size:12px;color:#666;margin-bottom:3px">Mode de paiement</div><select id="f-pay-mode"><option value="">À définir</option><option>TWINT</option><option>Espèces le jour même</option></select></div>
+          <div><div style="font-size:12px;color:#666;margin-bottom:3px">Date limite de paiement <span style="color:#aaa">(inutile si espèces le jour même)</span></div><input type="date" id="f-pay-limite"></div>
         </div>
-        <div style="margin-top:8px"><div style="font-size:12px;color:#666;margin-bottom:3px">Précisions (facultatif)</div><input type="text" id="f-pay-info" placeholder="Ex : TWINT au 079 123 45 67, ou espèces à l'accueil"></div>
+        <div style="margin-top:8px"><div style="font-size:12px;color:#666;margin-bottom:3px">Qui encaisse l'argent ?</div><select id="f-pay-par"><option value="">À définir</option><option>Comité Fri-Time</option><option>Prestataire</option></select></div>
+        <div style="margin-top:8px"><div style="font-size:12px;color:#666;margin-bottom:3px">Précisions (facultatif)</div><input type="text" id="f-pay-info" placeholder="Ex : numéro TWINT à utiliser"></div>
         <div style="font-size:12px;color:#888;margin-top:4px">Ces informations sont affichées dans le formulaire d'inscription et dans le mail de confirmation.</div>
       </div>
       <div class="sec"><label>Prestataire</label>
@@ -932,10 +933,10 @@ function payResume(a){
   if(!a||!(Number(a.coutType)>0))return '';
   var p=[];
   if(a.paiementMode)p.push(a.paiementMode);
+  if(a.paiementPar)p.push('à payer au '+(a.paiementPar==='Prestataire'?'prestataire':'comité Fri-Time'));
   if(a.paiementInfo)p.push(a.paiementInfo);
-  var t=p.join(' : ');
-  if(a.paiementLimite)t+=(t?', ':'')+"à régler jusqu'au "+fd(String(a.paiementLimite).slice(0,10));
-  return t;
+  if(a.paiementLimite)p.push("jusqu'au "+fd(String(a.paiementLimite).slice(0,10)));
+  return p.join(' · ');
 }
 function limiteAct(a){
   // date limite : celle de l'activité si elle existe, sinon la plus tardive des calendriers qui la contiennent
@@ -1040,7 +1041,7 @@ function openCreate(editing){
       document.getElementById('f-places').value=a.places||'';
       renderFrais(fraisDe(a));
       document.getElementById('f-cout-participant').value=(a.coutType==null?'':a.coutType);
-      document.getElementById('f-pay-mode').value=a.paiementMode||'';document.getElementById('f-pay-info').value=a.paiementInfo||'';document.getElementById('f-pay-limite').value=a.paiementLimite?String(a.paiementLimite).slice(0,10):'';majPayBloc();
+      document.getElementById('f-pay-mode').value=a.paiementMode||'';document.getElementById('f-pay-par').value=a.paiementPar||'';document.getElementById('f-pay-info').value=a.paiementInfo||'';document.getElementById('f-pay-limite').value=a.paiementLimite?String(a.paiementLimite).slice(0,10):'';majPayBloc();
       document.getElementById('f-age-min').value=a.ageMin||'';
       document.getElementById('f-age-max').value=a.ageMax||'';
       document.getElementById('f-notes').value=a.notes||'';
@@ -1077,7 +1078,7 @@ function openCreate(editing){
     document.getElementById('f-places').value='';
     renderFrais([]);
     document.getElementById('f-cout-participant').value='';
-    document.getElementById('f-pay-mode').value='';document.getElementById('f-pay-info').value='';document.getElementById('f-pay-limite').value='';majPayBloc();
+    document.getElementById('f-pay-mode').value='';document.getElementById('f-pay-par').value='';document.getElementById('f-pay-info').value='';document.getElementById('f-pay-limite').value='';majPayBloc();
     document.getElementById('f-age-min').value='';
     document.getElementById('f-age-max').value='';
     _publique=false;
@@ -1374,6 +1375,7 @@ async function saveActivite(){
     cout_facture:(function(){var l=lireFrais();if(!l.length)return 'comite';var p=l.map(function(f){return f.par;}).filter(function(v,i,r){return r.indexOf(v)===i;});return p.length>1?'mixte':p[0];})(),
     cout_type:(function(){var v=document.getElementById('f-cout-participant').value.trim().replace(',','.');if(v==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;})(),
     paiement_mode:payActif()?(document.getElementById('f-pay-mode').value||null):null,
+    paiement_par:payActif()?(document.getElementById('f-pay-par').value||null):null,
     paiement_info:payActif()?(document.getElementById('f-pay-info').value.trim()||null):null,
     paiement_limite:payActif()?(document.getElementById('f-pay-limite').value||null):null,
     responsable_nom:document.getElementById('f-resp').value.trim()||null,

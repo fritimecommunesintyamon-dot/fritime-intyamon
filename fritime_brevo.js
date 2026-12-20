@@ -158,10 +158,15 @@ const FriBrevo = {
     var payMode = activite.paiementMode || activite.paiement_mode || '';
     var payInfo = activite.paiementInfo || activite.paiement_info || '';
     var payLim = activite.paiementLimite || activite.paiement_limite || '';
+    var payPar = activite.paiementPar || activite.paiement_par || '';
     var payTxt = '';
     if (partic > 0) {
-      payTxt = [payMode, payInfo].filter(Boolean).join(' : ');
-      if (payLim) payTxt += (payTxt ? ', ' : '') + 'à régler jusqu\'au ' + String(payLim).slice(0,10).split('-').reverse().join('.');
+      var pp = [];
+      if (payMode) pp.push(payMode);
+      if (payPar) pp.push('à payer au ' + (payPar === 'Prestataire' ? 'prestataire' : 'comité Fri-Time'));
+      if (payInfo) pp.push(payInfo);
+      if (payLim) pp.push('jusqu\'au ' + String(payLim).slice(0,10).split('-').reverse().join('.'));
+      payTxt = pp.join(' · ');
     }
     var descr = activite.desc || activite.description || '';
     var prestataire = activite.prestContact || '';

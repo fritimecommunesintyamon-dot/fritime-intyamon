@@ -101,7 +101,7 @@ const FriDB = {
     var allowed = ['nom','description','date','date_limite','heure_debut','heure_fin','lieu',
       'prest_id','prest_contact','prest_email','prest_tel','prest_url','age_min','age_max','places','inscrits','surveillants','cout','cout_type',
       'cout_facture','materiel','tenue','statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel',
-      't_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_info','paiement_limite'];
+      't_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_par','paiement_info','paiement_limite'];
     // Convert camelCase to snake_case first
     var converted = FriDB.toDb(Object.assign({}, a));
     var clean = {};
@@ -416,7 +416,7 @@ FriDB.COLUMNS = {
   activites: ['id','nom','description','date','date_limite','heure_debut','heure_fin','lieu',
     'prest_id','prest_contact','prest_email','prest_tel','prest_url','age_min','age_max',
     'places','inscrits','surveillants','cout','cout_type','cout_facture','materiel','tenue',
-    'statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel','t_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_info','paiement_limite'],
+    'statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel','t_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_par','paiement_info','paiement_limite'],
   membres: ['id','prenom','nom','role','statut','email','tel','commune',
     'date_entree','fin_engagement','notes','suppleant_role'],
   enfants: ['id','prenom','nom','ddn','age','commune','pp','pn','pe','pt',
@@ -466,6 +466,7 @@ FriDB.toDb = function(obj) {
   if ('ageMax' in mapped) { mapped.age_max = mapped.ageMax; delete mapped.ageMax; }
   if ('coutType' in mapped) { mapped.cout_type = mapped.coutType; delete mapped.coutType; }
   if ('paiementMode' in mapped) { mapped.paiement_mode = mapped.paiementMode; delete mapped.paiementMode; }
+  if ('paiementPar' in mapped) { mapped.paiement_par = mapped.paiementPar; delete mapped.paiementPar; }
   if ('paiementInfo' in mapped) { mapped.paiement_info = mapped.paiementInfo; delete mapped.paiementInfo; }
   if ('paiementLimite' in mapped) { mapped.paiement_limite = mapped.paiementLimite; delete mapped.paiementLimite; }
   if ('coutFacture' in mapped) { mapped.cout_facture = mapped.coutFacture; delete mapped.coutFacture; }
@@ -520,6 +521,7 @@ FriDB.fromDb = function(obj) {
   if ('age_max' in mapped) { mapped.ageMax = mapped.age_max; delete mapped.age_max; }
   if ('cout_type' in mapped) { mapped.coutType = mapped.cout_type; delete mapped.cout_type; }
   if ('paiement_mode' in mapped) { mapped.paiementMode = mapped.paiement_mode; delete mapped.paiement_mode; }
+  if ('paiement_par' in mapped) { mapped.paiementPar = mapped.paiement_par; delete mapped.paiement_par; }
   if ('paiement_info' in mapped) { mapped.paiementInfo = mapped.paiement_info; delete mapped.paiement_info; }
   if ('paiement_limite' in mapped) { mapped.paiementLimite = mapped.paiement_limite; delete mapped.paiement_limite; }
   if ('cout_facture' in mapped) { mapped.coutFacture = mapped.cout_facture; delete mapped.cout_facture; }

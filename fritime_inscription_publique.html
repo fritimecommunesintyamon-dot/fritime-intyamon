@@ -356,7 +356,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 var ACTS = [];
 var CAMP_ID = null;
 var CAMP_DEADLINE = '';
-function payTexte(a){var p=[];if(a.payMode)p.push(a.payMode);if(a.payInfo)p.push(a.payInfo);var t=p.join(' : ');if(a.payLimite)t+=(t?', ':'')+'à régler jusqu\'au '+fd(a.payLimite);return t;}
+function payTexte(a){var p=[];if(a.payMode)p.push(a.payMode);if(a.payPar)p.push('à payer au '+(a.payPar==='Prestataire'?'prestataire':'comité Fri-Time'));if(a.payInfo)p.push(a.payInfo);if(a.payLimite)p.push('jusqu\'au '+fd(a.payLimite));return p.join(' · ');}
 function estEchu(a){
   if(!a||!a.deadline)return false;
   var t=new Date();var auj=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
@@ -1007,7 +1007,7 @@ async function loadActivitesFromSupabase(){
       ACTS=data.map(function(a){
         return{id:a.id,nom:a.nom,date:a.date,deb:a.heure_debut||'',fin:a.heure_fin||'',
           deadline:(CAMP_DEADLINE||a.date_limite||''),lieu:a.lieu||'',desc:a.description||'',
-          cout:a.cout||0,coutParticipant:a.cout_type||0,payMode:a.paiement_mode||'',payInfo:a.paiement_info||'',payLimite:a.paiement_limite||'',places:a.places||0,
+          cout:a.cout||0,coutParticipant:a.cout_type||0,payMode:a.paiement_mode||'',payInfo:a.paiement_info||'',payPar:a.paiement_par||'',payLimite:a.paiement_limite||'',places:a.places||0,
           ageMin:a.age_min||null,ageMax:a.age_max||null,statut:a.statut||'ouvert',
           tenue:a.tenue||'',materiel:a.materiel||'',tMeteo:a.t_meteo||false,prest:a.prestataire||''};
       });
