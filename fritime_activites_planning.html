@@ -670,6 +670,12 @@ textarea{resize:vertical;min-height:80px}
         <div class="sec"><label>Âge max</label><input type="number" id="f-age-max" placeholder="ex: 12"></div>
       </div>
       <div class="sec"><label>Description</label><textarea id="f-desc" rows="3" placeholder="Description de l'activité…"></textarea></div>
+      <div style="border:1px solid #e5e5e0;border-radius:10px;padding:.75rem;margin-bottom:.75rem;background:#fafaf8">
+        <div style="font-size:12px;font-weight:700;color:#555;margin-bottom:.4rem">🛠️ Mise en place <span style="font-weight:400;color:#888">(interne : n'apparaît pas dans le formulaire d'inscription)</span></div>
+        <div class="sec"><label>Infrastructure nécessaire</label><textarea id="f-besoin-infra" rows="2" placeholder="Ex : salle avec cuisine, préau, accès à l'eau, tables…"></textarea></div>
+        <div class="sec"><label>Personnel nécessaire</label><textarea id="f-besoin-personnel" rows="2" placeholder="Ex : 2 bénévoles, 1 personne avec diplôme de secourisme…"></textarea></div>
+        <div class="sec" style="margin-bottom:0"><label>Matériel nécessaire</label><textarea id="f-besoin-materiel" rows="2" placeholder="Ex : tabliers, ustensiles, ballons, trousse de secours…"></textarea></div>
+      </div>
       <div class="sec"><label>Notes internes</label><textarea id="f-notes" rows="2" placeholder="Notes privées…"></textarea></div>
       <div class="sec"><label>Lien inscription</label><input id="f-lien" placeholder="https://…"></div>
       <div class="sec"><label>Photo</label>
@@ -1085,6 +1091,9 @@ function openCreate(editing){
       document.getElementById('f-age-min').value=a.ageMin||'';
       document.getElementById('f-age-max').value=a.ageMax||'';
       document.getElementById('f-notes').value=a.notes||'';
+      document.getElementById('f-besoin-infra').value=a.besoin_infra||'';
+      document.getElementById('f-besoin-personnel').value=a.besoin_personnel||'';
+      document.getElementById('f-besoin-materiel').value=a.besoin_materiel||'';
       var fprest=document.getElementById('f-prest');
       if(fprest&&a.prestId)setTimeout(function(){fprest.value=a.prestId;},200);
       _publique=a.tPublic||false;
@@ -1112,6 +1121,7 @@ function openCreate(editing){
     document.getElementById('f-resp-tel').value='';
     document.getElementById('f-desc').value='';
     document.getElementById('f-notes').value='';
+    document.getElementById('f-besoin-infra').value='';document.getElementById('f-besoin-personnel').value='';document.getElementById('f-besoin-materiel').value='';
     document.getElementById('f-lien').value='';
     document.getElementById('f-photo').value='';
     document.getElementById('f-photo-upload-status').textContent='';
@@ -1422,6 +1432,9 @@ async function saveActivite(){
     responsable_tel:document.getElementById('f-resp-tel').value.trim()||null,
     description:document.getElementById('f-desc').value.trim()||null,
     notes:document.getElementById('f-notes').value.trim()||null,
+    besoin_infra:document.getElementById('f-besoin-infra').value.trim()||null,
+    besoin_personnel:document.getElementById('f-besoin-personnel').value.trim()||null,
+    besoin_materiel:document.getElementById('f-besoin-materiel').value.trim()||null,
     image:document.getElementById('f-photo').value.trim()||null,
     t_public:_publique,
     prest_id:document.getElementById('f-prest').value?parseInt(document.getElementById('f-prest').value)||null:null,
@@ -1443,7 +1456,19 @@ async function saveActivite(){
     }
   } catch(e){
     console.warn('saveActivite erreur:',e);
-    if(!actEditId){data.id=nextId++;activites.push(data);}
+    var _manque=/besoin_/i.test((e&&e.message)||'');
+    if(_manque){
+      // colonnes de mise en place absentes : on enregistre le reste de l'activité, sans perdre le travail
+      var d2=Object.assign({},data);delete d2.besoin_infra;delete d2.besoin_personnel;delete d2.besoin_materiel;
+      try{var r2=await FriDB.saveActivite(d2);if(!actEditId&&r2&&r2[0]){data.id=r2[0].id;activites.push(Object.assign({},data));}
+        else if(actEditId){var ix=activites.findIndex(function(a){return a.id===actEditId;});if(ix>=0)activites[ix]=Object.assign({},activites[ix],data);}
+        _manque='ok';}catch(e2){console.warn(e2);}
+      alert("⚠️ L'activité est enregistrée, mais PAS les champs « Mise en place » (infrastructure, personnel, matériel) : les colonnes manquent dans la base.\n\nExécute dans Supabase (SQL Editor) :\n\nalter table activites add column if not exists besoin_infra text;\nalter table activites add column if not exists besoin_personnel text;\nalter table activites add column if not exists besoin_materiel text;\nnotify pgrst, 'reload schema';");
+    }else{
+      alert("⚠️ L'activité n'a pas pu être enregistrée dans la base de données : "+((e&&e.message)||e)+"\n\nElle apparaît ici mais pourrait disparaître au rechargement.");
+    }
+    if(_manque==='ok'){}
+    else if(!actEditId){data.id=nextId++;activites.push(data);}
     else{var idx=activites.findIndex(function(a){return a.id===actEditId;});if(idx>=0)activites[idx]=Object.assign({},activites[idx],data);}
   }
   var idFrais=actEditId||(activites.length?activites[activites.length-1].id:null);
@@ -1500,7 +1525,7 @@ function republierActivite(id){
   v('f-hdeb',a.heureDebut);v('f-hfin',a.heureFin);v('f-lieu',a.lieu);
   v('f-desc',a.desc);v('f-photo',a.image);previewPhoto(a.image||'');
   v('f-places',a.places);v('f-cout-participant',a.coutType);
-  v('f-age-min',a.ageMin);v('f-age-max',a.ageMax);v('f-notes',a.notes);
+  v('f-age-min',a.ageMin);v('f-age-max',a.ageMax);v('f-notes',a.notes);v('f-besoin-infra',a.besoin_infra);v('f-besoin-personnel',a.besoin_personnel);v('f-besoin-materiel',a.besoin_materiel);
   fillRespSelect();v('f-resp',a.responsable_nom);v('f-resp-tel',telResp(a));
   document.getElementById('f-resp-select').value=(a.responsable_nom&&membres.find(function(m){return(m.prenom+' '+m.nom).trim()===a.responsable_nom;}))?a.responsable_nom:'';
   renderFrais(fraisDe(a));
@@ -1623,6 +1648,7 @@ async function openDetail(id){
       ${a.coutType!=null?`<div class="dl">Participation enfants</div><div class="dv">${a.coutType===0?'Gratuit':a.coutType+' CHF/enfant'}</div>`:''}
       <div class="dl">Inscriptions</div><div class="dv">${insc.length}</div>
       ${a.desc?`<div class="dl">Description</div><div class="dv">${esc(a.desc)}</div>`:''}
+      ${besoinsHtml(a,true)}
       ${a.notes?`<div class="dl">Notes internes</div><div class="dv">${esc(a.notes)}</div>`:''}
       <div class="dl">Lien inscription</div><div class="dv"><a href="${lienInsc}" target="_blank" style="font-size:12px;word-break:break-all">${lienInsc}</a></div>
     </div>
@@ -1671,6 +1697,11 @@ async function deleteActivite(){
 
 // ═══ CHECKLIST PARTAGÉE (base de données, avec copie locale de secours) ═══
 var ckShared={};
+function besoinsHtml(a,compact){
+  var l=[['🏛️','Infrastructure',a.besoin_infra],['👥','Personnel',a.besoin_personnel],['🎒','Matériel',a.besoin_materiel]].filter(function(x){return x[2];});
+  if(!l.length)return '';
+  return l.map(function(x){return compact?'<div class="dl">'+x[0]+' '+x[1]+' nécessaire</div><div class="dv" style="white-space:pre-line">'+esc(x[2])+'</div>':'<div class="pd-field" style="margin-top:.5rem"><div class="pd-label">'+x[0]+' '+x[1]+' nécessaire</div><div class="pd-val" style="white-space:pre-line">'+esc(x[2])+'</div></div>';}).join('');
+}
 function ckGet(id){
   if(ckShared[id])return ckShared[id];
   var l={};try{l=JSON.parse(localStorage.getItem('ck-'+id)||'{}');}catch(e){}
@@ -2307,6 +2338,7 @@ function openPlanDetail(id){
     });
     html+=`</tbody></table></div>`;
   }
+  if(a.besoin_infra||a.besoin_personnel||a.besoin_materiel)html+=`<div class="pd-section"><h3>🛠️ Mise en place</h3>${besoinsHtml(a,false)}</div>`;
   var pSaved=ckGet(id);
   html+=`<div class="pd-section"><h3>Checklist</h3>`;
   CHECKLIST.forEach(g=>{

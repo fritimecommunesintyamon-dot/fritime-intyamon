@@ -101,7 +101,7 @@ const FriDB = {
     var allowed = ['nom','description','date','date_limite','heure_debut','heure_fin','lieu',
       'prest_id','prest_contact','prest_email','prest_tel','prest_url','age_min','age_max','places','inscrits','surveillants','cout','cout_type',
       'cout_facture','materiel','tenue','statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel',
-      't_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_par','paiement_info','paiement_limite'];
+      't_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_par','paiement_info','paiement_limite','besoin_infra','besoin_personnel','besoin_materiel'];
     // Convert camelCase to snake_case first
     var converted = FriDB.toDb(Object.assign({}, a));
     var clean = {};
@@ -440,7 +440,7 @@ FriDB.COLUMNS = {
   activites: ['id','nom','description','date','date_limite','heure_debut','heure_fin','lieu',
     'prest_id','prest_contact','prest_email','prest_tel','prest_url','age_min','age_max',
     'places','inscrits','surveillants','cout','cout_type','cout_facture','materiel','tenue',
-    'statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel','t_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_par','paiement_info','paiement_limite'],
+    'statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel','t_public','t_parent','t_meteo','t_service','notes','image','paiement_mode','paiement_par','paiement_info','paiement_limite','besoin_infra','besoin_personnel','besoin_materiel'],
   membres: ['id','prenom','nom','role','statut','email','tel','commune',
     'date_entree','fin_engagement','notes','suppleant_role'],
   enfants: ['id','prenom','nom','ddn','age','commune','pp','pn','pe','pt',
