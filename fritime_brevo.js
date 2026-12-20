@@ -102,7 +102,7 @@ const FriBrevo = {
               </p>
             </div>
           </div>`;
-        const r = await FriBrevo.sendEmail(p.email, 'Votre avis compte — ' + sondage.activite + ' 🙂', html);
+        const r = await FriBrevo.sendEmail(p.email, 'Votre avis compte : ' + sondage.activite + ' 🙂', html);
         results.push({success: true, nom: p.nom, id: r.messageId});
       } catch(e) {
         results.push({success: false, nom: p.nom, error: e.message});
