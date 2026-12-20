@@ -497,6 +497,31 @@ textarea{resize:vertical;min-height:80px}
   </div>
 </div>
 </div>
+<div id="mSendPrest" class="overlay" onclick="if(event.target.id==='mSendPrest')prestCloseSend()">
+<div class="modal" style="max-width:640px" onclick="event.stopPropagation()">
+  <div class="modal-title" id="ps-title">📨 Envoyer au prestataire</div>
+  <div class="modal-body">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:.75rem">
+      <div><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Destinataire (email) *</label><input type="email" id="ps-email" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit"></div>
+      <div><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Bonjour… (nom du contact)</label><input id="ps-contact" oninput="prestMajApercu()" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit"></div>
+    </div>
+    <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Mot personnel (facultatif)</label><textarea id="ps-msg" rows="2" oninput="prestMajApercu()" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" placeholder="Ex : Merci encore de nous accompagner, voici tout ce qu'il faut savoir avant le jour J."></textarea></div>
+    <div style="font-size:13px;display:flex;flex-direction:column;gap:6px;margin-bottom:.75rem">
+      <label style="cursor:pointer"><input type="checkbox" id="ps-det" checked onchange="prestMajApercu()"> <strong>Détails de l'activité</strong> (date, horaires, lieu, âges, nombre de places, responsable du jour)</label>
+      <label style="cursor:pointer"><input type="checkbox" id="ps-par" checked onchange="prestMajApercu()"> <strong>Infos transmises aux parents</strong> (tenue, matériel, participation, arrivée, météo, rappels)</label>
+      <label style="cursor:pointer"><input type="checkbox" id="ps-reg" checked onchange="prestMajApercu()"> <strong>Règlement</strong> (règles importantes et conditions de participation)</label>
+    </div>
+    <div style="font-size:12px;color:#888;margin-bottom:6px">Aperçu du mail :</div>
+    <div id="ps-apercu" style="border:1px solid #eee;border-radius:10px;padding:14px;max-height:300px;overflow-y:auto;background:#fafafa;font-size:13px"></div>
+    <div id="ps-err" style="display:none;background:#fdf0f0;border:1px solid #f4c0c0;border-radius:8px;padding:8px 12px;font-size:13px;color:#7a1f1f;margin-top:.75rem"></div>
+    <div style="font-size:12px;color:#888;margin-top:.5rem">Aucun nom ni donnée d'enfant n'est transmis au prestataire.</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:1rem">
+      <button class="btn" onclick="prestCloseSend()">Annuler</button>
+      <button class="btn btn-primary" id="ps-btn" onclick="prestEnvoyer()">📧 Envoyer</button>
+    </div>
+  </div>
+</div>
+</div>
 <div id="mCampEnvoi" class="overlay" onclick="if(event.target.id==='mCampEnvoi')campCloseMEnvoi()">
 <div class="modal" style="max-width:460px" onclick="event.stopPropagation()">
   <div class="modal-title" id="camp-envoi-title">Confirmer l'envoi à l'école</div>
@@ -958,6 +983,7 @@ function renderGrid(){
       </div>
       <div style="display:flex;gap:.5rem;padding:.5rem .75rem .75rem">
         <button class="btn btn-outline btn-sm" style="flex:1;font-weight:700" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
+        ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn btn-outline btn-sm" title="Envoyer les détails, le règlement et les infos données aux parents" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Prestataire</button>`:''}
       </div>
     </div>`;
   }).join('');
@@ -2717,6 +2743,104 @@ function campCloseMDetail(){document.getElementById('mCampDetail').classList.rem
 
 function campRenderAll(){campRenderMetrics();campRenderCampaigns();}
 
+
+// ═══ Envoi des infos au prestataire ═══
+var _psAct=null,_psPrest=null,_psRegl=null;
+async function prestChargerRegl(){
+  if(_psRegl)return _psRegl;
+  var out={regles:[],conds:[],note:'',rappels:[]};
+  async function lire(cle){try{var r=await FriDB.query('parametres','GET',null,'?cle=eq.'+cle+'&select=valeur&limit=1');return r&&r[0]&&r[0].valeur?JSON.parse(r[0].valeur):null;}catch(e){return null;}}
+  var r1=await lire('regles_inscription');if(Array.isArray(r1))out.regles=r1.filter(function(x){return x&&(x.titre||x.texte);});
+  var r2=await lire('conditions_participation');if(r2){out.conds=(r2.items||[]).filter(function(x){return x&&String(x).trim();});out.note=r2.note||'';}
+  var r3=await lire('confirmation_rappels');if(Array.isArray(r3))out.rappels=r3.filter(function(x){return x&&(x.titre||x.texte);});
+  _psRegl=out;return out;
+}
+function prestOpenSend(id){
+  var a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
+  var pr=a.prestId?prestataires.find(function(p){return String(p.id)===String(a.prestId);}):null;
+  _psAct=a;_psPrest=pr||{};
+  document.getElementById('ps-title').textContent='📨 Envoyer au prestataire : '+a.nom;
+  document.getElementById('ps-email').value=_psPrest.email||a.prest_email||a.prestEmail||'';
+  document.getElementById('ps-contact').value=_psPrest.cn||a.prest_contact||a.prestContact||_psPrest.nom||'';
+  document.getElementById('ps-msg').value='';
+  ['ps-det','ps-par','ps-reg'].forEach(function(i){document.getElementById(i).checked=true;});
+  document.getElementById('ps-err').style.display='none';
+  document.getElementById('mSendPrest').classList.add('open');
+  prestMajApercu();
+}
+function prestCloseSend(){document.getElementById('mSendPrest').classList.remove('open');}
+function _psRich(t){return esc(t).replace(/&lt;(\/?)(strong|b|em|i)&gt;/gi,'<$1$2>').replace(/&lt;br\s*\/?&gt;/gi,'<br>');}
+async function prestHtml(){
+  var a=_psAct,det=document.getElementById('ps-det').checked,par=document.getElementById('ps-par').checked,reg=document.getElementById('ps-reg').checked;
+  var contact=document.getElementById('ps-contact').value.trim(),msg=document.getElementById('ps-msg').value.trim();
+  var H='font-size:13px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;margin:22px 0 8px';
+  var rows=function(l){return '<table style="width:100%;font-size:13px;color:#444;border-collapse:collapse">'+l.filter(Boolean).map(function(r){return '<tr style="vertical-align:top"><td style="padding:4px 10px 4px 0;white-space:nowrap"><strong>'+r[0]+'</strong></td><td style="padding:4px 0">'+r[1]+'</td></tr>';}).join('')+'</table>';};
+  var heure=function(h){return h?String(h).slice(0,5):'';};
+  var hd=heure(a.heureDebut),hf=heure(a.heureFin);
+  var horaire=hd&&hf?hd+' – '+hf:hd;
+  var arr='';var mh=/^(\d{1,2})[:h](\d{2})/.exec(hd);
+  if(mh){var tot=Math.max(0,parseInt(mh[1],10)*60+parseInt(mh[2],10)-10);arr=('0'+Math.floor(tot/60)).slice(-2)+':'+('0'+(tot%60)).slice(-2);}
+  var h='<div style="font-family:system-ui,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#1a1a1a">'
+   +'<div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center"><div style="font-size:18px;font-weight:600">Fri-Time Intyamon</div><div style="opacity:.6;font-size:12px;margin-top:4px">Informations pour le prestataire</div></div>'
+   +'<div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.6;font-size:14px">'
+   +'<p style="margin:0 0 14px">Bonjour'+(contact?' '+esc(contact):'')+',</p>'
+   +(msg?'<p style="margin:0 0 14px;white-space:pre-wrap">'+esc(msg)+'</p>':'')
+   +'<p style="margin:0 0 6px">Voici les informations concernant l\'activité <strong>'+esc(a.nom)+'</strong>.</p>';
+  if(det){
+    var conf=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(a.id)&&(i.statut==='confirme'||i.statut==='present');}).length;
+    h+='<div style="'+H+'">Détails de l\'activité</div>'+rows([
+      ['📅 Date',fd(a.date)],
+      horaire?['🕐 Horaire',horaire+(arr?' (les enfants sont attendus dès '+arr+')':'')]:null,
+      a.lieu?['📍 Lieu',esc(a.lieu)]:null,
+      (a.ageMin||a.ageMax)?['👶 Âge des enfants',(a.ageMin||'?')+' – '+(a.ageMax||'?')+' ans']:null,
+      a.places?['🎟️ Places',a.places+' places maximum'+(conf?' ('+conf+' enfant(s) confirmé(s) à ce jour)':'')]:null,
+      a.responsable_nom?['👤 Responsable du jour',esc(String(a.responsable_nom).replace(/\s*\(\d[\d\s]+\)$/,''))+(telResp(a)?' · '+esc(telResp(a)):'')]:null,
+      a.desc?['📝 Description',esc(a.desc)]:null,
+      a.notes?['🗒️ Notes',esc(a.notes)]:null
+    ]);
+  }
+  if(par){
+    var partic=Number(a.coutType);
+    h+='<div style="'+H+'">Ce que les familles reçoivent</div><div style="font-size:12px;color:#0c447c;font-style:italic;margin-bottom:6px">Informations indiquées aux parents dans le mail de confirmation.</div>'+rows([
+      ['👕 Tenue',esc(a.tenue||'Aucune tenue particulière requise')],
+      ['🎒 Matériel',esc(a.materiel||'Rien à apporter')],
+      ['💰 Participation',partic>0?partic+' CHF par enfant':'Gratuit'],
+      arr?['⏰ Arrivée','Les familles doivent se présenter à '+arr+', soit 10 minutes avant le début.']:null,
+      a.tMeteo?['🌧️ Météo','Activité annulable en cas de mauvais temps ; les familles en sont informées.']:null
+    ]);
+  }
+  if(reg){
+    var R=await prestChargerRegl();
+    if(R.regles.length)h+='<div style="'+H+'">Règles importantes</div>'+R.regles.map(function(r){return '<div style="margin-bottom:8px;padding-left:10px;border-left:3px solid #e8b4b4"><strong style="color:#791f1f">'+esc(r.titre||'')+'</strong>'+(r.texte?'<div style="font-size:13px;white-space:pre-wrap">'+esc(r.texte)+'</div>':'')+'</div>';}).join('');
+    if(R.conds.length)h+='<div style="'+H+'">Conditions de participation</div><ul style="margin:0 0 6px 18px;padding:0;font-size:13px">'+R.conds.map(function(c){return '<li style="margin-bottom:4px">'+_psRich(c)+'</li>';}).join('')+'</ul>'+(R.note.trim()?'<div style="font-size:13px;font-style:italic;white-space:pre-wrap">'+_psRich(R.note)+'</div>':'');
+    if(R.rappels.length)h+='<div style="'+H+'">Rappels communiqués aux parents</div>'+R.rappels.map(function(r){return '<div style="margin-bottom:6px;font-size:13px"><strong>'+esc((r.icone?r.icone+' ':'')+(r.titre||''))+' :</strong> '+esc(r.texte||'')+'</div>';}).join('');
+    if(!R.regles.length&&!R.conds.length&&!R.rappels.length)h+='<div style="'+H+'">Règlement</div><div style="font-size:13px;color:#888">Aucune règle enregistrée pour le moment.</div>';
+  }
+  h+='<p style="margin:22px 0 0;font-size:13px;color:#555">Pour toute question : <a href="mailto:fritimecommunesintyamon@gmail.com">fritimecommunesintyamon@gmail.com</a>'+(a.responsable_nom&&telResp(a)?' ou directement le responsable du jour.':'.')+'</p>'
+   +'<p style="margin:14px 0 0">Merci et à bientôt,<br>Le comité Fri-Time Intyamon</p></div></div>';
+  return h;
+}
+async function prestMajApercu(){
+  var box=document.getElementById('ps-apercu');if(!box||!_psAct)return;
+  var n=(prestMajApercu._n=(prestMajApercu._n||0)+1);
+  var h=await prestHtml();
+  if(n===prestMajApercu._n)box.innerHTML=h;
+}
+async function prestEnvoyer(){
+  var email=document.getElementById('ps-email').value.trim(),err=document.getElementById('ps-err');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){err.textContent="Saisis une adresse email valide pour le prestataire.";err.style.display='block';return;}
+  if(!document.getElementById('ps-det').checked&&!document.getElementById('ps-par').checked&&!document.getElementById('ps-reg').checked){err.textContent='Coche au moins un bloc à envoyer.';err.style.display='block';return;}
+  err.style.display='none';
+  if(!confirm('Envoyer ces informations à '+email+' ?\n\nUn email va partir, il ne pourra pas être rappelé.'))return;
+  var btn=document.getElementById('ps-btn');btn.disabled=true;btn.textContent='Envoi…';
+  try{
+    var html=await prestHtml();
+    await FriBrevo.sendEmail(email,'Fri-Time Intyamon : '+_psAct.nom+(_psAct.date?' du '+fd(_psAct.date):''),html);
+    alert('✓ Mail envoyé à '+email);
+    prestCloseSend();
+  }catch(e){err.textContent="L'envoi a échoué : "+(e&&e.message?e.message:e);err.style.display='block';}
+  finally{btn.disabled=false;btn.textContent='📧 Envoyer';}
+}
 async function loadCampagnesData(){
   try{
     var db=await FriDB.getCampagnes();
