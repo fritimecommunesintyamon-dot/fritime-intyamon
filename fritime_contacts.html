@@ -573,6 +573,7 @@ function renderContacts(){
       editBtn = '<button class="cc-btn" title="Modifier" onclick="ouvrirFichePrestataire(\''+c._sourceId+'\')">✏️</button>';
     }
     html += '<div class="contact-card">'+
+      '<div style="margin-bottom:.5rem"><span class="cc-tag '+c._type+'">'+tagLabel+'</span></div>'+
       '<div class="cc-head">'+
         '<div style="display:flex;gap:.75rem;align-items:flex-start;flex:1;min-width:0">'+
           '<div class="cc-avatar" style="background:'+col+'20;color:'+col+'">'+ini+'</div>'+
@@ -586,7 +587,6 @@ function renderContacts(){
       '</div>'+
       '<div class="cc-contacts">'+emailLine+telLine+'</div>'+
       (c.notes?'<div style="font-size:12px;color:#7a5200;background:#fff8e6;border-radius:6px;padding:6px 8px;margin:.5rem 0;white-space:pre-line;line-height:1.4">🗒️ '+String(c.notes).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>':'')+
-      '<span class="cc-tag '+c._type+'">'+tagLabel+'</span>'+
     '</div>';
   });
   el.innerHTML = html;
