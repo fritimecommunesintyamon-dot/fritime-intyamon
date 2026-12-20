@@ -397,17 +397,24 @@ function updatePreview(){
 function openSend(){
   // Populate activites select dynamically
   var sel=document.getElementById("s-activite");
+  // seulement les activités dont le sondage n'a pas encore été envoyé (et qui n'ont pas été annulées)
+  var dispo=activites.filter(function(a){
+    if(a.statut==='annule'||a.statut==='meteo')return false;
+    return !sondages.some(function(x){
+      return (x.activite_id!=null&&String(x.activite_id)===String(a.id))||(x.activite===a.nom&&String(x.dateActivite||x.date_activite||'')===String(a.date||''));
+    });
+  });
   sel.innerHTML='<option value="">— Choisir une activité —</option>'+
-    activites.map(function(a){return '<option value="'+a.id+'">'+a.nom+(a.date?' — '+a.date:'')+'</option>';}).join("");
+    dispo.map(function(a){return '<option value="'+a.id+'">'+a.nom+(a.date?' — '+a.date:'')+'</option>';}).join("");
   document.getElementById("s-message").value="";
   document.getElementById("participants-list").innerHTML="";
   // Auto-select first activite if available
-  if(activites.length){
-    sel.value=String(activites[0].id);
+  if(dispo.length){
+    sel.value=String(dispo[0].id);
     updateParticipants();
     updatePreview();
   } else {
-    document.getElementById("email-preview").innerHTML="Aucune activité disponible. Créez d'abord une activité.";
+    document.getElementById("email-preview").innerHTML="Aucune activité en attente de sondage : tous les sondages ont déjà été envoyés.";
   }
   document.getElementById("mSend").style.display="flex";
 }
