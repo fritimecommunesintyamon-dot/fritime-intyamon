@@ -489,6 +489,15 @@ textarea{resize:vertical;min-height:80px}
   <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:flex;justify-content:space-between;align-items:center">Message d'accompagnement <span style="font-size:11px;color:#999">modifiable pour cet envoi uniquement</span></label>
     <textarea style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical;min-height:120px" id="camp-envoi-message" rows="6"></textarea>
   </div>
+  <div id="camp-envoi-check" style="background:#fff8e6;border:1px solid #f0d58c;border-radius:10px;padding:10px 14px;margin-top:1rem;font-size:13px;line-height:1.5">
+    <div style="font-weight:700;color:#7a5200;margin-bottom:6px">✅ Avant d'envoyer à l'école, coche chaque point</div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px"><span>J'ai envoyé un <strong>test</strong> (🧪 Tester) et relu le mail reçu</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px"><span>J'ai ouvert le <strong>lien du formulaire</strong> et je l'ai testé jusqu'au bout</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px"><span>Les <strong>activités</strong> du calendrier sont publiées, avec leurs dates limites et leurs infos</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px"><span>Le <strong>message</strong> et le titre du communiqué sont relus</span></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px"><span>L'<strong>adresse email de l'école</strong> est la bonne</span></label>
+    <div id="camp-check-note" style="font-size:12px;color:#a35f00;margin-top:6px"></div>
+  </div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1.25rem;padding-top:1rem;border-top:1px solid #eee">
     <button class="btn" onclick="campCloseMEnvoi()">Annuler</button>
     <button class="btn btn-primary" id="camp-envoi-btn" onclick="campConfirmEnvoi()">📧 Confirmer l'envoi</button>
@@ -2470,12 +2479,28 @@ function campOpenEnvoi(id,test){
   var em=document.getElementById('camp-envoi-email');
   em.value=campEnvoiTest?(function(){try{return localStorage.getItem('ft_camp_test_email')||'';}catch(e){return '';}})():'';
   em.placeholder=campEnvoiTest?'ton.adresse@exemple.ch':'secretariat@ecole-bulle.ch';
+  document.querySelectorAll('#camp-envoi-check .camp-ck').forEach(function(c){c.checked=false;});
+  document.getElementById('camp-envoi-check').style.display=campEnvoiTest?'none':'block';
+  campMajCheck();
   document.getElementById('mCampEnvoi').classList.add('open');
+}
+function campCheckOk(){
+  if(campEnvoiTest)return true;
+  var cks=document.querySelectorAll('#camp-envoi-check .camp-ck');
+  for(var i=0;i<cks.length;i++){if(!cks[i].checked)return false;}
+  return true;
+}
+function campMajCheck(){
+  var btn=document.getElementById('camp-envoi-btn'),note=document.getElementById('camp-check-note');
+  var ok=campCheckOk();
+  if(btn){btn.disabled=!ok;btn.style.opacity=ok?'1':'.5';btn.style.cursor=ok?'pointer':'not-allowed';}
+  if(note)note.textContent=ok?'':'Le bouton d\'envoi se débloque quand tous les points sont cochés.';
 }
 function campCloseMEnvoi(){document.getElementById('mCampEnvoi').classList.remove('open');}
 
 async function campConfirmEnvoi(){
   var campaign=campaigns.find(function(c){return c.id===campEnvoiTargetId;});if(!campaign)return;
+  if(!campCheckOk()){alert('Coche d\'abord chaque point de la liste « Avant d\'envoyer à l\'école ».');return;}
   if(!campEnvoiTest){
     if(campaign.statut==='envoye'){alert('Ce calendrier a déjà été envoyé à l\'école. Utilise le bouton 🧪 Tester pour vérifier le mail.');return;}
     if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi du calendrier d\'inscriptions',{type:'email-groupe',element:'Envoi du calendrier d\'inscriptions à l\'école'})))return;
