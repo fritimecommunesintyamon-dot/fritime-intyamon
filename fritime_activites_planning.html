@@ -283,7 +283,6 @@ textarea{resize:vertical;min-height:80px}
   <!-- module tabs -->
   <div class="mod-tabs">
     <button class="mod-tab active" id="mtab-activites" onclick="switchModuleTab('activites')">🎯 Activités</button>
-    <button class="mod-tab" id="mtab-planning" onclick="switchModuleTab('planning')">📋 Planning et fiches</button>
     <button class="mod-tab" id="mtab-campagnes" onclick="switchModuleTab('campagnes')">📅 Calendrier d'inscriptions</button>
   </div>
 
@@ -301,7 +300,8 @@ textarea{resize:vertical;min-height:80px}
       <div class="ft-intro"><span class="ico">🎯</span><div><strong>Ici tu crées et tu suis les activités.</strong> Chaque activité avance en suivant ces étapes :
         <div class="ft-legende"><span>1. ✏️ Brouillon</span><span>→ 2. 📢 Publié</span><span>→ 3. 🔒 Prête jour J</span><span>→ 4. ✅ Réalisé</span></div>
         <ul><li>Pour commencer : clique sur <strong>+ Nouvelle activité</strong> et remplis le formulaire.</li>
-        <li>Clique sur une carte pour ouvrir sa fiche : tu y vois les inscrits, la checklist et les boutons pour changer son statut.</li>
+        <li>Clique sur une carte pour ouvrir sa fiche : tu y vois les inscrits, la checklist et les boutons pour changer son statut. Le bouton <strong>✏️ Modifier l'activité</strong> est sur chaque carte et en haut de chaque fiche.</li>
+        <li>Les activités réalisées ou annulées sont dans <strong>Archives</strong> (boutons « Afficher » au-dessus des cartes).</li>
         <li>Besoin d'un rappel ? Le bouton <strong>❓ Aide</strong>, en haut à droite, donne plus de détails.</li></ul></div></div>
       <div id="help-activites" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7">
         <div style="font-weight:700;margin-bottom:.5rem;font-size:14px">🎯 Comment utiliser cet onglet</div>
@@ -764,7 +764,7 @@ textarea{resize:vertical;min-height:80px}
 // ═══ SHARED VARIABLES ═══
 var activites=[], inscriptions=[], enfants=[], prestataires=[], membres=[];
 var nextId=4, nextPrestId=100, categories=[], sousCategories=[];
-var actSelId=null, actEditId=null, actFilter='tous';
+var actSelId=null, actEditId=null, actFilter='tous', actStatutVue='encours', actRecherche='';
 var currentActId=null, currentTab='encours', searchVal='';
 var modifRespActId=null;
 var annulationActId=null;
@@ -781,11 +781,11 @@ function closeSidebar(){document.getElementById('ft-sidebar').classList.remove('
 
 // ═══ MODULE TABS ═══
 function switchModuleTab(name){
+  if(name==='planning')name='activites'; // l'onglet Planning et fiches a été supprimé
   document.getElementById('mod-activites').style.display=name==='activites'?'block':'none';
-  document.getElementById('mod-planning').style.display=name==='planning'?'block':'none';
+  document.getElementById('mod-planning').style.display='none';
   document.getElementById('mod-campagnes').style.display=name==='campagnes'?'block':'none';
   document.getElementById('mtab-activites').className='mod-tab'+(name==='activites'?' active':'');
-  document.getElementById('mtab-planning').className='mod-tab'+(name==='planning'?' active':'');
   document.getElementById('mtab-campagnes').className='mod-tab'+(name==='campagnes'?' active':'');
   if(name==='campagnes'&&!campDataLoaded){campDataLoaded=true;loadCampagnesData();}
   location.hash=name;
@@ -851,10 +851,18 @@ function filterByPeriode(list){
 }
 
 function setFilter(f){actFilter=f;renderFilters();renderGrid();}
+function setStatutVue(v){actStatutVue=v;renderFilters();renderGrid();}
+function setRecherche(v){actRecherche=v;renderGrid();}
 
 function renderFilters(){
   var cats=['tous',...new Set(activites.map(a=>a.categorie).filter(Boolean))];
-  document.getElementById('act-filters').innerHTML=cats.map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
+  var arch=function(a){return a.statut==='realise'||a.statut==='annule';};
+  var nEn=activites.filter(function(a){return !arch(a);}).length,nAr=activites.filter(arch).length;
+  var vues=[['encours','En cours ('+nEn+')'],['archives','Archives ('+nAr+')'],['toutes','Toutes ('+activites.length+')']];
+  var vh='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:.5rem"><span style="font-size:12px;color:#888">Afficher :</span>'
+    +vues.map(function(v){return '<button class="filter-btn'+(actStatutVue===v[0]?' active':'')+'" onclick="setStatutVue(\''+v[0]+'\')">'+v[1]+'</button>';}).join('')
+    +'<input type="text" id="act-search" value="'+esc(actRecherche)+'" placeholder="🔍 Rechercher une activité…" oninput="setRecherche(this.value)" style="margin-left:auto;padding:5px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;min-width:200px;font-family:inherit"></div>';
+  document.getElementById('act-filters').innerHTML=vh+cats.map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
 }
 
 function limiteAct(a){
@@ -874,6 +882,9 @@ function limiteAct(a){
 function renderGrid(){
   var list=actFilter==='tous'?activites:activites.filter(a=>a.categorie===actFilter);
   list=filterByPeriode(list);
+  if(actStatutVue==='encours')list=list.filter(function(a){return a.statut!=='realise'&&a.statut!=='annule';});
+  else if(actStatutVue==='archives')list=list.filter(function(a){return a.statut==='realise'||a.statut==='annule';});
+  if(actRecherche.trim()){var _q=actRecherche.trim().toLowerCase();list=list.filter(function(a){return (a.nom||'').toLowerCase().indexOf(_q)>=0;});}
   if(!list.length){document.getElementById('act-grid').innerHTML='<div class="empty ft-vide"><span class="ico">🎯</span><strong>Aucune activité à afficher</strong>Clique sur « + Nouvelle activité » pour en créer une, ou efface la recherche et les filtres.</div>';return;}
   document.getElementById('act-grid').innerHTML=list.map(a=>{
     var allInsc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id);
@@ -885,8 +896,8 @@ function renderGrid(){
     var depasse=(places>0&&nbTotal>places);
     var inscColor=depasse?'#dc3545':plein?'#dc3545':presque?'#fd7e14':'#3a7bd5';
     var inscLabel=places>0
-      ? (depasse||plein?'🔴':'🟢')+' '+nbTotal+' / '+places+' places'+(nbTotal!==nbConfirmes?' · '+nbConfirmes+' conf.':'')
-      : '👥 '+nbTotal+(nbTotal!==nbConfirmes?' · '+nbConfirmes+' conf.':'');
+      ? (nbConfirmes>=places?'🔴':'🟢')+' '+nbTotal+' inscrit'+(nbTotal>1?'s':'')+' pour '+places+' place'+(places>1?'s':'')+' · '+nbConfirmes+' confirmé'+(nbConfirmes>1?'s':'')
+      : '👥 '+nbTotal+' inscrit'+(nbTotal>1?'s':'')+' · '+nbConfirmes+' confirmé'+(nbConfirmes>1?'s':'');
     var today=new Date();today.setHours(0,0,0,0);
     var actDate=a.date?new Date(a.date):null;
     var estPasse=actDate&&actDate<today;
@@ -919,6 +930,9 @@ function renderGrid(){
       <div class="card-footer">
         <span class="card-cat">${esc(a.categorie||'—')}${a.sous_categorie?' › '+esc(a.sous_categorie):''}</span>
         <span class="card-insc" style="color:${inscColor};font-weight:600">${inscLabel}</span>
+      </div>
+      <div style="display:flex;gap:.5rem;padding:.5rem .75rem .75rem">
+        <button class="btn btn-outline btn-sm" style="flex:1;font-weight:700" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
       </div>
     </div>`;
   }).join('');
@@ -1384,6 +1398,10 @@ function republierActivite(id){
   if(eb){eb.style.display='block';eb.style.background='#e6f1fb';eb.style.borderColor='#9cc3ea';eb.style.color='#0c447c';eb.innerHTML='ℹ️ Choisis la <strong>nouvelle date</strong> et la <strong>date limite d\'inscription</strong>, vérifie les informations, puis enregistre. L\'activité sera créée en brouillon.';}
 }
 function actionsFiche(a,id,insc){
+  var _btnMod='<div style="margin-bottom:.75rem"><button class="btn btn-primary" onclick="actSelId='+id+';actEditId='+id+';openCreate(true)" style="font-weight:800;padding:.5rem 1rem">✏️ Modifier l\'activité</button> <span style="font-size:12px;color:#888">Titre, date, lieu, places, frais, photo…</span></div>';
+  return _btnMod+actionsFicheSuite(a,id,insc);
+}
+function actionsFicheSuite(a,id,insc){
   if(a.statut==='annule')return actionsAnnule(a,id,insc);
   var mq=manquantsActivite(a),ck=isChecklistComplete(a.id);
   var publiable=a.statut==='brouillon'&&!mq.length;
@@ -2548,7 +2566,7 @@ async function loadCampagnesData(){
 }
 
 // ═══ HASH NAV + INIT ═══
-(function(){var h=location.hash.replace('#','');switchModuleTab(h==='planning'?'planning':h==='campagnes'?'campagnes':'activites');})();
+(function(){var h=location.hash.replace('#','');switchModuleTab(h==='campagnes'?'campagnes':'activites');})();
 loadAllData();
 campDataLoaded=true;loadCampagnesData();
 </script>
