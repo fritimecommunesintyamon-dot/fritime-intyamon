@@ -336,7 +336,7 @@ textarea{resize:vertical;min-height:80px}
         <div><h1 style="font-size:20px;font-weight:600">📅 Calendrier</h1><div style="font-size:13px;color:#666;margin-top:2px">Annonces et formulaires d'inscription — Fri-Time</div></div>
         <div style="display:flex;gap:.5rem">
           <button class="btn btn-sm" id="btn-marche" style="background:#1d5fa8;color:#fff;border-color:#1d5fa8" onclick="toggleHelp('help-marche')" title="Marche à suivre pas à pas">📖 Marche à suivre</button>
-          <button class="btn btn-sm" id="btn-ck-prep" style="background:#fff8e6;color:#7a5200;border-color:#f0d58c" onclick="campOpenCk('general')" title="Pour ne rien oublier lors de la préparation d'un calendrier">📋 Checklist de préparation</button>
+          <button class="btn btn-sm" id="btn-ck-prep" style="background:#d97706;color:#fff;border-color:#d97706;font-weight:700" onclick="campOpenCk('general')" title="Pour ne rien oublier lors de la préparation d'un calendrier">📋 Checklist de préparation</button>
           <button class="btn btn-outline btn-sm" onclick="toggleHelp('help-campagnes')" title="Aide">❓ Aide</button>
           <button class="btn btn-primary" onclick="campOpenCreate()">+ Nouveau calendrier</button>
         </div>
@@ -491,7 +491,7 @@ textarea{resize:vertical;min-height:80px}
       <textarea id="camp-ck2-text" rows="9" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
       <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn btn-sm btn-primary" onclick="campSaveCk2()">Enregistrer la liste</button><button type="button" class="btn btn-sm" onclick="campEditCk2(false)">Annuler</button><button type="button" class="btn btn-sm" onclick="campResetCk2()" style="margin-left:auto">Remettre la liste d'origine</button></div>
     </div>
-    <button type="button" id="camp-ck2-modif" onclick="campEditCk2(true)" style="background:none;border:0;color:#7a5200;font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:6px 0 0">✏️ Modifier la liste</button>
+    <button type="button" class="btn btn-sm" id="camp-ck2-modif" onclick="campEditCk2(true)" style="margin-top:8px;font-weight:700">✏️ Modifier la liste</button>
     <div style="display:flex;justify-content:space-between;margin-top:1rem;padding-top:1rem;border-top:1px solid #eee"><button class="btn" id="camp-ck2-reset" onclick="campResetEtatGeneral()">Tout décocher</button><button class="btn" onclick="campCloseCk()">Fermer</button></div>
   </div>
 </div>
