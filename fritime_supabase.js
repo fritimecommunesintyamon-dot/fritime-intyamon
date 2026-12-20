@@ -140,20 +140,22 @@ const FriDB = {
   // Suspension d'un enfant : annule toutes ses autres inscriptions encore ouvertes (activités à venir).
   // Les inscriptions déjà « présent » ou « absent » restent telles quelles. Retourne la liste des noms d'activités annulées.
   async annulerInscriptionsEnfant(enfantId) {
-    const ins = await this.query('inscriptions', 'GET', null, '?enfant_id=eq.' + enfantId + '&statut=in.(inscrit,attente,selectionne,confirme)');
-    if (!ins || !ins.length) { const v = []; v.trouvees = 0; v.ignorees = []; return v; }
+    const ins = await this.query('inscriptions', 'GET', null, '?enfant_id=eq.' + enfantId + '&statut=in.(inscrit,attente,selectionne,confirme,present)');
+    if (!ins || !ins.length) { const v = []; v.trouvees = 0; v.ignorees = []; v.ids = []; return v; }
     const ids = Array.from(new Set(ins.map(i => i.activite_id))).join(',');
     const acts = await this.query('activites', 'GET', null, '?id=in.(' + ids + ')&select=id,nom,date');
     const t = new Date();
     const auj = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
-    const noms = []; noms.trouvees = ins.length; noms.ignorees = [];
+    const noms = []; noms.trouvees = ins.length; noms.ignorees = []; noms.ids = [];
     for (const i of ins) {
       const a = (acts || []).find(x => String(x.id) === String(i.activite_id));
       if (a && a.date && String(a.date).slice(0, 10) < auj) { noms.ignorees.push(a.nom); continue; } // activité déjà passée : on n'y touche pas
+      // « présent » sur une activité à venir (ou du jour) = coché par erreur ou en test : seul un présent sur une activité passée est conservé
+      if (i.statut === 'present' && !(a && a.date && String(a.date).slice(0, 10) > auj)) continue;
       const note = (i.notes ? i.notes + ' · ' : '') + 'Annulé automatiquement : suspension de l\'enfant';
       const rep = await this.query('inscriptions', 'PATCH', { statut: 'annule', notes: note }, '?id=eq.' + i.id);
       if (!rep || !rep.length) throw new Error("la base n'a modifié aucune ligne (inscription #" + i.id + ") : probablement un droit d'écriture (RLS) manquant sur la table inscriptions");
-      i.__annule = true;
+      noms.ids.push(i.id);
       const nom = a ? a.nom : ('activité #' + i.activite_id);
       if (noms.indexOf(nom) < 0) noms.push(nom);
     }
