@@ -353,8 +353,7 @@ function doLogout(){
 
     <!-- Sélecteur période -->
     <div class="periode-bar" id="periode-bar">
-      <span style="font-size:12px;color:#aaa">Chargement des périodes…</span>
-      <button class="periode-config-btn" onclick="openPeriodeManager()" title="Gérer les périodes">⚙️</button>
+      <span style="font-size:12px;color:#aaa">Chargement du calendrier en cours…</span>
     </div>
 
     <!-- Modal gestion des périodes -->
@@ -487,20 +486,23 @@ let pmEditIdx=-1;        // index en cours d'édition dans le modal
 
 // ─── Périodes : stockage localStorage ───────────────────────────────────────
 const PERIODES_KEY="ft_periodes";
-function loadPeriodes(){
-  try{
-    var raw=localStorage.getItem(PERIODES_KEY);
-    if(raw){dbPeriodes=JSON.parse(raw);}
-  }catch(e){}
-  if(!dbPeriodes||dbPeriodes.length===0){
-    // Valeurs par défaut modifiables
-    dbPeriodes=[
-      {id:1,nom:"Hiver 2025",date_debut:"2025-10-01",date_fin:"2026-01-31"},
-      {id:2,nom:"Printemps 2026",date_debut:"2026-02-01",date_fin:"2026-07-31"}
-    ];
-    savePeriodesToStorage();
-  }
-  currentPeriodeIdx=0;
+function actifAct(a){return a.statut!=="realise"&&a.statut!=="annule"&&a.statut!=="meteo";}
+// Les « périodes » sont maintenant les calendriers d'inscriptions : le calendrier en cours s'affiche automatiquement
+function loadPeriodes(rows){
+  var cals=(rows||[]).map(function(c){
+    var ids=c.activites;
+    if(typeof ids==="string"){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
+    if(!Array.isArray(ids))ids=[];
+    return {id:c.id,nom:c.titre||("Calendrier "+c.id),statut:c.statut,envoi:c.date_envoi||"",ids:ids.map(function(x){return String(x&&x.id!==undefined?x.id:x);})};
+  });
+  // le plus récent en premier
+  cals.sort(function(a,b){return (b.id||0)-(a.id||0);});
+  dbPeriodes=cals;
+  var cur=-1;
+  var env=cals.filter(function(c){return c.statut==="envoye";});
+  if(env.length){env.sort(function(a,b){return String(b.envoi).localeCompare(String(a.envoi))||(b.id-a.id);});cur=cals.indexOf(env[0]);}
+  else if(cals.length)cur=0;
+  currentPeriodeIdx=cur;
   renderPeriodeBar();
 }
 function savePeriodesToStorage(){
@@ -512,16 +514,15 @@ function renderPeriodeBar(){
   var html="";
   dbPeriodes.forEach(function(p,i){
     var active=(i===currentPeriodeIdx)?" active":"";
-    html+='<button class="periode-btn'+active+'" onclick="setPeriodeIdx('+i+',this)">'+p.nom+'</button>';
+    html+='<button class="periode-btn'+active+'" onclick="setPeriodeIdx('+i+',this)">'+(p.statut==='envoye'?'📤 ':'')+p.nom+'</button>';
   });
   var allActive=(currentPeriodeIdx===-1)?" active":"";
-  html+='<button class="periode-btn'+allActive+'" onclick="setPeriodeIdx(-1,this)">Année complète</button>';
-  html+='<span class="periode-info">Période : <strong id="periode-label">'+getPeriodeLabel()+'</strong></span>';
-  html+='<button class="periode-config-btn" onclick="openPeriodeManager()" title="Gérer les périodes">⚙️</button>';
+  html+='<button class="periode-btn'+allActive+'" onclick="setPeriodeIdx(-1,this)">Toutes les activités en cours</button>';
+  html+='<span class="periode-info">Calendrier : <strong id="periode-label">'+getPeriodeLabel()+'</strong></span>';
   bar.innerHTML=html;
 }
 function getPeriodeLabel(){
-  if(currentPeriodeIdx===-1)return "Toutes les périodes";
+  if(currentPeriodeIdx===-1)return "Toutes les activités en cours";
   var p=dbPeriodes[currentPeriodeIdx];
   return p?p.nom:"—";
 }
@@ -607,7 +608,6 @@ function deletePeriode(i){
 }
 
 async function loadDashboardDB(){
-  loadPeriodes(); // charge depuis localStorage, rend la barre
   // Wait for FriDB
   await new Promise(function(r){setTimeout(r,500);});
   if(typeof FriDB==="undefined"){
@@ -622,6 +622,7 @@ async function loadDashboardDB(){
     dbBudgetD=(await FriDB.getDepenses().catch(function(){return[];}));
     dbTaches=(await FriDB.getTaches().catch(function(){return[];}));
     dbEnfants=(await FriDB.getEnfants().catch(function(){return[];}));
+    loadPeriodes(await FriDB.getCampagnes().catch(function(){return[];}));
     console.log("[Dashboard] activites:",dbActivites.length,"inscriptions:",dbInscriptions.length,"budget entrees:",dbBudgetE.length,"depenses:",dbBudgetD.length);
   }catch(e){console.warn("Dashboard DB:",e);}
   render();
@@ -636,23 +637,9 @@ function pctCls(p){return p>=80?"prog-red":p>=50?"prog-orange":"prog-green";}
 function ini(n){var p=(n||"").split(" ");return((p[0]||"")[0]||"")+((p[1]||"")[0]||"");}
 
 function getRange(){
-  if(currentPeriodeIdx===-1||dbPeriodes.length===0){
-    // Année complète : étendue couvrant toutes les périodes
-    if(dbPeriodes.length>0){
-      var froms=dbPeriodes.map(function(p){return p.date_debut||"2000-01-01";}).filter(Boolean).sort();
-      var tos=dbPeriodes.map(function(p){return p.date_fin||"2099-12-31";}).filter(Boolean).sort();
-      return {from:froms[0],to:tos[tos.length-1],label:"Toutes les périodes",all:true};
-    }
-    return {from:"2000-01-01",to:"2099-12-31",label:"Toutes les périodes",all:true};
-  }
   var p=dbPeriodes[currentPeriodeIdx];
-  if(!p) return {from:"2000-01-01",to:"2099-12-31",label:"—",all:true};
-  return {from:p.date_debut||"2000-01-01",to:p.date_fin||"2099-12-31",label:p.nom,all:false};
-}
-
-function filterPeriode(items, field){
-  var r=getRange();
-  return items.filter(function(i){var d=i[field]||i.date||"";return !d||(d>=r.from&&d<=r.to);});
+  if(currentPeriodeIdx===-1||!p)return {ids:null,label:"Toutes les activités en cours",all:true};
+  return {ids:p.ids,label:p.nom,all:false};
 }
 
 function render(){
@@ -660,9 +647,10 @@ function render(){
   // mise à jour du label dans la barre (peut être null si barre pas encore rendue)
   var lbl=document.getElementById("periode-label");
   if(lbl)lbl.textContent=range.label;
-  var acts=range.all?dbActivites:filterPeriode(dbActivites,"date");
-  // Si aucune activité filtrée, afficher toutes les activités
-  if(acts.length===0) acts=dbActivites;
+  // Résumé : activités du calendrier choisi, sans les réalisées ni les annulées
+  var acts=dbActivites.filter(function(a){
+    return actifAct(a)&&(range.all||(range.ids||[]).indexOf(String(a.id))>=0);
+  });
   var actOk=acts.filter(function(a){return a.statut==="publie"||a.statut==="complet";});
   var actFin=acts.filter(function(a){return a.statut==="realise";});
   // Compter les inscriptions depuis la table inscriptions (a.inscrits n'est pas peuplé)
@@ -680,13 +668,13 @@ function render(){
 
   // Metrics
   var metrics=range.all?[
-    {val:dbActivites.length,lbl:"Activités au total",sub:actFin.length+" réalisées",cls:"green"},
+    {val:acts.length,lbl:"Activités en cours",sub:actOk.length+" confirmées",cls:"green"},
     {val:inscrits,lbl:"Participations totales",sub:"",cls:"blue"},
     {val:prestActifs.length,lbl:"Prestataires actifs",sub:"",cls:"green"},
     {val:tachesOuv.length,lbl:"Tâches en attente",sub:"",cls:"orange"},
     {val:chf(solde),lbl:"Solde budget",sub:chf(depenses)+" dépensés",cls:"highlight"},
   ]:[
-    {val:actOk.length,lbl:"Activités confirmées",sub:acts.length+" au total",cls:"green"},
+    {val:actOk.length,lbl:"Activités confirmées",sub:acts.length+" dans ce calendrier",cls:"green"},
     {val:inscrits,lbl:"Inscriptions reçues",sub:dbEnfants.length+" enfants",cls:"blue"},
     {val:prestActifs.length,lbl:"Prestataires actifs",sub:"",cls:"green"},
     {val:tachesOuv.length,lbl:"Tâches en attente",sub:"",cls:"orange"},
@@ -721,7 +709,7 @@ function render(){
     '<div style="font-size:12px;color:#888">'+pct2+'% consommé</div></div>';
 
   // Inscriptions
-  var actsInsc=(acts.length?acts:dbActivites).filter(function(a){return a.statut!=="realise"&&a.statut!=="annule"&&a.statut!=="meteo"&&((a.places||0)>0||(inscParAct[String(a.id)]||0)>0);}).slice(0,6);
+  var actsInsc=acts.filter(function(a){return (a.places||0)>0||(inscParAct[String(a.id)]||0)>0;}).slice(0,6);
   document.getElementById("inscriptions-list").innerHTML=actsInsc.length?actsInsc.map(function(a){
     var places=a.places||0;var ins=inscParAct[String(a.id)]||0;
     var att=dbInscriptions.filter(function(i){return (String(i.activiteId)===String(a.id)||String(i.activite_id)===String(a.id))&&i.statut==="attente";}).length;
