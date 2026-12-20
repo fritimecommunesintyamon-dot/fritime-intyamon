@@ -497,6 +497,17 @@ textarea{resize:vertical;min-height:80px}
   </div>
 </div>
 </div>
+<div id="mDeroul" class="overlay" onclick="if(event.target.id==='mDeroul')drClose()">
+<div class="modal" style="max-width:720px" onclick="event.stopPropagation()">
+  <div class="modal-title" id="dr-title">🎬 Déroulement de l'activité</div>
+  <div class="modal-body" id="dr-body"></div>
+  <div class="modal-footer" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+    <button class="btn" onclick="drClose()">Fermer</button>
+    <button class="btn btn-primary" onclick="drImprimer()">🖨️ Imprimer la check-list</button>
+  </div>
+</div>
+</div>
+
 <div id="mPres" class="overlay" onclick="if(event.target.id==='mPres')presClose()">
 <div class="modal" style="max-width:760px" onclick="event.stopPropagation()">
   <div class="modal-title" id="pr-title">👥 Présences</div>
@@ -1018,6 +1029,7 @@ function renderGrid(){
       <div style="display:flex;gap:.5rem;padding:.5rem .75rem .75rem">
         <button class="btn btn-outline btn-sm" style="flex:1;font-weight:700" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
         <button class="btn btn-outline btn-sm" title="Feuille de présence et paiements" onclick="event.stopPropagation();presOpen(${a.id})">👥 Présences</button>
+        <button class="btn btn-outline btn-sm" title="Check-list bénévole : déroulement de l'activité" onclick="event.stopPropagation();drOpen(${a.id})">🎬 Déroulement</button>
         ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn btn-outline btn-sm" title="Envoyer les détails, le règlement et les infos données aux parents" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Prestataire</button>`:''}
       </div>
     </div>`;
@@ -2169,7 +2181,7 @@ function openChecklist(id){
   openOverlay('mChecklist');
 }
 async function saveChecklist(id){
-  var state={};
+  var state=Object.assign({},ckGet(id));
   document.querySelectorAll('#mChecklistBody input[type=checkbox]').forEach(function(cb){state[cb.id]=cb.checked;});
   ckSet(id,state);
   await checkAndDowngradeStatut(id);
@@ -2295,6 +2307,8 @@ function openPlanDetail(id){
   html+=`</div>
     <div style="display:flex;gap:.5rem;flex-wrap:wrap">
       <a href="fritime_activites_planning.html#activites" class="btn btn-outline btn-sm" onclick="switchModuleTab('activites')">✏️ Modifier l'activité</a>
+      <button class="btn btn-outline btn-sm" onclick="drOpen(${id})">🎬 Déroulement</button>
+      <button class="btn btn-outline btn-sm" onclick="presOpen(${id})">👥 Présences</button>
       <button class="btn btn-outline btn-sm" onclick="changeStatut(${id},'realise')">✅ Réalisé</button>
       <button class="btn btn-outline btn-sm" onclick="changeStatut(${id},'annule')">❌ Annuler</button>
     </div>
@@ -2806,6 +2820,106 @@ async function prestChargerRegl(){
   var r2=await lire('conditions_participation');if(r2){out.conds=(r2.items||[]).filter(function(x){return x&&String(x).trim();});out.note=r2.note||'';}
   var r3=await lire('confirmation_rappels');if(Array.isArray(r3))out.rappels=r3.filter(function(x){return x&&(x.titre||x.texte);});
   _psRegl=out;return out;
+}
+
+/* ===== Check-list bénévole : déroulement de l'activité ===== */
+var DEROULEMENT=[
+ {ico:'👋',titre:'Étape 1 : Accueil',items:[
+  ["Accueillir chaque enfant à l'entrée avec un mot de bienvenue","Sourire, contact visuel, nom si possible."],
+  ["Vérifier l'identité de chaque enfant à l'arrivée"],
+  ["Cocher la présence sur la liste d'inscription",null,"Ne laisser entrer personne d'absent·e de la liste sans validation préalable."],
+  ["Compter les enfants présents et noter le total en haut de cette fiche"],
+  ["Indiquer aux enfants où s'installer et demander de patienter quelques minutes"]]},
+ {ico:'🎤',titre:'Étape 2 : Présentation',items:[
+  ["Remercier chaleureusement les enfants d'être là","« On est vraiment contents de vous voir aujourd'hui ! »"],
+  ["Rappeler brièvement le contexte : c'est quoi FriTime, pourquoi ces activités"],
+  ["Se présenter : prénom, rôle, pourquoi on est bénévole ici"],
+  ["Présenter les autres bénévoles présent·e·s si applicable"],
+  ["Expliquer le déroulement de la session : ce qu'on va faire, dans quel ordre, combien de temps"],
+  ["Lire les règles de l'activité à voix haute (voir fiche règles enfants)","Demander un signe d'accord collectif avant de continuer."],
+  ["Rappeler les règles de sécurité essentielles","Sorties, toilettes, urgences : où s'adresser si ça ne va pas."]]},
+ {ico:'🎯',titre:"Étape 3 : Déroulement de l'activité",items:[
+  ["Lancer l'activité selon le programme prévu"],
+  ["S'assurer que chaque enfant est inclus et participe à son niveau","Aucun enfant ne doit rester seul dans son coin sans qu'on le remarque."],
+  ["Surveiller l'ambiance du groupe : intervenir si tension ou exclusion"],
+  ["Adapter le rythme si nécessaire : accélérer, ralentir, faire une pause"],
+  ["Gérer les comportements difficiles selon la procédure (calme, en privé, sans humiliation)"],
+  ["Signaler tout incident ou blessure dans le cahier de suivi immédiatement"],
+  ["Respecter le timing : prévoir la transition 10 minutes avant la fin"]]},
+ {ico:'💬',titre:'Étape 4 : Clôture et retour du groupe',items:[
+  ["Annoncer la fin de l'activité et rassembler le groupe"],
+  ["Faire un court bilan à voix haute : ce qu'on a fait, ce qui s'est bien passé"],
+  ["Demander aux enfants leur avis sur l'activité","« C'était comment pour vous ? Vous avez aimé ? Quelque chose n'a pas marché ? »"],
+  ["Demander si ça leur donne envie de participer à une prochaine activité FriTime"],
+  ["Recueillir des idées d'activités qu'ils aimeraient voir organisées","Noter les suggestions dans la zone « Retours et idées » en bas de cette fiche."]],
+  astuce:"La parole se libère mieux si tu donnes toi-même un exemple : « Moi j'ai trouvé que… et vous ? ». Les plus timides suivront plus facilement."},
+ {ico:'🌟',titre:'Étape 5 : Remerciements et au revoir',items:[
+  ["Remercier sincèrement chaque enfant pour sa participation et son attitude"],
+  ["Rappeler les prochaines activités FriTime prévues et comment s'inscrire"],
+  ["Inviter les enfants à parler de FriTime autour d'eux si ça leur a plu"],
+  ["Souhaiter un bon retour à chacun·e"]]},
+ {ico:'🔐',titre:'Étape 6 : Remise aux responsables',items:[
+  ["Regrouper les enfants dans l'espace d'attente et leur demander de ne pas partir seuls"],
+  ["Remettre chaque enfant uniquement à la personne autorisée à le récupérer"],
+  ["En cas de doute sur l'identité de la personne : demander une pièce d'identité",null,"Ne jamais remettre un enfant à une personne inconnue sans vérification. Contacter les parents si besoin."],
+  ["En cas de non-récupération à l'heure : contacter les parents immédiatement, puis le responsable FriTime"],
+  ["Recompter et s'assurer qu'aucun enfant n'est resté sans être récupéré avant de quitter les lieux"],
+  ["Ranger et nettoyer l'espace"],
+  ["Compléter le cahier de suivi : présences, incidents, observations"]]}
+];
+var DR_RETOURS=[['aime',"Ce qu'ils ont aimé"],['pasmarche',"Ce qui n'a pas bien marché"],['idees',"Idées d'activités proposées par les enfants"],['obs','Observations bénévole (facultatif)']];
+var _drActId=null;
+function drKey(id,si,ii){return 'dr-'+id+'-'+si+'-'+ii;}
+function drOpen(id){_drActId=id;var a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
+  document.getElementById('dr-title').textContent='🎬 Déroulement : '+a.nom;drRender();document.getElementById('mDeroul').classList.add('open');}
+function drClose(){document.getElementById('mDeroul').classList.remove('open');}
+function drCompte(id){
+  var l=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id)&&['confirme','present','absent'].indexOf(i.statut)>=0;});
+  return {att:l.length,pres:l.filter(function(i){return i.presence==='present';}).length};
+}
+function drRender(){
+  var id=_drActId,a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
+  var st=ckGet(id),c=drCompte(id),tot=0,done=0;
+  DEROULEMENT.forEach(function(g,si){g.items.forEach(function(it,ii){tot++;if(st[drKey(id,si,ii)])done++;});});
+  var h='<div style="background:#f5f5f3;border-radius:10px;padding:10px 14px;margin-bottom:.8rem;font-size:13px;line-height:1.7">'
+   +'<div><strong>Date :</strong> '+(a.date?fd(String(a.date).slice(0,10)):'—')+' &nbsp; <strong>Activité :</strong> '+esc(a.nom)+'</div>'
+   +'<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px"><strong>Bénévole(s) présent·e·s :</strong><input type="text" value="'+esc(st['dr-'+id+'-benevoles']||'')+'" onchange="drText('+id+',\'benevoles\',this.value)" placeholder="Prénoms" style="flex:1;min-width:180px;padding:5px 9px;border:1px solid #ddd;border-radius:7px;font-size:13px;font-family:inherit"></div>'
+   +'<div style="margin-top:4px"><strong>Enfants attendus :</strong> '+c.att+' &nbsp; <strong>Présents :</strong> '+c.pres+' <a href="#" onclick="event.preventDefault();drClose();presOpen('+id+')" style="font-size:12px;margin-left:6px">👥 Ouvrir la feuille de présences</a></div></div>'
+   +'<div style="display:flex;align-items:center;gap:8px;margin-bottom:.8rem"><div style="flex:1;height:8px;background:#eee;border-radius:4px;overflow:hidden"><div style="height:100%;width:'+Math.round(done*100/tot)+'%;background:#3f7d20"></div></div><span style="font-size:12px;color:#666">'+done+' / '+tot+'</span></div>';
+  DEROULEMENT.forEach(function(g,si){
+    h+='<div class="checklist-group"><h4>'+g.ico+' '+g.titre+'</h4>';
+    g.items.forEach(function(it,ii){
+      var k=drKey(id,si,ii);
+      h+='<div class="checklist-item" style="align-items:flex-start"><input type="checkbox" id="'+k+'" '+(st[k]?'checked':'')+' onchange="drToggle('+id+',\''+k+'\',this.checked)" style="margin-top:3px"><label for="'+k+'">'+esc(it[0])
+        +(it[1]?'<div style="font-size:12px;color:#666;margin-top:2px">→ '+esc(it[1])+'</div>':'')
+        +(it[2]?'<div style="font-size:12px;color:#7a4a00;background:#fff4e0;border-radius:6px;padding:3px 8px;margin-top:3px">⚠️ '+esc(it[2])+'</div>':'')+'</label></div>';
+    });
+    if(g.astuce)h+='<div style="font-size:12px;color:#444;background:#eef5ff;border-radius:6px;padding:6px 10px;margin-top:4px">💡 <strong>Astuce :</strong> '+esc(g.astuce)+'</div>';
+    h+='</div>';
+  });
+  h+='<div class="checklist-group"><h4>📝 Retours et idées des enfants</h4>';
+  DR_RETOURS.forEach(function(r){h+='<div style="margin-bottom:8px"><label style="font-size:12px;color:#666;display:block;margin-bottom:3px">'+r[1]+'</label><textarea rows="2" onchange="drText('+id+',\''+r[0]+'\',this.value)" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit">'+esc(st['dr-'+id+'-'+r[0]]||'')+'</textarea></div>';});
+  h+='</div>';
+  document.getElementById('dr-body').innerHTML=h;
+}
+function drToggle(id,k,v){var st=Object.assign({},ckGet(id));st[k]=v;ckSet(id,st);
+  var tot=0,done=0;DEROULEMENT.forEach(function(g,si){g.items.forEach(function(it,ii){tot++;if(st[drKey(id,si,ii)])done++;});});
+  var b=document.querySelector('#dr-body span');if(b)b.textContent=done+' / '+tot;
+  var bar=document.querySelector('#dr-body div[style*="background:#3f7d20"]');if(bar)bar.style.width=Math.round(done*100/tot)+'%';}
+function drText(id,k,v){var st=Object.assign({},ckGet(id));st['dr-'+id+'-'+k]=v;ckSet(id,st);}
+function drImprimer(){
+  var id=_drActId,a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
+  var c=drCompte(id),st=ckGet(id);
+  var w=window.open('','_blank');if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
+  var body=DEROULEMENT.map(function(g){return '<div class="st">'+g.ico+' '+g.titre.toUpperCase()+'</div>'+g.items.map(function(it){
+    return '<div class="it"><span class="bx">☐</span><div>'+esc(it[0])+(it[1]?'<div class="nt">→ '+esc(it[1])+'</div>':'')+(it[2]?'<div class="wr">⚠️ '+esc(it[2])+'</div>':'')+'</div></div>';}).join('')+(g.astuce?'<div class="as">💡 Astuce : '+esc(g.astuce)+'</div>':'');}).join('');
+  var lines='<div class="ln"></div><div class="ln"></div>';
+  var retours=DR_RETOURS.map(function(r){return '<div class="rl">'+r[1]+' :</div>'+lines;}).join('');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Check-list bénévole</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#222}h1{font-size:18px;text-align:center;margin:0}.sub{text-align:center;color:#666;margin-bottom:8px}.hd{border:1px solid #999;padding:6px 8px;margin-bottom:8px;line-height:1.9}.st{background:#1a1a1a;color:#fff;padding:4px 8px;font-weight:700;margin-top:8px;break-after:avoid}.it{display:flex;gap:7px;padding:3px 4px;border-bottom:1px solid #eee;break-inside:avoid}.bx{font-size:15px;line-height:1}.nt{color:#555;font-size:10px}.wr{color:#7a4a00;background:#fff4e0;padding:1px 5px;font-size:10px;margin-top:1px}.as{background:#eef5ff;padding:4px 8px;margin-top:3px;font-size:10px}.rl{font-weight:700;margin-top:8px}.ln{border-bottom:1px solid #999;height:20px}</style></head><body><h1>CHECK-LIST BÉNÉVOLE</h1><div class="sub">Déroulement d\'une activité FriTime · à compléter au fil de l\'activité, case par case</div>'
+   +'<div class="hd"><strong>Date :</strong> '+(a.date?fd(String(a.date).slice(0,10)):'____________')+' &nbsp; <strong>Activité :</strong> '+esc(a.nom)+'<br><strong>Bénévole(s) présent·e·s :</strong> '+(esc(st['dr-'+id+'-benevoles']||'')||'______________________________')+'<br><strong>Enfants attendus :</strong> '+c.att+' &nbsp; <strong>Présents :</strong> ________</div>'
+   +body+'<div class="st">📝 RETOURS ET IDÉES DES ENFANTS</div>'+retours
+   +'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+  w.document.close();
 }
 
 /* ===== Feuille de présence + paiements ===== */
