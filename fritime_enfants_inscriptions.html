@@ -937,8 +937,8 @@ async function confirmEnfBan(){
   var annulees=await annulerInscrSuspension(enfBanId);
   if(enfant&&typeof FriBrevo!=="undefined"){
     var parent={prenom:enfant.pp||"",nom:enfant.pn||"",email:enfant.pe||""};
-    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,m,m.toLowerCase().includes("absence"),annulees);alert("✓ Enfant suspendu"+(annulees.length?", "+annulees.length+" inscription(s) annulée(s)":"")+". Mail envoyé au parent.");}catch(e){console.warn(e);alert("⚠️ Enfant suspendu, mais le mail n'a pas pu être envoyé au parent.\nPrévenez la famille directement.");}}
-    else{alert("✓ Enfant suspendu.\n⚠️ Aucun email parent connu : aucun mail envoyé. Prévenez la famille directement.");}
+    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,m,m.toLowerCase().includes("absence"),annulees);alert("✓ Enfant suspendu"+(annulees.length?", "+annulees.length+" inscription(s) annulée(s)":"")+". Mail envoyé au parent."+(function(r){return r.trouvees===0?"\n(Aucune inscription ouverte trouvée pour cet enfant.)":(r.ignorees&&r.ignorees.length?"\n"+r.ignorees.length+" inscription(s) conservée(s) car activité déjà passée : "+r.ignorees.join(', '):'');})(annulees));}catch(e){console.warn(e);alert("⚠️ Enfant suspendu, mais le mail n'a pas pu être envoyé au parent.\nPrévenez la famille directement.");}}
+    else{alert("✓ Enfant suspendu"+(annulees.length?", "+annulees.length+" inscription(s) annulée(s)":"")+".\n⚠️ Aucun email parent connu : aucun mail envoyé. Prévenez la famille directement.");}
   }
   closeEnfBan();if(enfSelId===enfBanId)renderEnfDet();renderEnfants();
 }
