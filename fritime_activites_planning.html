@@ -2371,7 +2371,7 @@ function campRenderCampaigns(){
       +(c.dateEnvoi?'<span>📧 Envoyé le '+fd(c.dateEnvoi)+'</span>':'')
       +'</div>'
       +'<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;flex-wrap:wrap">'
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
       +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
       +(c.statut==='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campCopyFormLink('+c.id+')">🔗 Copier le lien</button>':'')
@@ -2840,6 +2840,60 @@ async function prestEnvoyer(){
     prestCloseSend();
   }catch(e){err.textContent="L'envoi a échoué : "+(e&&e.message?e.message:e);err.style.display='block';}
   finally{btn.disabled=false;btn.textContent='📧 Envoyer';}
+}
+
+// ═══ Version imprimable du calendrier (envois postaux) ═══
+function campImprimer(id){
+  var c=campaigns.find(function(x){return String(x.id)===String(id);});if(!c)return;
+  var ids=c.activites;if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
+  var acts=(ids||[]).map(function(i){return activites.find(function(a){return String(a.id)===String(i);});}).filter(function(a){return a&&a.statut!=='annule';});
+  if(!acts.length){alert('Ce calendrier ne contient aucune activité à imprimer.');return;}
+  if(!c.deadline&&!confirm("Ce calendrier n'a pas de date limite d'inscription : elle ne sera pas indiquée sur la feuille.\n\nImprimer quand même ?"))return;
+  var w=window.open('','_blank');
+  if(!w){alert("Le navigateur a bloqué la fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.");return;}
+  acts.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))||String(a.heureDebut||'').localeCompare(String(b.heureDebut||''));});
+  var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var lien=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'fritime_inscription_publique.html?id='+c.id;
+  var dl=c.deadline?String(c.deadline).slice(0,10):'';
+  var jourDe=function(d){if(!d)return '';var x=new Date(d+'T12:00:00');return isNaN(x)?'':JOURS[x.getDay()];};
+  var hh=function(h){return h?String(h).slice(0,5).replace(':','h'):'';};
+  var blocs=acts.map(function(a){
+    var hor=hh(a.heureDebut)&&hh(a.heureFin)?hh(a.heureDebut)+' à '+hh(a.heureFin):hh(a.heureDebut);
+    var part=Number(a.coutType)>0?a.coutType+' CHF par enfant':'Gratuit';
+    var age=(a.ageMin||a.ageMax)?(a.ageMin||'?')+' à '+(a.ageMax||'?')+' ans':'';
+    var d=String(a.desc||'');if(d.length>260)d=d.slice(0,257).replace(/\s+\S*$/,'')+'…';
+    return '<div class="act"><div class="act-h"><span class="act-n">'+esc(a.nom)+'</span><span class="act-d">'+esc((jourDe(a.date)?jourDe(a.date)+' ':'')+fd(a.date))+'</span></div>'
+      +'<div class="act-m">'+[hor?'🕐 '+esc(hor):'',a.lieu?'📍 '+esc(a.lieu):'',age?'👶 '+esc(age):'','💰 '+esc(part),a.places?'🎟️ '+a.places+' places':''].filter(Boolean).join('<span class="sep"> · </span>')+'</div>'
+      +(d?'<div class="act-t">'+esc(d)+'</div>':'')+'</div>';
+  }).join('');
+  var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'
+   +'@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Calibri,Arial,sans-serif;color:#1a1a1a;font-size:11pt;line-height:1.4;margin:0}'
+   +'.hd{background:#1a1a1a;color:#fff;padding:14px 18px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd .b{font-size:11pt;letter-spacing:.08em;opacity:.7}.hd h1{margin:4px 0 0;font-size:20pt}.hd .p{opacity:.8;font-size:11pt;margin-top:2px}'
+   +'.dl{margin:12px 0;border:2px solid #791f1f;border-radius:8px;padding:10px 14px;background:#fcebeb;color:#791f1f;font-size:13pt;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   +'.intro{font-size:10.5pt;margin:8px 0 10px}.act{border:1px solid #bbb;border-left:5px solid #1a1a1a;border-radius:6px;padding:7px 12px;margin-bottom:7px;break-inside:avoid}'
+   +'.act-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.act-n{font-weight:700;font-size:12pt}.act-d{font-weight:700;white-space:nowrap}.act-m{font-size:10pt;color:#333;margin-top:2px}.act-t{font-size:10pt;color:#444;margin-top:3px}'
+   +'.ins{display:flex;gap:16px;align-items:center;border:1px solid #1a1a1a;border-radius:8px;padding:10px 14px;margin:12px 0;break-inside:avoid}.ins .t{flex:1;font-size:10.5pt}.ins .u{font-family:monospace;font-size:9.5pt;word-break:break-all;margin-top:4px}.ins img{width:34mm;height:34mm}'
+   +'h2{font-size:12pt;margin:14px 0 4px;color:#791f1f}ul{margin:0 0 0 18px;padding:0;font-size:10pt}li{margin-bottom:3px}.ft{margin-top:12px;font-size:9.5pt;color:#555;border-top:1px solid #ccc;padding-top:6px}'
+   +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px}@media print{.bar{display:none}}.pad{height:34px}@media print{.pad{display:none}}'
+   +'</style></head><body><div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
+   +'<div class="hd"><div class="b">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.periode?'<div class="p">'+esc(c.periode)+'</div>':'')+'</div>'
+   +(dl?'<div class="dl">⏰ Inscriptions jusqu\'au '+fd(dl)+'</div>':'')
+   +'<div class="intro">Fri-Time propose des activités extra-scolaires aux enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
+   +blocs
+   +'<div class="ins"><div class="t"><strong>Pour inscrire votre enfant :</strong><br>scannez le code ci-contre ou saisissez l\'adresse suivante dans votre navigateur.<div class="u">'+esc(lien)+'</div></div>'
+   +'<img alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent(lien)+'" onerror="this.style.display=\'none\'"></div>'
+   +'<h2>Bon à savoir</h2><ul>'
+   +'<li>La confirmation d\'inscription reçue par email ne garantit pas la participation de votre enfant.</li>'
+   +'<li>Une sélection automatique donne une chance égale à tous les enfants, avec priorité à ceux qui n\'ont pas encore participé à une activité.</li>'
+   +'<li>Si votre enfant est sélectionné, vous recevez une confirmation de participation par email avec toutes les informations.</li>'
+   +'<li>Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.</li>'
+   +'<li>En cas d\'empêchement, merci de prévenir au plus vite le responsable de l\'activité afin que la place soit proposée à un autre enfant.</li>'
+   +'<li>Certaines activités demandent une participation financière modeste, indiquée ci-dessus.</li></ul>'
+   +'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div>'
+   +'</body></html>';
+  w.document.open();w.document.write(html);w.document.close();
+  w.focus();
+  setTimeout(function(){try{w.print();}catch(e){}},900);
 }
 async function loadCampagnesData(){
   try{
