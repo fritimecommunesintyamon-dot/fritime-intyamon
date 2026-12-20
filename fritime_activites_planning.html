@@ -2408,6 +2408,10 @@ function campOpenEdit(id){
 
 function campCloseMCreate(){document.getElementById('mCampCreate').classList.remove('open');var e=document.getElementById('camp-form-error');if(e)e.style.display='none';}
 
+function campAlerteSauvegarde(e){
+  var m=String((e&&e.message)||e||'');
+  alert("⚠️ Le calendrier n'a PAS été enregistré dans la base de données.\n\n"+(/deadline/i.test(m)?"Il manque la colonne de la date limite. Dans Supabase (SQL Editor), exécute :\nalter table campagnes add column if not exists deadline date;\n\nPuis réessaie.":"Détail : "+m.slice(0,300)));
+}
 async function campSaveCampaign(statut){
   var titre=document.getElementById('cc-titre').value.trim();
   var periode=document.getElementById('cc-periode').value.trim();
@@ -2435,10 +2439,10 @@ async function campSaveCampaign(statut){
   var data={titre:titre,type:document.getElementById('cc-type').value,duree:campGetDuree(),periode:periode,deadline:deadline,message:'',activites:actsSelected,statut:statut};
   if(campEditId){
     campaigns=campaigns.map(function(c){return c.id===campEditId?Object.assign({},c,data):c;});
-    if(typeof FriDB!=='undefined')try{await FriDB.quickSave('campagnes',Object.assign({id:campEditId,created_at:'edition'},data));}catch(e){console.warn(e);}
+    if(typeof FriDB!=='undefined')try{await FriDB.quickSave('campagnes',Object.assign({id:campEditId,created_at:'edition'},data));}catch(e){console.warn(e);campAlerteSauvegarde(e);}
   }else{
     var newC=Object.assign({id:campNid++},data,{dateEnvoi:null,reponses:[]});
-    if(typeof FriDB!=='undefined'){try{var _r=await FriDB.quickSave('campagnes',newC);if(_r&&_r[0]&&_r[0].id)newC.id=_r[0].id;}catch(e){console.warn(e);}}
+    if(typeof FriDB!=='undefined'){try{var _r=await FriDB.quickSave('campagnes',newC);if(_r&&_r[0]&&_r[0].id)newC.id=_r[0].id;}catch(e){console.warn(e);campAlerteSauvegarde(e);}}
     campaigns.push(newC);
   }
   if(deadline&&typeof FriDB!=='undefined'){
