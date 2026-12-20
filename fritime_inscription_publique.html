@@ -74,6 +74,13 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 .act-info-lbl{color:#888;min-width:80px;flex-shrink:0;font-size:12px;margin-top:1px}
 .act-info-val{font-weight:500;color:#1a1a1a;line-height:1.4;flex:1}
 
+.act-info-line.pay{background:#fff4e0;border:1px solid #f0c36b;border-radius:6px;padding:8px 10px;margin-top:3px}
+.act-info-line.pay .act-info-lbl{color:#7a4a00;font-weight:700}
+.act-info-line.pay .act-info-val{color:#5a3500;font-weight:600}
+.pay-box{background:#fff4e0;border:2px solid #e0a020;border-radius:10px;padding:1.1rem 1.25rem;margin-bottom:1rem}
+.pay-box-title{font-size:14px;font-weight:700;color:#7a4a00;margin-bottom:8px}
+.pay-box-it{font-size:13px;color:#5a3500;line-height:1.5;margin-bottom:6px}
+.pay-box-rule{font-size:13px;color:#7a1f1f;font-weight:600;border-top:1px solid #f0c36b;padding-top:8px;margin-top:8px;line-height:1.5}
 .act-info-line.mat, .act-info-line.ten{background:#fdf0f0;border-radius:6px;padding:7px 10px;border-bottom:none;margin-top:2px}
 .act-info-line.mat .act-info-lbl, .act-info-line.ten .act-info-lbl{color:#7a1f1f}
 .act-info-line.mat .act-info-val, .act-info-line.ten .act-info-val{color:#5a1010}
@@ -296,6 +303,8 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
     <div id="recap-all-children"></div>
     <div class="form-section"><div class="form-section-title">Parent / responsable</div><div id="recap-parent"></div></div>
 
+    <div id="recap-pay"></div>
+
     <!-- Conditions de participation -->
     <div class="conditions-box">
       <div class="conditions-title">📋 Conditions de participation</div>
@@ -356,6 +365,20 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 var ACTS = [];
 var CAMP_ID = null;
 var CAMP_DEADLINE = '';
+var PAY_REGLE="Si le paiement n'est pas effectué dans le délai indiqué, la place de l'enfant est réattribuée à un autre enfant.";
+function payBoxHtml(acts,mail){
+  var l=(acts||[]).filter(function(a,i,r){return a&&a.coutParticipant>0&&r.indexOf(a)===i;});
+  if(!l.length)return '';
+  var regle=l.some(function(a){return a.payLimite;});
+  var items=l.map(function(a){
+    var t=payTexte(a);
+    return mail?'<div style="font-size:13px;color:#5a3500;line-height:1.5;margin-bottom:6px"><strong>'+a.nom+'</strong> : '+a.coutParticipant+' CHF par enfant'+(t?'<br>'+t:'<br>Modalités de paiement communiquées avec la confirmation de participation.')+'</div>'
+      :'<div class="pay-box-it"><strong>'+a.nom+'</strong> : '+a.coutParticipant+' CHF par enfant'+(t?'<br>💳 '+t:'<br>💳 Modalités de paiement communiquées avec la confirmation de participation.')+'</div>';
+  }).join('');
+  var r=regle?(mail?'<div style="font-size:13px;color:#7a1f1f;font-weight:600;border-top:1px solid #f0c36b;padding-top:8px;margin-top:8px">⚠️ '+PAY_REGLE+'</div>':'<div class="pay-box-rule">⚠️ '+PAY_REGLE+'</div>'):'';
+  return mail?'<div style="background:#fff4e0;border:2px solid #e0a020;border-radius:8px;padding:16px;margin-top:20px"><p style="margin:0 0 8px;font-weight:700;font-size:14px;color:#7a4a00">💳 Paiement : activités payantes</p>'+items+r+'</div>'
+    :'<div class="pay-box"><div class="pay-box-title">💳 Paiement : activités payantes</div>'+items+r+'</div>';
+}
 function payTexte(a){var p=[];if(a.payMode)p.push(a.payMode);if(a.payPar)p.push('à payer au '+(a.payPar==='Prestataire'?'prestataire':'comité Fri-Time'));if(a.payInfo)p.push(a.payInfo);if(a.payLimite)p.push('jusqu\'au '+fd(a.payLimite));return p.join(' · ');}
 function estEchu(a){
   if(!a||!a.deadline)return false;
@@ -653,7 +676,7 @@ function renderActs(){
       +'<div class="act-info-line"><span>📅</span><span class="act-info-lbl">Date</span><span class="act-info-val">'+fd(a.date)+'</span></div>'
       +'<div class="act-info-line"><span>🕐</span><span class="act-info-lbl">Horaire</span><span class="act-info-val">'+a.deb+' – '+a.fin+'</span></div>'
       +'<div class="act-info-line"><span>📍</span><span class="act-info-lbl">Lieu</span><span class="act-info-val">'+a.lieu+'</span></div>'
-      +(a.coutParticipant>0&&payTexte(a)?'<div class="act-info-line"><span>💳</span><span class="act-info-lbl">Paiement</span><span class="act-info-val">'+payTexte(a)+'</span></div>':'')
+      +(a.coutParticipant>0&&payTexte(a)?'<div class="act-info-line pay"><span>💳</span><span class="act-info-lbl">Paiement</span><span class="act-info-val">'+payTexte(a)+(a.payLimite?'<div style="font-size:12px;font-weight:500;color:#7a1f1f;margin-top:3px">'+PAY_REGLE+'</div>':'')+'</span></div>':'')
       +(a.prest?'<div class="act-info-line"><span>👤</span><span class="act-info-lbl">Prestataire</span><span class="act-info-val">'+a.prest+'</span></div>':'')
       +(a.materiel?'<div class="act-info-line mat"><span>🎒</span><span class="act-info-lbl">Matériel</span><span class="act-info-val">'+a.materiel+'</span></div>':'')
       +(a.tenue?'<div class="act-info-line ten"><span>👕</span><span class="act-info-lbl">Tenue</span><span class="act-info-val">'+a.tenue+'</span></div>':'')
@@ -779,6 +802,8 @@ function buildRecap(){
       +'</div>';
   });
   document.getElementById('recap-all-children').innerHTML=html;
+  var _sel=[];children.forEach(function(ch){(ch.prefOrder.length?ch.prefOrder:ch.selIds).forEach(function(id){var a=ACTS.find(function(x){return x.id===id;});if(a&&_sel.indexOf(a)<0)_sel.push(a);});});
+  var _pb=document.getElementById('recap-pay');if(_pb)_pb.innerHTML=payBoxHtml(_sel,false);
 
   // Parent
   var f=function(id){return document.getElementById(id).value.trim();};
@@ -944,6 +969,7 @@ function submitForm(){
             +'<p>Nous avons bien reçu votre demande d\'inscription aux activités Fri-Time Intyamon.</p>'
             +'<h3 style="color:#275a0a;margin-top:24px;margin-bottom:12px">Activités demandées</h3>'
             +enfantsText
+            +payBoxHtml(children.reduce(function(r,ch){(ch.prefOrder.length?ch.prefOrder:ch.selIds).forEach(function(id){var a=ACTS.find(function(x){return x.id===id;});if(a&&r.indexOf(a)<0)r.push(a);});return r;},[]),true)
             +'<div style="background:#fff8e6;border:1px solid #f6c84b;border-radius:8px;padding:16px;margin-top:24px">'
             +'<p style="margin:0 0 8px;font-weight:700;font-size:14px">⚠️ Rappels importants</p>'
             +'<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.9">'
