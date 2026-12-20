@@ -82,17 +82,18 @@ const FriBrevo = {
     for (const p of participants) {
       if (!p.email) continue;
       try {
+        const lienP = lien + '&e=' + encodeURIComponent(String(p.email).trim().toLowerCase()) + '&n=' + encodeURIComponent(String(p.nom||'').split(' ')[0]);
         const html = `
           <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
             <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center">
               <h2 style="margin:0">Fri-Time Intyamon</h2>
             </div>
             <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
-              <p>Bonjour ${p.nom},</p>
-              <p>Merci d'avoir participé à l'activité <strong>${sondage.activite}</strong>.</p>
+              <p>Bonjour,</p>
+              <p>Merci d'avoir participé à l'activité <strong>${sondage.activite}</strong> avec ${String(p.nom||'').split(' ')[0]}.</p>
               <p>Nous aimerions connaître votre avis pour améliorer nos activités futures.</p>
               <div style="text-align:center;margin:24px 0">
-                <a href="${lien}" style="background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">
+                <a href="${lienP}" style="background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">
                   ⭐ Donner mon avis
                 </a>
               </div>

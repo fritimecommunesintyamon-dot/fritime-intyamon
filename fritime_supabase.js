@@ -433,7 +433,7 @@ FriDB.COLUMNS = {
   documents: ['id','nom','cat','type','description','url','taille','date'],
   incidents: ['id','date','heure','lieu','activite','type','gravite','description',
     'blesses','temoins','actions','redacteur','statut'],
-  sondages: ['id','activite','date_activite','date_envoi','statut'],
+  sondages: ['id','activite','date_activite','date_envoi','statut','activite_id','participants'],
   reponses_sondage: ['id','sondage_id','nom','email','note','refaire','comment'],
   campagnes: ['id','titre','type','duree','periode','deadline','message','activites','statut','date_envoi'],
   comptes: ['id','prenom','nom','email','role','actif','statut','pwd_hash','created_at','date_fin_acces','tel','commune'],
