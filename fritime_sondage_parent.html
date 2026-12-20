@@ -39,6 +39,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
 /* Progress */
 .progress-bar{width:100%;height:3px;background:#eee;border-radius:20px;margin-bottom:2rem;overflow:hidden}
 .progress-fill{height:3px;background:#1a1a1a;border-radius:20px;transition:width .3s}
+.mini-sm{display:flex;justify-content:center;gap:8px}.mini-b{width:44px;height:44px;border-radius:50%;border:2px solid #eee;background:#fff;font-size:21px;cursor:pointer;transition:all .12s}.mini-b:hover{transform:scale(1.1)}.mini-b.sel{border-color:#1a1a1a;background:#1a1a1a}
 /* Refaire */
 .refaire-group{display:flex;gap:10px;justify-content:center;margin-bottom:1.5rem}
 .refaire-btn{flex:1;padding:11px 6px;border-radius:10px;border:2px solid #eee;background:#fff;font-size:20px;cursor:pointer;font-family:inherit;font-weight:500;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:4px}
@@ -63,6 +64,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
 
     <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
 
+    <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Pour votre enfant</div>
     <div class="question">Comment s'est passée la journée pour votre enfant ?</div>
 
     <div class="smileys-wrap" id="smileys">
@@ -97,9 +99,17 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
       </div>
     </div>
 
+    <div id="parent-section" style="display:none;margin-top:1.75rem;text-align:left;border-top:1px solid #eee;padding-top:1.25rem">
+      <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;text-align:center">Pour vous <span style="font-weight:400;text-transform:none;letter-spacing:0">(facultatif)</span></div>
+      <div style="font-size:14px;font-weight:500;margin:12px 0 6px;text-align:center">Les informations reçues avant l'activité étaient-elles claires ?</div>
+      <div class="mini-sm" id="mini-info"></div>
+      <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">Comment était l'organisation le jour J (accueil, arrivée, départ) ?</div>
+      <div class="mini-sm" id="mini-orga"></div>
+    </div>
+
     <div class="comment-section" id="comment-section" style="display:none;margin-top:1rem;text-align:left">
-      <label class="comment-label">Un commentaire ? <span style="color:#bbb">(optionnel)</span></label>
-      <textarea class="comment-input" id="comment" rows="3" placeholder="Qu'est-ce que votre enfant a aimé ? Y a-t-il quelque chose à améliorer ?"></textarea>
+      <label class="comment-label">Un mot pour nous ? <span style="color:#bbb">(optionnel)</span></label>
+      <textarea class="comment-input" id="comment" rows="3" placeholder="L'activité, l'inscription, l'organisation : qu'avez-vous aimé, que pouvons-nous améliorer ?"></textarea>
     </div>
 
     <button class="submit-btn" id="submit-btn" onclick="submitForm()" disabled>Envoyer mon avis</button>
@@ -162,6 +172,7 @@ function selectNote(n){
   }
   // Show refaire section
   document.getElementById("refaire-section").style.display="block";
+  document.getElementById("parent-section").style.display="block";
   // Update progress
   document.getElementById("progress").style.width="40%";
   // Enable submit
@@ -170,6 +181,20 @@ function selectNote(n){
 }
 
 let selectedRefaire=null;
+var notesParent={info:null,orga:null};
+(function(){
+  var E=["😞","😕","😐","🙂","😄"],L=["Décevant","Moyen","Correct","Bien","Excellent"];
+  ["info","orga"].forEach(function(k){
+    var box=document.getElementById("mini-"+k);if(!box)return;
+    box.innerHTML=E.map(function(e,i){return '<button type="button" class="mini-b" title="'+L[i]+'" data-k="'+k+'" data-n="'+(i+1)+'">'+e+'</button>';}).join("");
+    box.addEventListener("click",function(ev){
+      var b=ev.target.closest(".mini-b");if(!b)return;
+      var n=parseInt(b.getAttribute("data-n"),10);
+      notesParent[k]=notesParent[k]===n?null:n;
+      [].forEach.call(box.querySelectorAll(".mini-b"),function(x){x.classList.toggle("sel",notesParent[k]===parseInt(x.getAttribute("data-n"),10));});
+    });
+  });
+})();
 
 function selectRefaire(val){
   selectedRefaire=val;
@@ -194,8 +219,12 @@ async function submitForm(){
   btn.textContent="Envoi en cours...";
   btn.disabled=true;
   try{
-    var r=await fetch(SB_URL+"/rest/v1/reponses_sondage",{method:"POST",headers:Object.assign({"Prefer":"return=minimal"},SB_HDR),
-      body:JSON.stringify({sondage_id:parseInt(sondageId,10)||sondageId,nom:prenomEnfant,email:emailFam,note:selectedNote,refaire:selectedRefaire||"",comment:document.getElementById("comment").value.trim()})});
+    var corps={sondage_id:parseInt(sondageId,10)||sondageId,nom:prenomEnfant,email:emailFam,note:selectedNote,refaire:selectedRefaire||"",comment:document.getElementById("comment").value.trim()};
+    var avecParent=Object.assign({note_info:notesParent.info,note_orga:notesParent.orga},corps);
+    var opts=function(b){return {method:"POST",headers:Object.assign({"Prefer":"return=minimal"},SB_HDR),body:JSON.stringify(b)};};
+    var r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(avecParent));
+    // si les colonnes de l'avis des parents n'existent pas encore en base, on enregistre au moins l'avis sur l'enfant
+    if(!r.ok&&r.status===400)r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(corps));
     if(!r.ok)throw new Error("HTTP "+r.status);
     document.getElementById("progress").style.width="100%";
     montrer("state-success");

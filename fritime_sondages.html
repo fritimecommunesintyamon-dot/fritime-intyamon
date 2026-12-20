@@ -341,6 +341,7 @@ let nSondage=3;
 let selSondageId=null;
 
 function fmtDate(d){if(!d)return"—";const[y,m,j]=d.split("-");return`${j}.${m}.${y}`;}
+function avgParent(s,k){const rep=(s.participants||[]).filter(p=>p.repondu&&p[k]);if(!rep.length)return null;return{avg:(rep.reduce((a,p)=>a+p[k],0)/rep.length).toFixed(1),n:rep.length};}
 function avgNote(s){const rep=(s.participants||[]).filter(p=>p.repondu&&p.note);if(!rep.length)return null;return(rep.reduce((a,p)=>a+p.note,0)/rep.length).toFixed(1);}
 function smileyFor(note){if(!note)return"—";return SMILEYS[Math.round(note)-1]||"—";}
 
@@ -556,6 +557,9 @@ function openResults(id){
       </div>
     </div>
 
+    ${(function(){const i=avgParent(s,"noteInfo"),o=avgParent(s,"noteOrga");if(!i&&!o)return"";
+      const ligne=(lib,x)=>`<div style="flex:1;min-width:150px"><div style="font-size:12px;color:#888;margin-bottom:2px">${lib}</div>${x?`<span style="font-size:20px">${smileyFor(parseFloat(x.avg))}</span> <span style="font-size:15px;font-weight:700;color:#ef9f27">${x.avg}/5</span> <span style="font-size:11px;color:#aaa">(${x.n} avis)</span>`:"<span style='color:#bbb'>—</span>"}</div>`;
+      return`<div style="background:#f5f5f3;border-radius:10px;padding:14px;margin-bottom:1.25rem"><div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Avis des parents</div><div style="display:flex;gap:16px;flex-wrap:wrap">${ligne("Informations reçues avant l'activité",i)}${ligne("Organisation le jour J",o)}</div></div>`;})()}
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em">Réponses (${rep.length}/${(s.participants||[]).length})</div>
       <div style="font-size:12px;color:#888">${(s.participants||[]).filter(p=>!p.repondu).length} en attente</div>
@@ -568,6 +572,7 @@ function openResults(id){
         </div>
         <span style="font-size:20px">${SMILEYS[(p.note||1)-1]}</span>
       </div>
+      ${(p.noteInfo||p.noteOrga)?`<div style="font-size:12px;color:#777;margin-bottom:4px">${p.noteInfo?"Informations : "+SMILEYS[p.noteInfo-1]:""}${p.noteInfo&&p.noteOrga?" · ":""}${p.noteOrga?"Organisation : "+SMILEYS[p.noteOrga-1]:""}</div>`:""}
       ${p.comment?`<div class="reponse-comment">"${p.comment}"</div>`:`<div style="font-size:12px;color:#bbb;font-style:italic">Aucun commentaire</div>`}
     </div>`).join(""):`<div class="ft-vide"><span class="ico">⏳</span><strong>Aucune réponse pour l'instant</strong>Les familles ont un peu de temps pour répondre. Les réponses apparaîtront ici.</div>`}
     ${(s.participants||[]).filter(p=>!p.repondu).length?`
@@ -692,7 +697,7 @@ async function loadSondagesDB(){
         var em=String(r.email||'').trim().toLowerCase();
         var p=em?parts.find(function(x){return String(x.email||'').trim().toLowerCase()===em;}):null;
         if(!p){ p={nom:r.nom||em||'Famille',email:em}; parts.push(p); }
-        p.repondu=true; p.note=r.note; p.refaire=r.refaire; p.comment=r.comment||''; p.dateRep=String(r.created_at||'').slice(0,10)||null;
+        p.repondu=true; p.note=r.note; p.noteInfo=r.note_info!=null?r.note_info:(r.noteInfo!=null?r.noteInfo:null); p.noteOrga=r.note_orga!=null?r.note_orga:(r.noteOrga!=null?r.noteOrga:null); p.refaire=r.refaire; p.comment=r.comment||''; p.dateRep=String(r.created_at||'').slice(0,10)||null;
       });
       return Object.assign({},s,{dateActivite:s.dateActivite||s.date_activite,dateEnvoi:s.dateEnvoi||s.date_envoi,participants:parts});
     });
