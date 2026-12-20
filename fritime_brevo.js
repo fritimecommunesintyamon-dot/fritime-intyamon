@@ -8,7 +8,7 @@ const EMAIL_API = '/api/send-email';
 
 const FriBrevo = {
 
-  async sendEmail(to, subject, htmlContent) {
+  async sendEmail(to, subject, htmlContent, attachments) {
     const res = await fetch(EMAIL_API, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
@@ -16,7 +16,8 @@ const FriBrevo = {
         sender: SENDER,
         to: Array.isArray(to) ? to : [{email: to}],
         subject: subject,
-        htmlContent: htmlContent
+        htmlContent: htmlContent,
+        ...(attachments && attachments.length ? {attachment: attachments} : {})
       })
     });
     if (!res.ok) {

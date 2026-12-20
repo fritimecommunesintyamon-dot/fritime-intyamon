@@ -2489,7 +2489,7 @@ function campRenderCampaigns(){
       +(c.dateEnvoi?'<span>📧 Envoyé le '+fd(c.dateEnvoi)+'</span>':'')
       +'</div>'
       +'<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;flex-wrap:wrap">'
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campMailOpen('+c.id+')" title="Envoyer la version imprimable par mail (ex. service de coordination)">📧 Envoyer par mail</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
       +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
       +(c.statut==='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campCopyFormLink('+c.id+')">🔗 Copier le lien</button>':'')
@@ -3248,14 +3248,12 @@ async function prestEnvoyer(){
 }
 
 // ═══ Version imprimable du calendrier (envois postaux) ═══
-function campImprimer(id){
+function campConstruire(id,pourMail){
   var c=campaigns.find(function(x){return String(x.id)===String(id);});if(!c)return;
   var ids=c.activites;if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
   var acts=(ids||[]).map(function(i){return activites.find(function(a){return String(a.id)===String(i);});}).filter(function(a){return a&&a.statut!=='annule';});
   if(!acts.length){alert('Ce calendrier ne contient aucune activité à imprimer.');return;}
-  if(!c.deadline&&!confirm("Ce calendrier n'a pas de date limite d'inscription : elle ne sera pas indiquée sur la feuille.\n\nImprimer quand même ?"))return;
-  var w=window.open('','_blank');
-  if(!w){alert("Le navigateur a bloqué la fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.");return;}
+  if(!c.deadline&&pourMail!=='silencieux'&&!confirm("Ce calendrier n'a pas de date limite d'inscription : elle ne sera pas indiquée sur la feuille.\n\n"+(pourMail?'Envoyer':'Imprimer')+" quand même ?"))return;
   acts.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))||String(a.heureDebut||'').localeCompare(String(b.heureDebut||''));});
   var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
   var MOIS=['JAN','FÉV','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'];
@@ -3313,6 +3311,14 @@ function campImprimer(id){
    +'<li>En cas d\'empêchement, merci de prévenir au plus vite le responsable de l\'activité afin que la place soit proposée à un autre enfant.</li>'
    +'<li>Certaines activités demandent une participation financière modeste, indiquée sur chaque carte.</li></ul></div>'
    +'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div></body></html>';
+  return {html:html,c:c,acts:acts};
+}
+
+// ═══ Impression ═══
+function campImprimer(id){
+  var r=campConstruire(id,false);if(!r)return;var html=r.html;
+  var w=window.open('','_blank');
+  if(!w){alert("Le navigateur a bloqué la fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.");return;}
   w.document.open();w.document.write(html);w.document.close();
   w.focus();
   // on attend le chargement des photos et du QR code avant d'ouvrir l'impression (6 s maximum)
@@ -3322,6 +3328,72 @@ function campImprimer(id){
     if(!restantes.length||Date.now()-t0>6000){try{w.print();}catch(e){}}else setTimeout(attendre,300);
   })();
 }
+
+// ═══ Envoi de la version imprimable par mail (ex. service de coordination) ═══
+function campMailOpen(id){
+  var r=campConstruire(id,true);if(!r)return;
+  window._campMail={id:id};
+  var o=document.getElementById('mCampMail');
+  if(!o){
+    o=document.createElement('div');o.id='mCampMail';
+    o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:1rem';
+    o.innerHTML='<div style="background:#fff;border-radius:12px;max-width:540px;width:100%;padding:1.25rem;max-height:92vh;overflow:auto">'
+     +'<div style="font-size:16px;font-weight:700;margin-bottom:4px">📧 Envoyer le calendrier par mail</div>'
+     +'<div id="cm-resume" style="font-size:12px;color:#666;margin-bottom:10px"></div>'
+     +'<label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Destinataire(s) *</label>'
+     +'<input id="cm-dest" type="text" placeholder="coordination@exemple.ch, autre@exemple.ch" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:4px">'
+     +'<div style="font-size:11px;color:#888;margin-bottom:10px">Sépare plusieurs adresses par une virgule. La dernière adresse utilisée est mémorisée sur cet appareil.</div>'
+     +'<label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Message (facultatif)</label>'
+     +'<textarea id="cm-msg" rows="4" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:8px"></textarea>'
+     +'<div style="font-size:12px;color:#555;background:#f5f5f3;border-radius:8px;padding:8px 10px;margin-bottom:8px">Le mail contient la liste des activités, et la version imprimable est jointe (fichier à ouvrir dans le navigateur, puis « Imprimer » ou « Enregistrer en PDF »).</div>'
+     +'<div id="cm-err" style="display:none;color:#a32020;font-size:12px;margin-bottom:8px"></div>'
+     +'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-outline btn-sm" onclick="document.getElementById(\'mCampMail\').style.display=\'none\'">Annuler</button>'
+     +'<button class="btn btn-primary btn-sm" id="cm-btn" onclick="campMailSend()">📧 Envoyer</button></div></div>';
+    o.addEventListener('click',function(e){if(e.target===o)o.style.display='none';});
+    document.body.appendChild(o);
+  }
+  document.getElementById('cm-resume').textContent='« '+(r.c.titre||'Calendrier')+' » : '+r.acts.length+' activité'+(r.acts.length>1?'s':'')+(r.c.periode?' · '+r.c.periode:'');
+  var m='';try{m=localStorage.getItem('ft_mail_calendrier')||'';}catch(e){}
+  document.getElementById('cm-dest').value=m;
+  document.getElementById('cm-msg').value='Bonjour,\n\nVeuillez trouver ci-joint le calendrier des activités Fri-Time Intyamon.\n\nCordialement,\nLe comité Fri-Time Intyamon';
+  document.getElementById('cm-err').style.display='none';
+  o.style.display='flex';
+}
+async function campMailSend(){
+  var id=window._campMail&&window._campMail.id;
+  var r=campConstruire(id,'silencieux');if(!r)return;
+  var err=document.getElementById('cm-err');
+  var adr=document.getElementById('cm-dest').value.split(/[,;\s]+/).map(function(x){return x.trim();}).filter(Boolean);
+  if(!adr.length||adr.some(function(x){return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x);})){err.textContent='Saisis une ou plusieurs adresses email valides.';err.style.display='block';return;}
+  err.style.display='none';
+  if(!confirm('Envoyer ce calendrier à :\n'+adr.join('\n')+'\n\nUn email va partir, il ne pourra pas être rappelé.'))return;
+  var c=r.c,JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var lignes=r.acts.map(function(a){
+    var x=a.date?new Date(String(a.date).slice(0,10)+'T12:00:00'):null;
+    var hh=function(h){return h?String(h).slice(0,5).replace(':','h'):'';};
+    var hor=hh(a.heureDebut)&&hh(a.heureFin)?hh(a.heureDebut)+' à '+hh(a.heureFin):hh(a.heureDebut);
+    return '<tr><td style="padding:6px 10px;border-bottom:1px solid #eee"><strong>'+esc(a.nom)+'</strong></td><td style="padding:6px 10px;border-bottom:1px solid #eee">'+esc((x&&!isNaN(x)?JOURS[x.getDay()]+' '+fd(a.date):'')+(hor?' · '+hor:''))+'</td><td style="padding:6px 10px;border-bottom:1px solid #eee">'+esc(a.lieu||'')+'</td></tr>';
+  }).join('');
+  var msg=esc(document.getElementById('cm-msg').value).replace(/\n/g,'<br>');
+  var dl=c.deadline?String(c.deadline).slice(0,10):'';
+  var html='<div style="font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:640px">'+(msg?'<p>'+msg+'</p>':'')
+    +'<h2 style="margin:16px 0 4px">'+esc(c.titre||'Calendrier des activités')+'</h2>'
+    +(c.theme?'<div style="font-weight:700">Thème : '+esc(c.theme)+'</div>':'')+(c.periode?'<div>'+esc(c.periode)+'</div>':'')
+    +(dl?'<div style="margin-top:6px;color:#791f1f;font-weight:700">Inscriptions jusqu\'au '+fd(dl)+'</div>':'')
+    +'<table style="border-collapse:collapse;width:100%;margin-top:10px;font-size:13px"><tr style="background:#f5f3ee"><th align="left" style="padding:6px 10px">Activité</th><th align="left" style="padding:6px 10px">Date et heure</th><th align="left" style="padding:6px 10px">Lieu</th></tr>'+lignes+'</table>'
+    +'<p style="font-size:12px;color:#666;margin-top:14px">La version imprimable est jointe à ce mail (fichier à ouvrir dans le navigateur, puis « Imprimer » ou « Enregistrer en PDF »).</p></div>';
+  var nomFichier=('Calendrier Fri-Time '+(c.titre||'')).replace(/[^A-Za-z0-9À-ÿ ._-]/g,'').replace(/\s+/g,' ').trim()+'.html';
+  var contenu=btoa(unescape(encodeURIComponent(r.html)));
+  var btn=document.getElementById('cm-btn');btn.disabled=true;btn.textContent='Envoi…';
+  try{
+    await FriBrevo.sendEmail(adr,'Fri-Time Intyamon : '+(c.titre||'Calendrier des activités'),html,[{name:nomFichier,content:contenu}]);
+    try{localStorage.setItem('ft_mail_calendrier',adr.join(', '));}catch(e){}
+    document.getElementById('mCampMail').style.display='none';
+    alert('✓ Calendrier envoyé à '+adr.join(', '));
+  }catch(e){err.textContent="L'envoi a échoué : "+(e&&e.message?e.message:e);err.style.display='block';}
+  finally{btn.disabled=false;btn.textContent='📧 Envoyer';}
+}
+
 async function loadCampagnesData(){
   try{
     var db=await FriDB.getCampagnes();
