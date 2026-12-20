@@ -379,7 +379,7 @@ function payBoxHtml(acts,mail){
   return mail?'<div style="background:#fff4e0;border:2px solid #e0a020;border-radius:8px;padding:16px;margin-top:20px"><p style="margin:0 0 8px;font-weight:700;font-size:14px;color:#7a4a00">💳 Paiement : activités payantes</p>'+items+r+'</div>'
     :'<div class="pay-box"><div class="pay-box-title">💳 Paiement : activités payantes</div>'+items+r+'</div>';
 }
-function payTexte(a){var p=[];if(a.payMode)p.push(a.payMode);if(a.payPar)p.push('à payer au '+(a.payPar==='Prestataire'?'prestataire':'comité Fri-Time'));if(a.payInfo)p.push(a.payInfo);if(a.payLimite)p.push('jusqu\'au '+fd(a.payLimite));return p.join(' · ');}
+function payTexte(a){var p=[];if(a.payMode)p.push(a.payMode);if(a.payPar)p.push('à payer au '+(a.payPar==='Prestataire'?'prestataire':'comité Fri-Time'));if(a.payInfo)p.push(a.payInfo);if(a.payLimite)p.push('jusqu\'au '+fd(a.payLimite));var r=p.join(' · ');if(/twint/i.test(a.payMode||''))r+=(r?'. ':'')+'Indiquez en commentaire du paiement TWINT : le prénom et le nom de l\'enfant, ainsi que le nom de l\'activité (« '+a.nom+' »), pour que nous puissions retrouver votre paiement.';return r;}
 function estEchu(a){
   if(!a||!a.deadline)return false;
   var t=new Date();var auj=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);

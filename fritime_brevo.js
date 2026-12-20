@@ -167,6 +167,7 @@ const FriBrevo = {
       if (payInfo) pp.push(payInfo);
       if (payLim) pp.push('jusqu\'au ' + String(payLim).slice(0,10).split('-').reverse().join('.'));
       payTxt = pp.join(' · ');
+      if (/twint/i.test(payMode || '')) payTxt += (payTxt ? '. ' : '') + 'Indiquez en commentaire du paiement TWINT : le prénom et le nom de l\'enfant, ainsi que le nom de l\'activité (« ' + activite.nom + ' »), pour que nous puissions retrouver votre paiement.';
     }
     var descr = activite.desc || activite.description || '';
     var prestataire = activite.prestContact || '';
