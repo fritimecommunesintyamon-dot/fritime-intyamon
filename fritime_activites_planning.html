@@ -2495,7 +2495,7 @@ var CAMP_CK_DEFAUT=[
 var campCkItems=CAMP_CK_DEFAUT.slice();
 function campRenderCk(){
   var box=document.getElementById('camp-ck-list');if(!box)return;
-  box.innerHTML=campCkItems.map(function(t){return '<label style="display:flex;justify-content:flex-start;text-align:left;width:100%;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px"><span>'+esc(t)+'</span></label>';}).join('');
+  box.innerHTML=campCkItems.map(function(t){return '<label style="display:flex;justify-content:flex-start;text-align:left;width:100%;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" onchange="campMajCheck()" style="margin-top:3px;width:16px;height:16px;padding:0;flex:none;cursor:pointer"><span>'+esc(t)+'</span></label>';}).join('');
 }
 async function campChargerCk(){
   try{
