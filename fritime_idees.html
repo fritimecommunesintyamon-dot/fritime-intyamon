@@ -852,9 +852,44 @@ function renderDet(){
     </div>`;
 }
 
-function changeStatut(s){
-  idees=idees.map(i=>i.id===selId?{...i,statut:s}:i);
+function _normNom(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+async function changeStatut(s){
+  var idee=idees.find(function(i){return String(i.id)===String(selId);});
+  if(!idee||idee.statut===s)return;
+  var u=(window.FTAuth&&FTAuth.getUser&&FTAuth.getUser())||null;
+  var estPres=!!(u&&u.droits==='president');
+  var proteges=['approuvee','activite'];
+  // Valider (ou défaire une validation) : réservé à la présidence
+  if(proteges.indexOf(s)>=0||proteges.indexOf(idee.statut)>=0){
+    if(!(window.FTAuth&&FTAuth.exigerPresidence('La validation d\'un projet',{type:'statut-activite',element:'Idée « '+(idee.titre||'')+' » : passage à « '+STATUT_LABELS[s]+' »'})))return;
+  }
+  // Pour approuver : chaque membre actif du comité doit avoir voté
+  if(s==='approuvee'||(s==='activite'&&idee.statut!=='approuvee')){
+    var membres;
+    try{membres=await FriDB.getMembres();}
+    catch(e){alert("⛔ Impossible de vérifier les votes (liste des membres inaccessible). La validation est bloquée par sécurité. Réessaie dans un instant.");return;}
+    var actifs=(membres||[]).filter(function(m){return !m.statut||m.statut==='actif';})
+      .map(function(m){return ((m.prenom||'')+' '+(m.nom||'')).trim();}).filter(Boolean);
+    var votants=(idee.votes||[]).map(_normNom);
+    var manquants=actifs.filter(function(n){return votants.indexOf(_normNom(n))<0;});
+    if(!actifs.length){alert("⛔ Aucun membre actif trouvé dans le comité : impossible de vérifier les votes.");return;}
+    if(manquants.length){
+      alert("⛔ Validation impossible : tous les membres actifs du comité doivent avoir voté.\n\nVotes manquants ("+manquants.length+"/"+actifs.length+") :\n• "+manquants.join("\n• "));
+      return;
+    }
+    if(!confirm("Tous les membres actifs ont voté ("+actifs.length+"/"+actifs.length+").\n\nValider ce projet : « "+STATUT_LABELS[s]+" » ?"))return;
+  }
+  var avant=idee.statut;
+  idees=idees.map(function(i){return String(i.id)===String(selId)?Object.assign({},i,{statut:s}):i;});
   renderDet();render();
+  try{
+    var r=await FriDB.saveIdee({id:selId,statut:s});
+    if(Array.isArray(r)&&!r.length)throw new Error('aucune ligne modifiée (droits)');
+  }catch(e){
+    idees=idees.map(function(i){return String(i.id)===String(selId)?Object.assign({},i,{statut:avant}):i;});
+    renderDet();render();
+    alert("⚠️ Le changement de statut n'a PAS été enregistré : "+((e&&e.message)||e));
+  }
 }
 
 function aVote(i){var u=(window.FTAuth&&window.FTAuth.getUser&&window.FTAuth.getUser())||null;return !!(i&&((u&&u.nom&&i.votes&&i.votes.includes(u.nom))||(!u&&i._voted)));}
