@@ -2853,47 +2853,69 @@ function campImprimer(id){
   if(!w){alert("Le navigateur a bloqué la fenêtre. Autorise les fenêtres pop-up pour ce site, puis réessaie.");return;}
   acts.sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))||String(a.heureDebut||'').localeCompare(String(b.heureDebut||''));});
   var JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+  var MOIS=['JAN','FÉV','MARS','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'];
   var lien=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'')+'fritime_inscription_publique.html?id='+c.id;
   var dl=c.deadline?String(c.deadline).slice(0,10):'';
-  var jourDe=function(d){if(!d)return '';var x=new Date(d+'T12:00:00');return isNaN(x)?'':JOURS[x.getDay()];};
+  var dd=function(d){if(!d)return null;var x=new Date(d+'T12:00:00');return isNaN(x)?null:x;};
   var hh=function(h){return h?String(h).slice(0,5).replace(':','h'):'';};
-  var blocs=acts.map(function(a){
+  var EMO={};
+  var cartes=acts.map(function(a,i){
+    var x=dd(a.date);
     var hor=hh(a.heureDebut)&&hh(a.heureFin)?hh(a.heureDebut)+' à '+hh(a.heureFin):hh(a.heureDebut);
     var part=Number(a.coutType)>0?a.coutType+' CHF par enfant':'Gratuit';
     var age=(a.ageMin||a.ageMax)?(a.ageMin||'?')+' à '+(a.ageMax||'?')+' ans':'';
-    var d=String(a.desc||'');if(d.length>260)d=d.slice(0,257).replace(/\s+\S*$/,'')+'…';
-    return '<div class="act"><div class="act-h"><span class="act-n">'+esc(a.nom)+'</span><span class="act-d">'+esc((jourDe(a.date)?jourDe(a.date)+' ':'')+fd(a.date))+'</span></div>'
-      +'<div class="act-m">'+[hor?'🕐 '+esc(hor):'',a.lieu?'📍 '+esc(a.lieu):'',age?'👶 '+esc(age):'','💰 '+esc(part),a.places?'🎟️ '+a.places+' places':''].filter(Boolean).join('<span class="sep"> · </span>')+'</div>'
-      +(d?'<div class="act-t">'+esc(d)+'</div>':'')+'</div>';
+    var d=String(a.desc||'');if(d.length>190)d=d.slice(0,187).replace(/\s+\S*$/,'')+'…';
+    var teintes=['#275a0a','#791f1f','#0c447c','#8a5a00'];
+    var t=teintes[i%teintes.length];
+    return '<div class="card"><div class="ph" style="background:'+t+'">'
+      +(a.image?'<img src="'+esc(a.image)+'" alt="">':'<div class="ph-ph">🎈</div>')
+      +(x?'<div class="date"><b>'+x.getDate()+'</b><span>'+MOIS[x.getMonth()]+'</span></div>':'')
+      +'</div><div class="cb"><div class="cn">'+esc(a.nom)+'</div>'
+      +'<div class="cj">'+esc((x?JOURS[x.getDay()]+' '+fd(a.date):'')+(hor?' · '+hor:''))+'</div>'
+      +'<div class="cm">'+[a.lieu?'<span>📍 '+esc(a.lieu)+'</span>':'',age?'<span>👶 '+esc(age)+'</span>':'','<span>💰 '+esc(part)+'</span>',a.places?'<span>🎟️ '+a.places+' places</span>':''].filter(Boolean).join('')+'</div>'
+      +(d?'<div class="cd">'+esc(d)+'</div>':'')+'</div></div>';
   }).join('');
-  var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'
-   +'@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font-family:Calibri,Arial,sans-serif;color:#1a1a1a;font-size:11pt;line-height:1.4;margin:0}'
-   +'.hd{background:#1a1a1a;color:#fff;padding:14px 18px;border-radius:8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.hd .b{font-size:11pt;letter-spacing:.08em;opacity:.7}.hd h1{margin:4px 0 0;font-size:20pt}.hd .p{opacity:.8;font-size:11pt;margin-top:2px}'
-   +'.dl{margin:12px 0;border:2px solid #791f1f;border-radius:8px;padding:10px 14px;background:#fcebeb;color:#791f1f;font-size:13pt;font-weight:700;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
-   +'.intro{font-size:10.5pt;margin:8px 0 10px}.act{border:1px solid #bbb;border-left:5px solid #1a1a1a;border-radius:6px;padding:7px 12px;margin-bottom:7px;break-inside:avoid}'
-   +'.act-h{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.act-n{font-weight:700;font-size:12pt}.act-d{font-weight:700;white-space:nowrap}.act-m{font-size:10pt;color:#333;margin-top:2px}.act-t{font-size:10pt;color:#444;margin-top:3px}'
-   +'.ins{display:flex;gap:16px;align-items:center;border:1px solid #1a1a1a;border-radius:8px;padding:10px 14px;margin:12px 0;break-inside:avoid}.ins .t{flex:1;font-size:10.5pt}.ins .u{font-family:monospace;font-size:9.5pt;word-break:break-all;margin-top:4px}.ins img{width:34mm;height:34mm}'
-   +'h2{font-size:12pt;margin:14px 0 4px;color:#791f1f}ul{margin:0 0 0 18px;padding:0;font-size:10pt}li{margin-bottom:3px}.ft{margin-top:12px;font-size:9.5pt;color:#555;border-top:1px solid #ccc;padding-top:6px}'
-   +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px}@media print{.bar{display:none}}.pad{height:34px}@media print{.pad{display:none}}'
-   +'</style></head><body><div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
-   +'<div class="hd"><div class="b">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.periode?'<div class="p">'+esc(c.periode)+'</div>':'')+'</div>'
-   +(dl?'<div class="dl">⏰ Inscriptions jusqu\'au '+fd(dl)+'</div>':'')
-   +'<div class="intro">Fri-Time propose des activités extra-scolaires aux enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
-   +blocs
-   +'<div class="ins"><div class="t"><strong>Pour inscrire votre enfant :</strong><br>scannez le code ci-contre ou saisissez l\'adresse suivante dans votre navigateur.<div class="u">'+esc(lien)+'</div></div>'
+  var css='@page{size:A4;margin:11mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+   +'body{font-family:Calibri,"Segoe UI",Arial,sans-serif;color:#1a1a1a;font-size:10.5pt;line-height:1.35;margin:0;background:#fff}'
+   +'.cover{background:#1a1a1a;color:#fff;border-radius:14px;padding:18px 22px;position:relative;overflow:hidden}'
+   +'.cover:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#EF9F27;opacity:.9}'
+   +'.cover:before{content:"";position:absolute;right:60px;top:60px;width:70px;height:70px;border-radius:50%;background:#275a0a;opacity:.95}'
+   +'.brand{font-size:10pt;letter-spacing:.2em;opacity:.75;font-weight:700}.cover h1{margin:6px 0 0;font-size:26pt;line-height:1.1;max-width:75%;position:relative;z-index:2}.per{font-size:12pt;opacity:.85;margin-top:4px;position:relative;z-index:2}'
+   +'.intro{margin:10px 2px 8px;font-size:10.5pt;color:#333}'
+   +'.dl{display:flex;align-items:center;gap:12px;background:#fcebeb;border:2px solid #791f1f;color:#791f1f;border-radius:12px;padding:8px 16px;margin:0 0 12px;font-size:14pt;font-weight:800}.dl small{font-size:9.5pt;font-weight:600;color:#5a1616;display:block}'
+   +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{border:1px solid #d9d5c8;border-radius:12px;overflow:hidden;break-inside:avoid;background:#fff}'
+   +'.ph{height:28mm;position:relative}.ph img{width:100%;height:100%;object-fit:cover;display:block}.ph-ph{height:100%;display:flex;align-items:center;justify-content:center;font-size:30pt;color:#fff;opacity:.6}'
+   +'.date{position:absolute;left:8px;top:8px;background:#fff;border-radius:8px;padding:3px 9px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.3);line-height:1.05}.date b{display:block;font-size:17pt}.date span{font-size:8pt;font-weight:800;color:#791f1f;letter-spacing:.06em}'
+   +'.cb{padding:8px 11px 10px}.cn{font-size:12.5pt;font-weight:800;line-height:1.2}.cj{font-size:9.5pt;font-weight:700;color:#791f1f;margin:2px 0 4px}.cj:first-letter{text-transform:uppercase}'
+   +'.cm{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:9pt;color:#333}.cd{font-size:9pt;color:#555;margin-top:5px;line-height:1.3}'
+   +'.ins{display:flex;gap:16px;align-items:center;background:#f5f3ee;border:1px solid #d9d5c8;border-radius:12px;padding:12px 16px;margin:12px 0;break-inside:avoid}.ins .t{flex:1;font-size:10.5pt}.ins .t b{font-size:13pt}.ins .u{font-family:Consolas,monospace;font-size:8.5pt;word-break:break-all;margin-top:5px;color:#333}.ins img{width:32mm;height:32mm;background:#fff;padding:2mm;border-radius:6px}'
+   +'.bs{break-inside:avoid;border-left:5px solid #EF9F27;padding:2px 0 2px 12px;margin-top:6px}.bs h2{font-size:11.5pt;margin:0 0 4px}.bs ul{margin:0 0 0 16px;padding:0;font-size:9.5pt}.bs li{margin-bottom:2px}'
+   +'.ft{margin-top:10px;text-align:center;font-size:9pt;color:#666}'
+   +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px;z-index:9}.pad{height:36px}@media print{.bar,.pad{display:none}}';
+  var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'+css+'</style></head><body>'
+   +'<div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
+   +'<div class="cover"><div class="brand">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.periode?'<div class="per">'+esc(c.periode)+'</div>':'')+'</div>'
+   +'<div class="intro">Des activités extra-scolaires pour les enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
+   +(dl?'<div class="dl"><span>⏰</span><div><small>Pensez à vous inscrire à temps</small>Inscriptions jusqu\'au '+fd(dl)+'</div></div>':'')
+   +'<div class="grid">'+cartes+'</div>'
+   +'<div class="ins"><div class="t"><b>Inscrire votre enfant</b><br>Scannez le code avec votre téléphone ou saisissez l\'adresse ci-dessous dans votre navigateur.<div class="u">'+esc(lien)+'</div></div>'
    +'<img alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent(lien)+'" onerror="this.style.display=\'none\'"></div>'
-   +'<h2>Bon à savoir</h2><ul>'
+   +'<div class="bs"><h2>Bon à savoir</h2><ul>'
    +'<li>La confirmation d\'inscription reçue par email ne garantit pas la participation de votre enfant.</li>'
    +'<li>Une sélection automatique donne une chance égale à tous les enfants, avec priorité à ceux qui n\'ont pas encore participé à une activité.</li>'
    +'<li>Si votre enfant est sélectionné, vous recevez une confirmation de participation par email avec toutes les informations.</li>'
    +'<li>Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.</li>'
    +'<li>En cas d\'empêchement, merci de prévenir au plus vite le responsable de l\'activité afin que la place soit proposée à un autre enfant.</li>'
-   +'<li>Certaines activités demandent une participation financière modeste, indiquée ci-dessus.</li></ul>'
-   +'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div>'
-   +'</body></html>';
+   +'<li>Certaines activités demandent une participation financière modeste, indiquée sur chaque carte.</li></ul></div>'
+   +'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div></body></html>';
   w.document.open();w.document.write(html);w.document.close();
   w.focus();
-  setTimeout(function(){try{w.print();}catch(e){}},900);
+  // on attend le chargement des photos et du QR code avant d'ouvrir l'impression (6 s maximum)
+  var t0=Date.now();
+  (function attendre(){
+    var restantes=[].filter.call(w.document.images,function(im){return !im.complete;});
+    if(!restantes.length||Date.now()-t0>6000){try{w.print();}catch(e){}}else setTimeout(attendre,300);
+  })();
 }
 async function loadCampagnesData(){
   try{
