@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Informations pour les prestataires — Fri-Time Intyamon</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;line-height:1.6}
+.top{background:#1a1a1a;color:#fff;padding:14px 1.5rem}
+.logo{font-size:16px;font-weight:700;letter-spacing:.05em}
+.sub{font-size:12px;opacity:.6;margin-top:2px}
+.hero{background:#fff;border-bottom:1px solid #eee;padding:1.5rem}
+.in{max-width:720px;margin:0 auto}
+h1{font-size:22px;line-height:1.3;margin-bottom:6px}
+.lead{color:#555}
+main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 3rem}
+.card{background:#fff;border:1px solid #e8e8e4;border-radius:12px;padding:1.1rem 1.25rem;margin-bottom:1rem}
+.card h2{font-size:16px;margin-bottom:8px}
+.card p{margin-bottom:8px;white-space:pre-line}
+.card ul{margin:0 0 4px 1.2rem}
+.card li{margin-bottom:5px}
+.doc{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px;text-decoration:none;color:#1a1a1a;background:#fafaf8}
+.doc:hover{background:#f0f0ec}
+.doc small{color:#777;display:block}
+.btn{display:inline-block;background:#1a1a1a;color:#fff;border-radius:8px;padding:8px 14px;text-decoration:none;font-size:13px;white-space:nowrap}
+.vide{color:#888;font-style:italic}
+</style>
+</head>
+<body>
+<div class="top"><div class="logo">FRI-TIME INTYAMON</div><div class="sub">Programme d'activités pour les enfants et les jeunes de l'Intyamon</div></div>
+<div class="hero"><div class="in">
+  <h1 id="titre">Informations pour les prestataires</h1>
+  <div class="lead" id="intro">Vous souhaitez proposer une activité dans le cadre de Fri-Time Intyamon ? Voici les informations utiles, la charte et le contrat à lire avant de prendre contact avec nous.</div>
+</div></div>
+<main id="contenu"></main>
+<script>
+// ─────────────────────────────────────────────────────────────
+// CONTENU DE LA PAGE : on ne modifie que cette zone.
+// Une section sans contenu n'est pas affichée.
+// Documents : { nom:"Charte des prestataires", url:"https://…", info:"PDF, 2 pages" }
+// ─────────────────────────────────────────────────────────────
+var INFOS = {
+  sections: [
+    // { titre:"Qui sommes-nous ?", texte:"…" },
+    // { titre:"Points à prévoir", liste:["…","…"] }
+  ],
+  documents: [
+    // { nom:"Charte", url:"", info:"" },
+    // { nom:"Contrat", url:"", info:"" }
+  ],
+  contact: { texte:"", email:"" }
+};
+// ─────────────────────────────────────────────────────────────
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function urlOk(u){return /^https?:\/\//i.test(u||'');}
+var h='';
+INFOS.sections.forEach(function(s){
+  if(!s||(!s.texte&&!(s.liste&&s.liste.length)))return;
+  h+='<div class="card"><h2>'+esc(s.titre)+'</h2>'+(s.texte?'<p>'+esc(s.texte)+'</p>':'')
+    +(s.liste&&s.liste.length?'<ul>'+s.liste.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'')+'</div>';
+});
+var docs=INFOS.documents.filter(function(d){return d&&d.nom&&urlOk(d.url);});
+if(docs.length){
+  h+='<div class="card"><h2>Documents à lire</h2>'+docs.map(function(d){
+    return '<a class="doc" href="'+esc(d.url)+'" target="_blank" rel="noopener"><span>'+esc(d.nom)+(d.info?'<small>'+esc(d.info)+'</small>':'')+'</span><span class="btn">Ouvrir</span></a>';
+  }).join('')+'</div>';
+}
+if(INFOS.contact&&(INFOS.contact.texte||INFOS.contact.email)){
+  h+='<div class="card"><h2>Nous contacter</h2>'+(INFOS.contact.texte?'<p>'+esc(INFOS.contact.texte)+'</p>':'')
+    +(INFOS.contact.email?'<p><a href="mailto:'+esc(INFOS.contact.email)+'">'+esc(INFOS.contact.email)+'</a></p>':'')+'</div>';
+}
+document.getElementById('contenu').innerHTML=h||'<div class="card"><p class="vide">Les informations arrivent bientôt.</p></div>';
+</script>
+</body>
+</html>
