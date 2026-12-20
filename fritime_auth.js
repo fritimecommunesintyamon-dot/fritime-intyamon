@@ -213,7 +213,7 @@ const FriAuth = {
     if (table === "activites" && method === "DELETE") return false;
     if (this.TABLES_INSCRIPTIONS.includes(table)) {
       // seule exception : cocher les présences le jour J
-      return table === "inscriptions" && method === "PATCH" && !!body && body.presence !== undefined;
+      return table === "inscriptions" && method === "PATCH" && !!body && (body.presence !== undefined || body.paye !== undefined);
     }
     if (table === "parametres") {
       const cle = (body && body.cle) || (String(filters || "").match(/cle=eq\.([a-z_]+)/) || [])[1] || "";

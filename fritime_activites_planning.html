@@ -497,12 +497,28 @@ textarea{resize:vertical;min-height:80px}
   </div>
 </div>
 </div>
+<div id="mEditDr" class="overlay" style="z-index:600" onclick="if(event.target.id==='mEditDr')drEditClose()">
+<div class="modal" style="max-width:700px" onclick="event.stopPropagation()">
+  <div class="modal-title"><span>✏️ Modifier la check-list de déroulement</span><button class="btn btn-outline btn-sm" onclick="drEditClose()">✕</button></div>
+  <div class="modal-body">
+    <p style="margin:0 0 .8rem;font-size:13px;color:#666">Cette liste est commune à toutes les activités. Pour chaque élément : le texte à cocher, une consigne (facultative, affichée avec →) et un avertissement (facultatif, affiché avec ⚠️).<br><strong>Attention :</strong> si tu déplaces ou supprimes des éléments, les cases déjà cochées pour des activités en cours peuvent ne plus correspondre.</p>
+    <div id="dre-groups"></div>
+    <button class="btn btn-outline btn-sm" onclick="drEditAddStep()" style="margin-top:.5rem">+ Ajouter une étape</button>
+  </div>
+  <div class="modal-footer" style="display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap">
+    <button class="btn btn-outline" onclick="drEditReset()" style="color:#a32d2d">↺ Remettre le modèle d'origine</button>
+    <span style="display:flex;gap:8px"><button class="btn btn-outline" onclick="drEditClose()">Annuler</button><button class="btn btn-primary" id="dre-save" onclick="drEditSave()">💾 Enregistrer</button></span>
+  </div>
+</div>
+</div>
+
 <div id="mDeroul" class="overlay" onclick="if(event.target.id==='mDeroul')drClose()">
 <div class="modal" style="max-width:720px" onclick="event.stopPropagation()">
   <div class="modal-title" id="dr-title">🎬 Déroulement de l'activité</div>
   <div class="modal-body" id="dr-body"></div>
   <div class="modal-footer" style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
     <button class="btn" onclick="drClose()">Fermer</button>
+    <button class="btn btn-outline" onclick="drEditOpen()">✏️ Modifier la liste</button>
     <button class="btn btn-primary" onclick="drImprimer()">🖨️ Imprimer la check-list</button>
   </div>
 </div>
@@ -2400,6 +2416,7 @@ async function loadAllData(){
   }
   if(typeof FriCats!=='undefined'&&typeof FriCats.loadAndFill==='function')await FriCats.loadAndFill('f-cat','f-souscat');
   await loadChecklistTemplate();
+  await chargerDeroulement();
   autoUpdateStatuts();
   renderAct();
   renderPlanList();
@@ -2869,6 +2886,81 @@ var DEROULEMENT=[
 ];
 var DR_RETOURS=[['aime',"Ce qu'ils ont aimé"],['pasmarche',"Ce qui n'a pas bien marché"],['idees',"Idées d'activités proposées par les enfants"],['obs','Observations bénévole (facultatif)']];
 var _drActId=null;
+
+/* --- Édition du modèle de check-list de déroulement --- */
+var DEROULEMENT_DEFAUT=JSON.parse(JSON.stringify(DEROULEMENT));
+var DR_EDIT=[];
+async function chargerDeroulement(){
+  try{var r=await FriDB.query('parametres','GET',null,'?cle=eq.deroulement_template&limit=1');
+    if(r&&r[0]&&r[0].valeur){var v=typeof r[0].valeur==='string'?JSON.parse(r[0].valeur):r[0].valeur;if(Array.isArray(v)&&v.length)DEROULEMENT=v;}
+  }catch(e){console.warn('deroulement_template:',e);}
+}
+function drEditOpen(){DR_EDIT=JSON.parse(JSON.stringify(DEROULEMENT));drEditRender();document.getElementById('mEditDr').classList.add('open');}
+function drEditClose(){document.getElementById('mEditDr').classList.remove('open');}
+function drEditCollect(){
+  var out=[];
+  document.querySelectorAll('#dre-groups .dre-g').forEach(function(g){
+    var titre=g.querySelector('.dre-titre').value.trim();
+    var items=[];
+    g.querySelectorAll('.dre-i').forEach(function(r){
+      var t=r.querySelector('.dre-t').value.trim();if(!t)return;
+      var n=r.querySelector('.dre-n').value.trim(),w=r.querySelector('.dre-w').value.trim();
+      items.push([t,n||null,w||null]);
+    });
+    if(!titre&&!items.length)return;
+    var o={ico:g.querySelector('.dre-ico').value.trim(),titre:titre||'Nouvelle étape',items:items};
+    var as=g.querySelector('.dre-as').value.trim();if(as)o.astuce=as;
+    out.push(o);
+  });
+  return out;
+}
+function drEditRender(){
+  var inp='style="width:100%;padding:5px 8px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit"';
+  var h='';
+  DR_EDIT.forEach(function(g,si){
+    h+='<div class="dre-g" style="border:1px solid #e5e5e0;border-radius:10px;padding:.8rem;margin-bottom:.8rem">'
+      +'<div style="display:flex;gap:6px;align-items:center;margin-bottom:.5rem"><input class="dre-ico" value="'+esc(g.ico||'')+'" maxlength="4" style="width:46px;text-align:center;padding:5px;border:1px solid #ddd;border-radius:6px;font-size:16px">'
+      +'<input class="dre-titre" value="'+esc(g.titre)+'" placeholder="Titre de l\'étape" style="flex:1;font-weight:600;padding:6px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;font-family:inherit">'
+      +(si>0?'<button class="btn btn-outline btn-sm" onclick="drEditMoveStep('+si+',-1)">↑</button>':'')
+      +(si<DR_EDIT.length-1?'<button class="btn btn-outline btn-sm" onclick="drEditMoveStep('+si+',1)">↓</button>':'')
+      +'<button class="btn btn-outline btn-sm" style="color:#a32d2d" onclick="drEditRemoveStep('+si+')" title="Supprimer l\'étape">✕</button></div>';
+    g.items.forEach(function(it,ii){
+      h+='<div class="dre-i" style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:6px;padding:6px;background:#fafaf8;border-radius:8px">'
+        +'<div style="display:grid;gap:4px"><input class="dre-t" '+inp+' value="'+esc(it[0])+'" placeholder="Élément à cocher">'
+        +'<input class="dre-n" '+inp+' value="'+esc(it[1]||'')+'" placeholder="→ Consigne (facultatif)">'
+        +'<input class="dre-w" '+inp+' value="'+esc(it[2]||'')+'" placeholder="⚠️ Avertissement (facultatif)"></div>'
+        +'<div style="display:flex;flex-direction:column;gap:3px">'
+        +(ii>0?'<button class="btn btn-outline btn-sm" onclick="drEditMoveItem('+si+','+ii+',-1)">↑</button>':'')
+        +(ii<g.items.length-1?'<button class="btn btn-outline btn-sm" onclick="drEditMoveItem('+si+','+ii+',1)">↓</button>':'')
+        +'<button class="btn btn-outline btn-sm" style="color:#a32d2d" onclick="drEditRemoveItem('+si+','+ii+')">✕</button></div></div>';
+    });
+    h+='<button class="btn btn-outline btn-sm" onclick="drEditAddItem('+si+')">+ Ajouter un élément</button>'
+      +'<div style="margin-top:.5rem"><input class="dre-as" '+inp+' value="'+esc(g.astuce||'')+'" placeholder="💡 Astuce affichée en bas de l\'étape (facultatif)"></div></div>';
+  });
+  document.getElementById('dre-groups').innerHTML=h;
+}
+function drEditSync(){DR_EDIT=drEditCollect();}
+function drEditAddItem(si){drEditSync();if(DR_EDIT[si])DR_EDIT[si].items.push(['',null,null]);drEditRender();}
+function drEditRemoveItem(si,ii){drEditSync();var it=DR_EDIT[si]&&DR_EDIT[si].items[ii];if(it&&!confirm('Supprimer « '+it[0]+' » ?')){drEditRender();return;}if(DR_EDIT[si])DR_EDIT[si].items.splice(ii,1);drEditRender();}
+function drEditMoveItem(si,ii,d){drEditSync();var a=DR_EDIT[si]&&DR_EDIT[si].items;if(!a||ii+d<0||ii+d>=a.length)return;var t=a[ii];a[ii]=a[ii+d];a[ii+d]=t;drEditRender();}
+function drEditAddStep(){drEditSync();DR_EDIT.push({ico:'📌',titre:'Nouvelle étape',items:[['',null,null]]});drEditRender();}
+function drEditRemoveStep(si){drEditSync();if(!confirm('Supprimer toute cette étape ?')){drEditRender();return;}DR_EDIT.splice(si,1);drEditRender();}
+function drEditMoveStep(si,d){drEditSync();if(si+d<0||si+d>=DR_EDIT.length)return;var t=DR_EDIT[si];DR_EDIT[si]=DR_EDIT[si+d];DR_EDIT[si+d]=t;drEditRender();}
+function drEditReset(){if(!confirm("Remettre la liste d'origine ? Tes modifications non enregistrées seront perdues."))return;DR_EDIT=JSON.parse(JSON.stringify(DEROULEMENT_DEFAUT));drEditRender();}
+async function drEditSave(){
+  var n=drEditCollect();
+  if(!n.length||!n.some(function(g){return g.items.length;})){alert('La liste doit contenir au moins un élément.');return;}
+  if(!confirm('Enregistrer cette liste ?\n\nElle remplacera le modèle pour toutes les activités.'))return;
+  var b=document.getElementById('dre-save');b.disabled=true;b.textContent='Enregistrement…';
+  var json=JSON.stringify(n);
+  try{
+    var ex=await FriDB.query('parametres','GET',null,'?cle=eq.deroulement_template&limit=1');
+    if(ex&&ex[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.deroulement_template');
+    else await FriDB.query('parametres','POST',{cle:'deroulement_template',valeur:json},'');
+    DEROULEMENT=n;drEditClose();drRender();alert('✅ Check-list mise à jour pour toutes les activités.');
+  }catch(e){alert("L'enregistrement n'a pas abouti : "+((e&&e.message)||e));}
+  b.disabled=false;b.textContent='💾 Enregistrer';
+}
 function drKey(id,si,ii){return 'dr-'+id+'-'+si+'-'+ii;}
 function drOpen(id){_drActId=id;var a=activites.find(function(x){return String(x.id)===String(id);});if(!a)return;
   document.getElementById('dr-title').textContent='🎬 Déroulement : '+a.nom;drRender();document.getElementById('mDeroul').classList.add('open');}
