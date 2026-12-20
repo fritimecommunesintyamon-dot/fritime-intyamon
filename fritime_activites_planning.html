@@ -2482,6 +2482,9 @@ function campOpenEnvoi(id,test){
     'C\'est un projet cantonal, arrivé dans la vallée de l\'Intyamon en 2026, qui propose **des activités extra-scolaires GRATUITES**\\* aux enfants scolarisés de cycle primaire et secondaire.\n'+
     'Notre objectif : offrir à chaque enfant de l\'Intyamon la possibilité de découvrir de nouvelles activités, sur un pied d\'égalité. Les activités sont proposées dans la mesure du possible de manière gratuite, afin que chaque enfant puisse y participer dans les mêmes conditions.\n\n'+
     '**Ces activités sont toujours proposées de manière ponctuelle :** chaque activité n\'a lieu qu\'une seule fois et les places sont limitées. L\'inscription est obligatoire pour y participer. Et leur accès est contrôlé. Chaque année, 12 activités minimum sont proposées.\n\n'+
+    (camp.deadline?'**Date limite d\'inscription : '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+'**\nLes inscriptions reçues après cette date ne seront plus prises en compte.\n\n':'')+
+    '**Pour inscrire votre enfant, rendez-vous ici :**\n'+
+    lien+'\n\n'+
     '⚠️ Important\n'+
     '* La confirmation d\'inscription reçue par email ne garantit pas la participation de votre enfant.\n'+
     '* Une sélection automatique donne une chance égale à tous les enfants, avec priorité à ceux qui n\'ont pas encore participé à une activité.\n'+
@@ -2490,9 +2493,6 @@ function campOpenEnvoi(id,test){
     '* En cas d\'empêchement, merci de prévenir le responsable d\'activité au plus vite (les infos seront dans le mail de confirmation), afin que nous puissions proposer la place à un autre enfant.\n'+
     '* Certaines activités peuvent demander une participation financière modeste. Si tel est le cas, l\'information sera toujours indiquée dans le formulaire d\'inscription.\n'+
     '* Les photos peuvent être utilisées pour la communication effectuée par le comité d\'organisation, vous pouvez vous y opposer dans le formulaire d\'inscription.\n\n'+
-    (camp.deadline?'**Date limite d\'inscription : '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+'**\nLes inscriptions reçues après cette date ne seront plus prises en compte.\n\n':'')+
-    '**Pour inscrire votre enfant, rendez-vous ici :**\n'+
-    lien+'\n\n'+
     'Nous vous souhaitons beaucoup de plaisir à la découverte de ce nouveau calendrier d\'activité !\n\n'+
     'Le comité Fri-Time Intyamon';
   document.getElementById('camp-envoi-message').value=
