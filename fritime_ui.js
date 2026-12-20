@@ -273,7 +273,7 @@
   var timer=null;
   function esc(x){return encodeURIComponent(x);}
   function mettre(page,n,titre){
-    document.querySelectorAll('.ft-nav-item[data-page="'+page+'"]').forEach(function(el){
+    document.querySelectorAll('.ft-nav-item[data-page="'+page+'"], .ft-sb a[href$="fritime_'+page+'.html"], .ft-sidebar a[href$="fritime_'+page+'.html"]').forEach(function(el){
       var p=el.querySelector('.ft-pastille');
       if(!n){ if(p)p.remove(); return; }
       if(!p){ p=document.createElement('span'); p.className='ft-pastille'; el.appendChild(p); }
@@ -314,7 +314,7 @@
     }catch(e){}
   }
   function demarrer(){
-    if(!document.querySelector('.ft-nav-item[data-page]'))return;
+    if(!document.querySelector('.ft-nav-item[data-page], .ft-sb a'))return;
     var st=document.createElement('style');st.textContent=STYLE;document.head.appendChild(st);
     var essais=0;
     (function attendre(){
