@@ -914,15 +914,30 @@ function renderEnfDet(){
 function openEnfBan(id){enfBanId=id;document.getElementById('ban-motif').value='';document.getElementById('mEnfBan').style.display='flex';}
 function openBanModal(id){enfBanId=id;document.getElementById('ban-motif').value="Absence non justifiée à une activité confirmée";document.getElementById('mEnfBan').style.display='flex';}
 function closeEnfBan(){document.getElementById('mEnfBan').style.display='none';}
+async function annulerInscrSuspension(enfantId){
+  // annule les autres inscriptions ouvertes de l'enfant suspendu (base + liste affichée)
+  try{
+    if(typeof FriDB==='undefined'||!FriDB.annulerInscriptionsEnfant)return [];
+    var noms=await FriDB.annulerInscriptionsEnfant(enfantId);
+    if(noms.length){
+      inscriptions=inscriptions.map(function(i){
+        var ok=String(i.enfantId||i.enfant_id)===String(enfantId)&&['inscrit','attente','selectionne','confirme'].indexOf(i.statut)>=0;
+        return ok?Object.assign({},i,{statut:'annule'}):i;
+      });
+    }
+    return noms;
+  }catch(e){console.warn('Annulation des inscriptions',e);alert("⚠️ L'enfant est suspendu, mais ses autres inscriptions n'ont pas pu être annulées automatiquement : annule-les à la main.");return [];}
+}
 async function confirmEnfBan(){
   var m=document.getElementById('ban-motif').value.trim();if(!m){alert('Motif obligatoire');return;}
   var enfant=enfants.find(function(e){return e.id===enfBanId;});
-    if(!confirm('Suspendre cet enfant ?\n\nSi un email parent est connu, un mail de notification lui sera envoyé.'))return;
+    if(!confirm('Suspendre cet enfant ?\n\nToutes ses autres inscriptions à venir seront annulées immédiatement. Si un email parent est connu, un mail de suspension lui sera envoyé.'))return;
     enfants=enfants.map(function(e){return e.id===enfBanId?Object.assign({},e,{statut:'banni',banMotif:m}):e;});
   if(typeof FriDB!=="undefined"){try{await FriDB.query("enfants","PATCH",{statut:"banni",ban_motif:m},"?id=eq."+enfBanId);}catch(e){console.warn(e);}}
+  var annulees=await annulerInscrSuspension(enfBanId);
   if(enfant&&typeof FriBrevo!=="undefined"){
     var parent={prenom:enfant.pp||"",nom:enfant.pn||"",email:enfant.pe||""};
-    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,m,m.toLowerCase().includes("absence"));alert("✓ Enfant suspendu. Mail envoyé au parent.");}catch(e){console.warn(e);alert("⚠️ Enfant suspendu, mais le mail n'a pas pu être envoyé au parent.\nPrévenez la famille directement.");}}
+    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,m,m.toLowerCase().includes("absence"),annulees);alert("✓ Enfant suspendu"+(annulees.length?", "+annulees.length+" inscription(s) annulée(s)":"")+". Mail envoyé au parent.");}catch(e){console.warn(e);alert("⚠️ Enfant suspendu, mais le mail n'a pas pu être envoyé au parent.\nPrévenez la famille directement.");}}
     else{alert("✓ Enfant suspendu.\n⚠️ Aucun email parent connu : aucun mail envoyé. Prévenez la famille directement.");}
   }
   closeEnfBan();if(enfSelId===enfBanId)renderEnfDet();renderEnfants();
@@ -1147,9 +1162,10 @@ async function bannerEnfant(enfantId,motif){
   var enfant=enfants.find(function(e){return String(e.id)===String(enfantId);});
   enfants=enfants.map(function(e){return String(e.id)===String(enfantId)?Object.assign({},e,{statut:"banni",banMotif:motif}):e;});
   if(typeof FriDB!=="undefined"){try{await FriDB.query("enfants","PATCH",{statut:"banni",ban_motif:motif},"?id=eq."+enfantId);}catch(e){console.warn(e);}}
+  var annulees2=await annulerInscrSuspension(enfantId);
   if(enfant&&typeof FriBrevo!=="undefined"){
     var parent={prenom:enfant.pp||"",nom:enfant.pn||"",email:enfant.pe||""};
-    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,motif,motif.toLowerCase().includes("absence"));}catch(e){console.warn(e);}}
+    if(parent.email){try{await FriBrevo.sendNotificationBannissement(enfant,parent,motif,motif.toLowerCase().includes("absence"),annulees2);}catch(e){console.warn(e);}}
   }
 }
 

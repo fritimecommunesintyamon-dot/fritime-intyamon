@@ -137,6 +137,27 @@ const FriDB = {
   },
 
   // ─── INSCRIPTIONS ────────────────────────────
+  // Suspension d'un enfant : annule toutes ses autres inscriptions encore ouvertes (activités à venir).
+  // Les inscriptions déjà « présent » ou « absent » restent telles quelles. Retourne la liste des noms d'activités annulées.
+  async annulerInscriptionsEnfant(enfantId) {
+    const ins = await this.query('inscriptions', 'GET', null, '?enfant_id=eq.' + enfantId + '&statut=in.(inscrit,attente,selectionne,confirme)');
+    if (!ins || !ins.length) return [];
+    const ids = Array.from(new Set(ins.map(i => i.activite_id))).join(',');
+    const acts = await this.query('activites', 'GET', null, '?id=in.(' + ids + ')&select=id,nom,date');
+    const t = new Date();
+    const auj = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2);
+    const noms = [];
+    for (const i of ins) {
+      const a = (acts || []).find(x => String(x.id) === String(i.activite_id));
+      if (a && a.date && String(a.date).slice(0, 10) < auj) continue; // activité déjà passée : on n'y touche pas
+      const note = (i.notes ? i.notes + ' · ' : '') + 'Annulé automatiquement : suspension de l\'enfant';
+      await this.query('inscriptions', 'PATCH', { statut: 'annule', notes: note }, '?id=eq.' + i.id);
+      i.__annule = true;
+      const nom = a ? a.nom : ('activité #' + i.activite_id);
+      if (noms.indexOf(nom) < 0) noms.push(nom);
+    }
+    return noms;
+  },
   async getInscriptions(activiteId=null) {
     const filter = activiteId ? `?activite_id=eq.${activiteId}&order=id` : '?order=id';
     return await this.query('inscriptions', 'GET', null, filter);

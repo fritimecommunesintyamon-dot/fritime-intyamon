@@ -370,7 +370,7 @@ const FriBrevo = {
     return await this.sendEmail(emailParent, 'Fin de la suspension — ' + prenom, html);
   },
 
-  async sendNotificationBannissement(enfant, parent, motif, estAbsenceInjustifiee) {
+  async sendNotificationBannissement(enfant, parent, motif, estAbsenceInjustifiee, activitesAnnulees) {
     var prenom = enfant.prenom || '';
     var prenomParent = parent.prenom || '';
     var nomParent = parent.nom || '';
@@ -396,6 +396,13 @@ const FriBrevo = {
           <strong>Motif :</strong> ${motif}
         </div>`;
 
+    var annulHtml = (activitesAnnulees && activitesAnnulees.length)
+      ? `<div style="background:#fdf0f0;border:1px solid #f4c0c0;border-radius:8px;padding:14px 16px;font-size:13px;color:#791f1f;margin-bottom:16px">
+          <strong>Inscriptions annulées</strong><br>Les autres inscriptions de ${prenom} ont été annulées avec effet immédiat :
+          <ul style="margin:8px 0 0;padding-left:18px">${activitesAnnulees.map(function(n){return '<li>' + n + '</li>';}).join('')}</ul>
+        </div>`
+      : '';
+
     var html = `
 <!DOCTYPE html>
 <html lang="fr">
@@ -413,6 +420,7 @@ const FriBrevo = {
     <p style="font-size:14px;color:#555;margin:0 0 20px">Bonjour ${prenomParent} ${nomParent},</p>
     
     ${contenuMotif}
+    ${annulHtml}
 
     <div style="background:#f5f5f3;border-radius:8px;padding:14px 16px;font-size:13px;color:#555;margin-bottom:24px">
       Si vous pensez qu'il s'agit d'une erreur ou si vous souhaitez contester cette décision, 

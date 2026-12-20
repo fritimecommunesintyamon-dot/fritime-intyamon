@@ -544,13 +544,17 @@ async function confirmBan(){
       console.log("Enfant banni ✓",banId,m);
     }catch(e){console.warn("Ban erreur:",e);}
   }
+  var annulees=[];
+  try{if(typeof FriDB!=="undefined"&&FriDB.annulerInscriptionsEnfant){annulees=await FriDB.annulerInscriptionsEnfant(banId);
+    if(annulees.length)inscriptions=inscriptions.map(function(i){return (String(i.enfant_id)===String(banId)&&['inscrit','attente','selectionne','confirme'].indexOf(i.statut)>=0)?Object.assign({},i,{statut:'annule'}):i;});}}
+  catch(e){console.warn('Annulation inscriptions',e);alert("⚠️ L'enfant est suspendu, mais ses autres inscriptions n'ont pas pu être annulées automatiquement : annule-les à la main.");}
   // Envoyer mail de notification au parent
   if(enfant && typeof FriBrevo!=="undefined"){
     var parent={prenom:enfant.pp||"",nom:enfant.pn||"",email:enfant.pe||""};
     if(parent.email){
       try{
         var estAbsence = m.toLowerCase().includes("absence");
-        await FriBrevo.sendNotificationBannissement(enfant, parent, m, estAbsence);
+        await FriBrevo.sendNotificationBannissement(enfant, parent, m, estAbsence, annulees);
         console.log("Mail bannissement envoyé ✓");
       }catch(e){console.warn("Mail bannissement erreur:",e);}
     }
