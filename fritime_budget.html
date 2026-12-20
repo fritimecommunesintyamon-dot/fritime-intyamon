@@ -514,6 +514,24 @@ function depAuto(){
   });
   return out;
 }
+var inscBudget=[];
+function entAuto(){
+  // Participations des familles encaissées par le comité : montant × enfants confirmés (prévu) ou ayant payé (reçu)
+  var out=[];
+  (typeof activites!=="undefined"?activites:[]).forEach(function(a){
+    if(a.statut==='annule'||a.statut==='brouillon')return;
+    var px=Number(a.coutType);
+    if(!(px>0)||a.paiementPar!=='Comité Fri-Time')return;
+    var ins=(inscBudget||[]).filter(function(i){return String(i.activiteId||i.activite_id)===String(a.id)&&['confirme','present','absent'].indexOf(i.statut)>=0;});
+    if(!ins.length)return;
+    var payes=ins.filter(function(i){return i.paye===true;}).length;
+    var prevu=Math.round(ins.length*px*100)/100,recu=Math.round(payes*px*100)/100;
+    out.push({id:'auto-fam-'+a.id,auto:true,source:'Participations familles',desc:'Participations des familles : '+a.nom+' ('+payes+'/'+ins.length+' payés × '+px+' CHF)',
+      annee:a.annee||(a.date?String(a.date).slice(0,4):''),date_mouvement:a.date||null,prevu:prevu,recu:recu,statut:recu>=prevu?'recu':(recu>0?'partiel':'prevu')});
+  });
+  return out;
+}
+function entAll(){return (entrees||[]).concat(entAuto());}
 function depAll(){
   // évite le doublon si une dépense manuelle existe déjà pour la même activité
   var manuelles=depenses||[];
@@ -564,7 +582,7 @@ function renderAll(){
 
 // Solde d'une année seule : entrées reçues - dépenses (réalisé, sinon réel)
 function soldeAnnee(a){
-  const E=entrees.filter(e=>memeAnnee(e,a));
+  const E=entAll().filter(e=>memeAnnee(e,a));
   const D=depAll().filter(d=>memeAnnee(d,a));
   return E.reduce((s,e)=>s+(e.recu||0),0)-D.reduce((s,d)=>s+(d.realise||d.reel||0),0);
 }
@@ -581,7 +599,7 @@ function reportAvant(annee){
 function renderGlobal(){
   const annee=getAnnee();
   const report=reportAvant(annee);
-  const E=entrees.filter(e=>memeAnnee(e,annee));
+  const E=entAll().filter(e=>memeAnnee(e,annee));
   const D=depAll().filter(d=>memeAnnee(d,annee));
   const totalEntreesPrevu=E.reduce((s,e)=>s+(e.prevu||0),0);
   const totalEntreesRecu=E.reduce((s,e)=>s+(e.recu||0),0);
@@ -675,7 +693,7 @@ function renderActivites(){
 
 function renderEntrees(){
   const annee=getAnnee();
-  const E=entrees.filter(e=>memeAnnee(e,annee));
+  const E=entAll().filter(e=>memeAnnee(e,annee));
   const sources={};
   E.forEach(e=>{if(!sources[e.source])sources[e.source]={prevu:0,recu:0};sources[e.source].prevu+=e.prevu||0;sources[e.source].recu+=e.recu||0;});
   document.getElementById("cards-entrees").innerHTML=Object.entries(sources).map(([s,v])=>`
@@ -693,7 +711,7 @@ function renderEntrees(){
     <td class="right">${chf(e.prevu)}</td>
     <td class="right ${e.recu>0?"amount-in":""}">${chf(e.recu)}</td>
     <td><span class="badge ${e.statut==="recu"?"badge-realise":e.statut==="partiel"?"badge-reel":"badge-prevu"}">${e.statut==="recu"?"Reçu":e.statut==="partiel"?"Partiel":"Prévu"}</span></td>
-    <td style="display:flex;gap:6px"><button class="btn btn-sm" onclick="openEntreeEdit(${e.id})">Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDeleteEntree(${e.id})">Supprimer</button></td>
+    <td style="display:flex;gap:6px">${e.auto?'<span style="font-size:11px;color:#888">🔗 Automatique<br>(cases « Payé » des présences)</span>':`<button class="btn btn-sm" onclick="openEntreeEdit(${e.id})">Modifier</button><button class="btn btn-sm btn-danger" onclick="confirmDeleteEntree(${e.id})">Supprimer</button>`}</td>
   </tr>`).join("");
 }
 
@@ -933,6 +951,7 @@ async function loadBudgetDB(){
   if(typeof FriDB==='undefined') return;
   try{
     try{var rf=await FriDB.query('parametres','GET',null,'?cle=eq.activites_frais&select=valeur&limit=1');if(rf&&rf[0]&&rf[0].valeur){var vf=rf[0].valeur;vf=typeof vf==='string'?JSON.parse(vf):vf;if(vf&&typeof vf==='object')fraisActs=vf;}}catch(e){}
+    try{inscBudget=await FriDB.getInscriptions()||[];}catch(e){inscBudget=[];}
     var db_acts = await FriDB.getActivites();
     if(db_acts && db_acts.length) activites = db_acts;
     var db_entrees = await FriDB.getEntrees();
