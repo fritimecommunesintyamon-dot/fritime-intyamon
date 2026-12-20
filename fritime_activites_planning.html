@@ -336,6 +336,7 @@ textarea{resize:vertical;min-height:80px}
         <div><h1 style="font-size:20px;font-weight:600">📅 Calendrier</h1><div style="font-size:13px;color:#666;margin-top:2px">Annonces et formulaires d'inscription — Fri-Time</div></div>
         <div style="display:flex;gap:.5rem">
           <button class="btn btn-sm" id="btn-marche" style="background:#1d5fa8;color:#fff;border-color:#1d5fa8" onclick="toggleHelp('help-marche')" title="Marche à suivre pas à pas">📖 Marche à suivre</button>
+          <button class="btn btn-sm" id="btn-ck-prep" style="background:#fff8e6;color:#7a5200;border-color:#f0d58c" onclick="campOpenCk('general')" title="Pour ne rien oublier lors de la préparation d'un calendrier">📋 Checklist de préparation</button>
           <button class="btn btn-outline btn-sm" onclick="toggleHelp('help-campagnes')" title="Aide">❓ Aide</button>
           <button class="btn btn-primary" onclick="campOpenCreate()">+ Nouveau calendrier</button>
         </div>
@@ -424,7 +425,6 @@ textarea{resize:vertical;min-height:80px}
 <div class="modal" onclick="event.stopPropagation()">
   <div class="modal-title" id="camp-create-title">Nouveau calendrier</div>
   <div class="modal-body">
-  <div style="margin-bottom:.5rem"><button type="button" class="btn btn-sm" onclick="campOpenCk(campEditId)">📋 Voir la checklist du calendrier</button></div>
   <div style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.06em;margin:.5rem 0 .75rem;padding-top:.5rem;border-top:1px solid #eee">Informations</div>
   <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">Titre de la campagne *</label>
     <input style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="cc-titre" placeholder="Ex: Inscription activités printemps 2026">
@@ -486,7 +486,7 @@ textarea{resize:vertical;min-height:80px}
     <div id="camp-ck2-intro" style="font-size:13px;color:#555;line-height:1.5;margin-bottom:.75rem"></div>
     <div id="camp-ck2-list"></div>
     <div id="camp-ck2-prog" style="font-size:12px;color:#7a5200;margin-top:8px"></div>
-    <div style="display:flex;justify-content:flex-end;margin-top:1rem;padding-top:1rem;border-top:1px solid #eee"><button class="btn" onclick="campCloseCk()">Fermer</button></div>
+    <div style="display:flex;justify-content:space-between;margin-top:1rem;padding-top:1rem;border-top:1px solid #eee"><button class="btn" id="camp-ck2-reset" onclick="campResetEtatGeneral()">Tout décocher</button><button class="btn" onclick="campCloseCk()">Fermer</button></div>
   </div>
 </div>
 </div>
@@ -2343,7 +2343,6 @@ function campRenderCampaigns(){
       +(c.dateEnvoi?'<span>📧 Envoyé le '+fd(c.dateEnvoi)+'</span>':'')
       +'</div>'
       +'<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;flex-wrap:wrap">'
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenCk('+c.id+')" title="Voir et cocher la checklist de ce calendrier">📋 Checklist'+campCkResume(c.id)+'</button>'
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
       +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
@@ -2522,11 +2521,11 @@ function campRenderCk(boxId,id,ro){
   var box=document.getElementById(boxId);if(!box)return;
   var coches=campCkCoches(id);
   box.innerHTML=campCkItems.map(function(t,i){
-    return '<label style="display:flex;justify-content:flex-start;text-align:left;width:100%;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" '+(coches.indexOf(t)>=0?'checked ':'')+(ro?'disabled ':'')+'onchange="campCkChange(this,'+(id==null?'null':id)+','+i+')" style="margin-top:3px;width:16px;height:16px;padding:0;flex:none;cursor:pointer"><span>'+esc(t)+'</span></label>';
+    return '<label style="display:flex;justify-content:flex-start;text-align:left;width:100%;gap:8px;align-items:flex-start;margin:4px 0;cursor:pointer"><input type="checkbox" class="camp-ck" '+(coches.indexOf(t)>=0?'checked ':'')+(ro?'disabled ':'')+'onchange="campCkChange(this,\''+(id==null?'':id)+'\','+i+')" style="margin-top:3px;width:16px;height:16px;padding:0;flex:none;cursor:pointer"><span>'+esc(t)+'</span></label>';
   }).join('');
 }
 async function campCkChange(cb,id,i){
-  var t=campCkItems[i];if(id==null||t===undefined)return;
+  var t=campCkItems[i];if(!id||t===undefined)return;
   var cur=(campCkEtat[id]||[]).slice();
   var k=cur.indexOf(t);
   if(cb.checked&&k<0)cur.push(t);
@@ -2543,20 +2542,34 @@ async function campCkChange(cb,id,i){
   }catch(e){console.warn('checklist etat:',e);}
 }
 function campMajProgCk(){
-  var el=document.getElementById('camp-ck2-prog');if(!el||campCkTargetId==null)return;
+  var el=document.getElementById('camp-ck2-prog');if(!el||!campCkTargetId)return;
   var n=campCkItems.length,c=campCkItems.filter(function(t){return campCkCoches(campCkTargetId).indexOf(t)>=0;}).length;
   el.textContent=c+' point(s) sur '+n+' cochés'+(c===n&&n?' : tout est prêt ✅':'.');
 }
 async function campOpenCk(id){
   campCkTargetId=id;
-  var c=id!=null?campaigns.find(function(x){return x.id===id;}):null;
-  document.getElementById('camp-ck2-title').textContent='📋 Checklist'+(c&&c.titre?' : '+c.titre:' du calendrier');
-  document.getElementById('camp-ck2-intro').textContent=id==null
-    ?"Ce calendrier n'est pas encore enregistré : tu peux lire la liste maintenant, et tu pourras cocher les points dès qu'il sera enregistré."
-    :"Coche les points au fur et à mesure. Ils sont conservés pour ce calendrier et tu les retrouveras au moment de l'envoi à l'école.";
+  var gen=(id==='general');
+  var c=(!gen&&id!=null)?campaigns.find(function(x){return String(x.id)===String(id);}):null;
+  document.getElementById('camp-ck2-title').textContent=gen?"📋 Checklist de préparation d'un calendrier":('📋 Checklist'+(c&&c.titre?' : '+c.titre:''));
+  document.getElementById('camp-ck2-intro').innerHTML=gen
+    ?"Pour ne rien oublier quand tu prépares un calendrier. Cette liste n'est liée à aucun calendrier : coche au fur et à mesure, puis clique sur <strong>Tout décocher</strong> quand tu commences le suivant."
+    :"Coche les points au fur et à mesure.";
+  var rb=document.getElementById('camp-ck2-reset');if(rb)rb.style.display=gen?'':'none';
   document.getElementById('mCampCk').classList.add('open');
   await campChargerCk();
-  campRenderCk('camp-ck2-list',id,id==null);campMajProgCk();
+  campRenderCk('camp-ck2-list',id,false);campMajProgCk();
+}
+async function campResetEtatGeneral(){
+  if(!confirm('Tout décocher pour repartir sur un nouveau calendrier ?'))return;
+  campCkEtat['general']=[];
+  campRenderCk('camp-ck2-list','general',false);campMajProgCk();
+  try{
+    var r=await FriDB.query('parametres','GET',null,'?cle=eq.campagne_ck_etat&select=valeur&limit=1');
+    var all={};if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'&&!Array.isArray(v))all=v;}
+    all['general']=[];var json=JSON.stringify(all);
+    if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.campagne_ck_etat');
+    else await FriDB.query('parametres','POST',{cle:'campagne_ck_etat',valeur:json},'');
+  }catch(e){console.warn(e);}
 }
 function campCloseCk(){document.getElementById('mCampCk').classList.remove('open');campRenderAll();}
 async function campChargerCk(){
