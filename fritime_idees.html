@@ -778,7 +778,7 @@ async function saveIdee(){
   if(editId){
     idees=idees.map(function(x){return String(x.id)===String(editId)?Object.assign({},x,data,{votes:x.votes}):x;});
     if(typeof FriDB!=='undefined'){
-      try{var _d2=Object.assign({},data);delete _d2.votes;await FriDB.saveIdee(Object.assign({id:editId},_d2));console.log('Idée modifiée ✓');}catch(e){console.warn(e);}
+      try{var _d2=Object.assign({},data);delete _d2.votes;var _rm=await FriDB.saveIdee(Object.assign({id:editId},_d2));console.log('Idée modifiée ✓');if(Array.isArray(_rm)&&!_rm.length)alert("⚠️ Cette idée n'existe pas dans la base de données : la modification n'a PAS été enregistrée (elle disparaîtra au rechargement).");}catch(e){console.warn(e);alert("⚠️ La modification n'a PAS été enregistrée dans la base de données : "+(e&&e.message?e.message:e));}
     }
   } else {
     var newObj=Object.assign({},data);
