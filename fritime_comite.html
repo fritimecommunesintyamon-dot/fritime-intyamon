@@ -287,7 +287,7 @@ function doLogout(){
     <div id="pending-list" style="padding:12px 16px"></div>
   </div>
 </div>
-<div id="access-bar" style="display:none;margin-bottom:1rem"><button id="btn-access" onclick="toggleAccesListe()" style="padding:6px 14px;background:#fff;color:#444;border:1px solid #d8d4c8;border-radius:8px;cursor:pointer;font-size:12px">🔑 Voir tous les accès</button></div>
+<div id="access-bar" style="display:none;margin-bottom:1rem"><button id="btn-access" onclick="toggleAccesListe()" style="padding:6px 14px;background:#fff;color:#444;border:1px solid #d8d4c8;border-radius:8px;cursor:pointer;font-size:12px">🔑 Voir tous les accès</button> <button onclick="openInvite()" style="padding:6px 14px;background:#1a1a1a;color:#fff;border:1px solid #1a1a1a;border-radius:8px;cursor:pointer;font-size:12px;margin-left:6px">✉️ Inviter à rejoindre l'app</button></div>
 <div id="access-section" style="display:none;margin-bottom:1.25rem">
   <div style="background:#fff;border:1px solid #e0ddd4;border-radius:12px;overflow:hidden">
     <div style="padding:12px 16px;background:#f5f3ee;border-bottom:1px solid #e0ddd4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
@@ -313,6 +313,29 @@ function doLogout(){
 </div>
 
 <!-- Modal création -->
+<div id="mInvite" class="overlay" onclick="if(event.target.id==='mInvite')closeInvite()">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-title">✉️ Inviter quelqu'un à rejoindre l'app</div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Prénom *</label><input class="fi" id="iv-prenom" oninput="majInvite()" /></div>
+    <div class="fg"><label class="fl">Nom</label><input class="fi" id="iv-nom" oninput="majInvite()" /></div>
+  </div>
+  <div class="fr">
+    <div class="fg"><label class="fl">Email (pour l'envoi par email)</label><input class="fi" type="email" id="iv-email" oninput="majInvite()" placeholder="prenom@exemple.ch" /></div>
+    <div class="fg"><label class="fl">Téléphone (pour WhatsApp)</label><input class="fi" type="tel" id="iv-tel" placeholder="079 123 45 67" /></div>
+  </div>
+  <div class="fg"><label class="fl">Mot personnel (facultatif)</label><textarea class="fi" id="iv-perso" rows="2" oninput="majInvite()" placeholder="Ex : Ravie que tu rejoignes le comité, on a besoin de toi pour les inscriptions !"></textarea></div>
+  <div class="fg"><label class="fl">Message qui sera envoyé (tu peux le modifier)</label><textarea class="fi" id="iv-msg" rows="13" style="font-size:12.5px;line-height:1.5"></textarea></div>
+  <div style="font-size:12px;color:#888;margin-bottom:.75rem">Le lien ouvre la page « Créer un accès » avec le prénom, le nom et l'email déjà remplis. La personne choisit son mot de passe, puis la présidence valide sa demande (elle apparaît dans « Demandes d'accès »).</div>
+  <div id="iv-err" style="display:none;background:#fdf0f0;border:1px solid #f4c0c0;border-radius:8px;padding:8px 12px;font-size:13px;color:#7a1f1f;margin-bottom:.75rem"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+    <button class="btn" onclick="closeInvite()">Fermer</button>
+    <button class="btn" onclick="copierInvite()">📋 Copier</button>
+    <button class="btn" onclick="whatsappInvite()">💬 WhatsApp</button>
+    <button class="btn btn-primary" id="iv-btn-mail" onclick="envoyerInviteMail()">📧 Envoyer par email</button>
+  </div>
+</div>
+</div>
 <div id="mCreate" class="overlay" onclick="if(event.target.id==='mCreate')closeCreate()">
 <div class="modal" onclick="event.stopPropagation()">
   <div class="modal-title">Nouveau membre du comité</div>
@@ -1041,6 +1064,67 @@ function accesFicheHtml(m){
     h+='<div style="font-size:13px;color:#a35f00">⏳ Demande en attente de validation</div>';
   }
   return h+'</div>';
+}
+
+// ═══ Invitation à rejoindre l'app ═══
+function _ivVal(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+function openInvite(){
+  if(!peutGererAcces())return;
+  ['iv-prenom','iv-nom','iv-email','iv-tel','iv-perso'].forEach(function(i){document.getElementById(i).value='';});
+  document.getElementById('iv-err').style.display='none';
+  majInvite();
+  document.getElementById('mInvite').style.display='flex';
+}
+function closeInvite(){document.getElementById('mInvite').style.display='none';}
+function lienInvite(){
+  var q='?invite=1&p='+encodeURIComponent(_ivVal('iv-prenom'))+'&n='+encodeURIComponent(_ivVal('iv-nom'))+'&e='+encodeURIComponent(_ivVal('iv-email').toLowerCase());
+  var base=location.href.replace(/[#?].*$/,'').replace(/[^\/]*$/,'');
+  return base+'fritime_login.html'+q;
+}
+function majInvite(){
+  var u=(typeof FriAuth!=='undefined'&&FriAuth.getUser())||{};
+  var moi=String(u.nom||u.name||'').split(' ')[0];
+  var prenom=_ivVal('iv-prenom'),perso=_ivVal('iv-perso'),email=_ivVal('iv-email');
+  var m='Bonjour'+(prenom?' '+prenom:'')+' 👋\n\n'
+   +'Tu es invité(e) à rejoindre l\'application de gestion de Fri-Time Intyamon, le programme d\'activités pour les enfants et les jeunes de la vallée de l\'Intyamon.\n\n'
+   +(perso?perso+'\n\n':'')
+   +'Pour créer ton accès :\n'
+   +'🔗 '+lienInvite()+'\n'
+   +'1. Ouvre le lien (tes informations sont déjà remplies, vérifie-les et complète ce qui manque)\n'
+   +'2. Choisis ton mot de passe personnel\n'
+   +'3. Envoie ta demande : la présidence la validera, puis tu pourras te connecter'+(email?' avec l\'adresse '+email:'')+'.\n\n'
+   +'💡 Astuce : tu peux ajouter le lien de l\'app à tes favoris ou créer un raccourci sur l\'écran d\'accueil de ton smartphone.\n\n'
+   +'À bientôt !\n'+(moi?moi+'\n':'')+'Comité Fri-Time Intyamon';
+  document.getElementById('iv-msg').value=m;
+}
+function _ivErr(t){var e=document.getElementById('iv-err');e.textContent=t;e.style.display=t?'block':'none';}
+function copierInvite(){
+  var t=document.getElementById('iv-msg').value;
+  navigator.clipboard.writeText(t).then(function(){_ivErr('');alert('Message copié !');}).catch(function(){prompt('Copie le message :',t);});
+}
+function whatsappInvite(){
+  if(!_ivVal('iv-prenom')){_ivErr('Le prénom est obligatoire.');return;}
+  _ivErr('');
+  var d=_ivVal('iv-tel').replace(/\D/g,'');
+  if(d.indexOf('00')===0)d=d.slice(2);else if(d.charAt(0)==='0')d='41'+d.slice(1);
+  window.open('https://wa.me/'+d+'?text='+encodeURIComponent(document.getElementById('iv-msg').value),'_blank');
+}
+async function envoyerInviteMail(){
+  var email=_ivVal('iv-email');
+  if(!_ivVal('iv-prenom')){_ivErr('Le prénom est obligatoire.');return;}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){_ivErr("Saisis une adresse email valide pour envoyer l'invitation par email.");return;}
+  _ivErr('');
+  if(!confirm('Envoyer cette invitation à '+email+' ?'))return;
+  var btn=document.getElementById('iv-btn-mail');btn.disabled=true;btn.textContent='Envoi…';
+  try{
+    var html='<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#222">'
+      +_esc(document.getElementById('iv-msg').value).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1">$1</a>').replace(/\n/g,'<br>')+'</div>';
+    await FriBrevo.sendEmail(email,"Invitation à rejoindre l'application Fri-Time Intyamon",html);
+    alert('✓ Invitation envoyée à '+email);
+    closeInvite();
+  }catch(e){
+    _ivErr("L'envoi a échoué : "+(e&&e.message?e.message:e)+'. Tu peux copier le message ou utiliser WhatsApp.');
+  }finally{btn.disabled=false;btn.textContent='📧 Envoyer par email';}
 }
 function renderAccesActifs(){
   var section=document.getElementById("access-section");
