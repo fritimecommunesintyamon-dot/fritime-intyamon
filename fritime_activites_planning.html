@@ -429,6 +429,9 @@ textarea{resize:vertical;min-height:80px}
   <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">Titre de la campagne *</label>
     <input style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="cc-titre" placeholder="Ex: Inscription activités printemps 2026">
   </div>
+  <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">Nom du thème (facultatif)</label>
+    <input style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="cc-theme" placeholder="Ex: Hiver magique, Sports de neige, Nature et créativité">
+  </div>
   <div style="margin-bottom:.75rem"><label style="font-size:12px;color:#666;margin-bottom:4px;display:block">Type</label>
     <select style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit" id="cc-type">
       <option value="inscription">Formulaire d'inscription</option>
@@ -2477,7 +2480,7 @@ function campRenderCampaigns(){
     var badgeTxt={brouillon:'Brouillon',pret:'Prêt à envoyer',envoye:'Envoyé',archive:'Archivé'}[c.statut]||c.statut;
     return'<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:1.25rem;margin-bottom:10px;cursor:pointer;'+(c.statut==='envoye'?'border-left:3px solid #275a0a':'')+'" onclick="campOpenDetail('+c.id+')">'
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">'
-      +'<div><div style="font-size:15px;font-weight:600">'+(c.titre||'')+'</div><div style="font-size:12px;color:#888;margin-top:2px">'+(CAMP_TYPE_LABELS[c.type]||c.type||'')+(c.periode?' · '+c.periode:'')+'</div></div>'
+      +'<div><div style="font-size:15px;font-weight:600">'+(c.titre||'')+(c.theme?' <span style="font-size:11px;font-weight:600;background:#fff3e0;color:#a35f00;border-radius:10px;padding:2px 8px;margin-left:4px">🎨 '+esc(c.theme)+'</span>':'')+'</div><div style="font-size:12px;color:#888;margin-top:2px">'+(CAMP_TYPE_LABELS[c.type]||c.type||'')+(c.periode?' · '+c.periode:'')+'</div></div>'
       +'<span style="font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;background:'+badgeColor+'">'+badgeTxt+'</span>'
       +'</div>'
       +'<div style="font-size:12px;color:#888;display:flex;gap:12px;flex-wrap:wrap">'
@@ -2524,7 +2527,7 @@ function campOpenCreate(){
   campRenderActivitesCheckboxes([]);
   document.getElementById('camp-create-title').textContent='Nouveau calendrier';
   document.getElementById('camp-c-del-btn').style.display='none';
-  document.getElementById('cc-titre').value='';
+  document.getElementById('cc-titre').value='';document.getElementById('cc-theme').value='';
   document.getElementById('cc-type').value='inscription';
   document.getElementById('cc-periode').value='';document.getElementById('cc-deadline').value='';
   campSetDuree('semestriel');
@@ -2538,7 +2541,7 @@ function campOpenEdit(id){
   if(activites&&activites.length)campActivitesDispo=activites.filter(function(a){return a.statut==='publie'||a.statut==='complet';});
   document.getElementById('camp-create-title').textContent='Modifier la campagne';
   document.getElementById('camp-c-del-btn').style.display='inline-block';
-  document.getElementById('cc-titre').value=c.titre||'';
+  document.getElementById('cc-titre').value=c.titre||'';document.getElementById('cc-theme').value=c.theme||'';
   document.getElementById('cc-type').value=c.type||'inscription';
   document.getElementById('cc-periode').value=c.periode||'';document.getElementById('cc-deadline').value=c.deadline?String(c.deadline).slice(0,10):'';
   campSetDuree(c.duree||'semestriel');
@@ -2551,7 +2554,7 @@ function campCloseMCreate(){document.getElementById('mCampCreate').classList.rem
 
 function campAlerteSauvegarde(e){
   var m=String((e&&e.message)||e||'');
-  alert("⚠️ Le calendrier n'a PAS été enregistré dans la base de données.\n\n"+(/deadline/i.test(m)?"Il manque la colonne de la date limite. Dans Supabase (SQL Editor), exécute :\nalter table campagnes add column if not exists deadline date;\n\nPuis réessaie.":"Détail : "+m.slice(0,300)));
+  alert("⚠️ Le calendrier n'a PAS été enregistré dans la base de données.\n\n"+(/theme/i.test(m)?"Il manque la colonne du thème. Dans Supabase (SQL Editor), exécute :\nalter table campagnes add column if not exists theme text;\nnotify pgrst, 'reload schema';":/deadline/i.test(m)?"Il manque la colonne de la date limite. Dans Supabase (SQL Editor), exécute :\nalter table campagnes add column if not exists deadline date;\n\nPuis réessaie.":"Détail : "+m.slice(0,300)));
 }
 async function campSaveCampaign(statut){
   var titre=document.getElementById('cc-titre').value.trim();
@@ -2577,7 +2580,11 @@ async function campSaveCampaign(statut){
   errBox.style.display='none';
   if(campEditId&&!confirm('Enregistrer les modifications de ce calendrier ?\n\nLes anciennes informations seront remplacées.'))return;
   var deadline=document.getElementById('cc-deadline').value||null;
+  var theme=document.getElementById('cc-theme').value.trim();
   var data={titre:titre,type:document.getElementById('cc-type').value,duree:campGetDuree(),periode:periode,deadline:deadline,message:'',activites:actsSelected,statut:statut};
+  // le thème n'est envoyé que s'il est rempli (ou déjà présent) : évite une erreur tant que la colonne n'existe pas
+  var _anc=campEditId?(campaigns.find(function(c){return c.id===campEditId;})||{}):{};
+  if(theme||_anc.theme)data.theme=theme||null;
   if(campEditId){
     campaigns=campaigns.map(function(c){return c.id===campEditId?Object.assign({},c,data):c;});
     if(typeof FriDB!=='undefined')try{await FriDB.quickSave('campagnes',Object.assign({id:campEditId,created_at:'edition'},data));}catch(e){console.warn(e);campAlerteSauvegarde(e);}
@@ -2642,7 +2649,7 @@ function campOpenEnvoi(id,test){
     'Nous vous serions reconnaissants de bien vouloir diffuser le message ci-dessous aux familles du cercle scolaire de l\'Intyamon, via le canal de communication le plus adapté.'+(camp.deadline?' La date limite d\'inscription est fixée au '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+' pour toutes les activités du calendrier.':' La date limite d\'inscription est indiquée dans le formulaire.')+'\n\n'+
     'En vous remerciant chaleureusement pour votre collaboration et votre aide,\n'+
     'Le comité Fri-Time Intyamon\n\n'+
-    '**Titre du communiqué :**\n'+(camp.titre||'Calendrier d\'activités Fri-Time Intyamon')+'\n\n'+
+    '**Titre du communiqué :**\n'+(camp.titre||'Calendrier d\'activités Fri-Time Intyamon')+(camp.theme?'\n\n**Thème :**\n'+camp.theme:'')+'\n\n'+
     '----------------------------------------\n\n'+
     msgKlapp+
     '\n\n----------------------------------------';
@@ -2828,7 +2835,7 @@ function campOpenDetail(id){
   }).join('');
   document.getElementById('camp-detail-content').innerHTML=
     '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem">'
-    +'<div><div style="font-size:16px;font-weight:600">'+esc(c.titre)+'</div><div style="font-size:12px;color:#888;margin-top:3px">'+(CAMP_TYPE_LABELS[c.type]||c.type||'')+(c.periode?' · '+c.periode:'')+'</div></div>'
+    +'<div><div style="font-size:16px;font-weight:600">'+esc(c.titre)+(c.theme?' <span style="font-size:11px;font-weight:600;background:#fff3e0;color:#a35f00;border-radius:10px;padding:2px 8px;margin-left:4px">🎨 '+esc(c.theme)+'</span>':'')+'</div><div style="font-size:12px;color:#888;margin-top:3px">'+(CAMP_TYPE_LABELS[c.type]||c.type||'')+(c.periode?' · '+c.periode:'')+'</div></div>'
     +'<button class="btn btn-sm" onclick="campCloseMDetail()">✕</button></div>'
     +((c.reponses||[]).length?'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.25rem">'
     +'<div style="background:#f5f5f3;border-radius:8px;padding:8px 10px;text-align:center"><div style="font-size:16px;font-weight:700">'+c.reponses.length+'</div><div style="font-size:10px;color:#888;margin-top:1px">Inscriptions totales</div></div>'
@@ -3292,7 +3299,7 @@ function campImprimer(id){
    +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px;z-index:9}.pad{height:36px}@media print{.bar,.pad{display:none}}';
   var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'+css+'</style></head><body>'
    +'<div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
-   +'<div class="cover"><div class="brand">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.periode?'<div class="per">'+esc(c.periode)+'</div>':'')+'</div>'
+   +'<div class="cover"><div class="brand">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.theme?'<div class="per" style="font-weight:700">Thème : '+esc(c.theme)+'</div>':'')+(c.periode?'<div class="per">'+esc(c.periode)+'</div>':'')+'</div>'
    +'<div class="intro">Des activités extra-scolaires pour les enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
    +(dl?'<div class="dl"><span>⏰</span><div><small>Pensez à vous inscrire à temps</small>Inscriptions jusqu\'au '+fd(dl)+'</div></div>':'')
    +'<div class="grid">'+cartes+'</div>'

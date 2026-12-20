@@ -1021,6 +1021,7 @@ async function loadActivitesFromSupabase(){
           var camp=cd[0];
           if(camp.deadline)CAMP_DEADLINE=String(camp.deadline).slice(0,10);
           if(camp.titre){var ht=document.querySelector('.hero-title');if(ht)ht.textContent=camp.titre;}
+          if(camp.theme){var ht2=document.querySelector('.hero-title');if(ht2&&!document.getElementById('hero-theme')){var th=document.createElement('div');th.id='hero-theme';th.style.cssText='display:inline-block;margin:2px 0 8px;padding:3px 12px;border-radius:20px;background:rgba(255,255,255,.22);font-size:13px;font-weight:600';th.textContent='🎨 Thème : '+camp.theme;ht2.insertAdjacentElement('afterend',th);}}
           if(camp.activites){
             try{var p=typeof camp.activites==='string'?JSON.parse(camp.activites):camp.activites;if(Array.isArray(p)&&p.length)campActIds=p.map(function(x){return parseInt(x,10)||x;});}
             catch(e){console.warn('Erreur parsing activites:',e);}

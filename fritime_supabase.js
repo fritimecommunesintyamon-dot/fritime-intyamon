@@ -461,7 +461,7 @@ FriDB.COLUMNS = {
   reponses_sondage: ['id','sondage_id','nom','email','note','refaire','comment','note_info','note_orga','note_inscription','note_prix'],
   sondages_prestataires: ['id','activite_id','activite','date_activite','prestataire','email','date_envoi','statut','created_at'],
   reponses_prestataires: ['id','sondage_id','organisation','lieu','enfants','communication','global','refaire','comment','created_at'],
-  campagnes: ['id','titre','type','duree','periode','deadline','message','activites','statut','date_envoi'],
+  campagnes: ['id','titre','theme','type','duree','periode','deadline','message','activites','statut','date_envoi'],
   comptes: ['id','prenom','nom','email','role','actif','statut','pwd_hash','created_at','date_fin_acces','tel','commune'],
   contacts: ['id','nom','prenom','role','organisation','email','tel','notes','categorie'],
   parametres: ['id','cle','valeur','updated_at'],
