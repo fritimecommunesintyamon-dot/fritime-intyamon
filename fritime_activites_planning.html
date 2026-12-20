@@ -3248,6 +3248,33 @@ async function prestEnvoyer(){
 }
 
 // ═══ Version imprimable du calendrier (envois postaux) ═══
+
+// ═══ Budget des frais d'un calendrier (document interne, joint aux envois par mail) ═══
+function campBudgetDonnees(acts){
+  var tot=0;
+  var lignes=acts.map(function(a){
+    var l=fraisDe(a);var t=l.reduce(function(s,f){return s+(Number(f.montant)||0);},0);tot+=t;
+    return {a:a,frais:l,total:t};
+  });
+  return {lignes:lignes,total:tot};
+}
+function campBudgetHtml(acts,mail){
+  var d=campBudgetDonnees(acts);
+  var chf=function(n){return (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');};
+  var th=mail?'padding:6px 10px;text-align:left;background:#f5f3ee':'';
+  var td=mail?'padding:5px 10px;border-bottom:1px solid #eee':'';
+  var h='';
+  d.lignes.forEach(function(x){
+    h+='<tr><td colspan="3" style="'+td+';font-weight:700;background:#fafaf8">'+esc(x.a.nom)+(x.a.date?' · '+fd(x.a.date):'')+'</td></tr>';
+    if(!x.frais.length)h+='<tr><td colspan="3" style="'+td+';color:#888">Aucun frais saisi</td></tr>';
+    x.frais.forEach(function(f){h+='<tr><td style="'+td+'">'+esc(f.lib||'Frais')+'</td><td style="'+td+'">'+esc(libFrais(f))+'</td><td style="'+td+';text-align:right">'+chf(Number(f.montant)||0)+' CHF</td></tr>';});
+    if(x.frais.length>1)h+='<tr><td colspan="2" style="'+td+';text-align:right">Total de l\'activité</td><td style="'+td+';text-align:right;font-weight:700">'+chf(x.total)+' CHF</td></tr>';
+  });
+  h+='<tr><td colspan="2" style="'+td+';text-align:right;font-weight:800">TOTAL DES FRAIS DU CALENDRIER</td><td style="'+td+';text-align:right;font-weight:800">'+chf(d.total)+' CHF</td></tr>';
+  var head='<tr><th style="'+th+'">Frais</th><th style="'+th+'">Pris en charge par</th><th style="'+th+';text-align:right">Montant</th></tr>';
+  return '<table class="budtab" style="border-collapse:collapse;width:100%;font-size:'+(mail?'13px':'10pt')+'">'+head+h+'</table>';
+}
+
 function campConstruire(id,pourMail){
   var c=campaigns.find(function(x){return String(x.id)===String(id);});if(!c)return;
   var ids=c.activites;if(typeof ids==='string'){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
@@ -3294,6 +3321,7 @@ function campConstruire(id,pourMail){
    +'.ins{display:flex;gap:16px;align-items:center;background:#f5f3ee;border:1px solid #d9d5c8;border-radius:12px;padding:12px 16px;margin:12px 0;break-inside:avoid}.ins .t{flex:1;font-size:10.5pt}.ins .t b{font-size:13pt}.ins .u{font-family:Consolas,monospace;font-size:8.5pt;word-break:break-all;margin-top:5px;color:#333}.ins img{width:32mm;height:32mm;background:#fff;padding:2mm;border-radius:6px}'
    +'.bs{break-inside:avoid;border-left:5px solid #EF9F27;padding:2px 0 2px 12px;margin-top:6px}.bs h2{font-size:11.5pt;margin:0 0 4px}.bs ul{margin:0 0 0 16px;padding:0;font-size:9.5pt}.bs li{margin-bottom:2px}'
    +'.ft{margin-top:10px;text-align:center;font-size:9pt;color:#666}'
+   +'.budpage{break-before:page;page-break-before:always;margin-top:18px}.budtab th,.budtab td{border-bottom:1px solid #ddd;padding:5px 8px;text-align:left}.budtab th{background:#f5f3ee}.budtab td:last-child,.budtab th:last-child{text-align:right}'
    +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px;z-index:9}.pad{height:36px}@media print{.bar,.pad{display:none}}';
   var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'+css+'</style></head><body>'
    +'<div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
@@ -3310,6 +3338,7 @@ function campConstruire(id,pourMail){
    +'<li>Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.</li>'
    +'<li>En cas d\'empêchement, merci de prévenir au plus vite le responsable de l\'activité afin que la place soit proposée à un autre enfant.</li>'
    +'<li>Certaines activités demandent une participation financière modeste, indiquée sur chaque carte.</li></ul></div>'
+   +(pourMail?'<div class="budpage"><div class="brand" style="color:#555">FRI-TIME INTYAMON · DOCUMENT INTERNE</div><h2 style="font-size:16pt;margin:4px 0 2px">Budget des frais : '+esc(c.titre||'Calendrier')+'</h2><div style="color:#666;font-size:10pt;margin-bottom:10px">Frais saisis dans la fiche de chaque activité, avec la personne qui les prend en charge.</div>'+campBudgetHtml(acts,false)+'</div>':'')
    +'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div></body></html>';
   return {html:html,c:c,acts:acts};
 }
@@ -3345,7 +3374,7 @@ function campMailOpen(id){
      +'<div style="font-size:11px;color:#888;margin-bottom:10px">Sépare plusieurs adresses par une virgule. La dernière adresse utilisée est mémorisée sur cet appareil.</div>'
      +'<label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Message (facultatif)</label>'
      +'<textarea id="cm-msg" rows="4" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:8px"></textarea>'
-     +'<div style="font-size:12px;color:#555;background:#f5f5f3;border-radius:8px;padding:8px 10px;margin-bottom:8px">Le mail contient la liste des activités, et la version imprimable est jointe (fichier à ouvrir dans le navigateur, puis « Imprimer » ou « Enregistrer en PDF »).</div>'
+     +'<div style="font-size:12px;color:#555;background:#f5f5f3;border-radius:8px;padding:8px 10px;margin-bottom:8px">Le mail contient la liste des activités et le budget des frais ; la version imprimable (avec le budget en dernière page) est jointe (fichier à ouvrir dans le navigateur, puis « Imprimer » ou « Enregistrer en PDF »).</div>'
      +'<div id="cm-err" style="display:none;color:#a32020;font-size:12px;margin-bottom:8px"></div>'
      +'<div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn btn-outline btn-sm" onclick="document.getElementById(\'mCampMail\').style.display=\'none\'">Annuler</button>'
      +'<button class="btn btn-primary btn-sm" id="cm-btn" onclick="campMailSend()">📧 Envoyer</button></div></div>';
@@ -3381,7 +3410,8 @@ async function campMailSend(){
     +(c.theme?'<div style="font-weight:700">Thème : '+esc(c.theme)+'</div>':'')+(c.periode?'<div>'+esc(c.periode)+'</div>':'')
     +(dl?'<div style="margin-top:6px;color:#791f1f;font-weight:700">Inscriptions jusqu\'au '+fd(dl)+'</div>':'')
     +'<table style="border-collapse:collapse;width:100%;margin-top:10px;font-size:13px"><tr style="background:#f5f3ee"><th align="left" style="padding:6px 10px">Activité</th><th align="left" style="padding:6px 10px">Date et heure</th><th align="left" style="padding:6px 10px">Lieu</th></tr>'+lignes+'</table>'
-    +'<p style="font-size:12px;color:#666;margin-top:14px">La version imprimable est jointe à ce mail (fichier à ouvrir dans le navigateur, puis « Imprimer » ou « Enregistrer en PDF »).</p></div>';
+    +'<h3 style="margin:20px 0 6px">Budget des frais</h3>'+campBudgetHtml(r.acts,true)
+    +'<p style="font-size:12px;color:#666;margin-top:14px">La version imprimable est jointe à ce mail, avec le budget en dernière page (fichier à ouvrir dans le navigateur, puis « Imprimer » ou « Enregistrer en PDF »).</p></div>';
   var nomFichier=('Calendrier Fri-Time '+(c.titre||'')).replace(/[^A-Za-z0-9À-ÿ ._-]/g,'').replace(/\s+/g,' ').trim()+'.html';
   var contenu=btoa(unescape(encodeURIComponent(r.html)));
   var btn=document.getElementById('cm-btn');btn.disabled=true;btn.textContent='Envoi…';
