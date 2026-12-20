@@ -369,9 +369,10 @@ function doLogout(){
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Fin d\'engagement (facultatif)</label><input class="fi" type="date" id="cfe" /></div>
-    <div class="fg"><label class="fl">Suppléant de</label>
+    <div class="fg"><label class="fl">Remplaçant du rôle</label>
       <select class="fi" id="csu"><option value="">— Aucun —</option></select>
     </div>
+
   </div>
   <div class="fg"><label class="fl">Notes</label><textarea class="fi" id="cno" placeholder="Informations complémentaires..."></textarea></div>
   <div class="mf">
@@ -445,7 +446,7 @@ function doLogout(){
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Fin d\'engagement</label><input class="fi" type="date" id="efe" /></div>
-    <div class="fg"><label class="fl">Suppléant de</label>
+    <div class="fg"><label class="fl">Remplaçant du rôle</label>
       <select class="fi" id="esu"><option value="">— Aucun —</option></select>
     </div>
   </div>
@@ -593,7 +594,7 @@ function render(){
         ${m.commune?`<span>📍 ${m.commune}</span>`:''}
         ${m.email?`<span>✉️ ${m.email}</span>`:''}
         ${m.tel?`<span>📞 <a href="tel:${m.tel}" onclick="event.stopPropagation()" style="color:inherit;text-decoration:none">${m.tel}</a></span>`:''}
-        ${m.suppleantDe?`<span>↪ Suppléant de ${m.suppleantDe}</span>`:''}
+        ${m.suppleantRole?`<span>↪ Remplaçant : ${m.suppleantRole}</span>`:''}
         ${m.finEngagement?`<span>📅 Fin : ${fmtDate(m.finEngagement)}</span>`:''}
       </div>
       ${resps.length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #eee">
@@ -619,6 +620,11 @@ function render(){
 
 function setFilter(f,btn){filtre=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 
+function fillRoleRemplace(id,cur){
+  const sel=document.getElementById(id);if(!sel)return;
+  const l=ROLES.slice();if(cur&&l.indexOf(cur)<0)l.push(cur);
+  sel.innerHTML='<option value="">— Aucun —</option>'+l.map(r=>`<option value="${r}"${cur===r?' selected':''}>${r}</option>`).join('');
+}
 function fillSuppleantSelect(selectId,excludeId){
   const sel=document.getElementById(selectId);if(!sel)return;
   sel.innerHTML='<option value="">— Aucun —</option>'+membres.filter(m=>m.id!==excludeId).map(m=>`<option value="${m.prenom} ${m.nom}">${m.prenom} ${m.nom}</option>`).join('');
@@ -629,16 +635,16 @@ function fillMembreSelect(selectId,currentId,excludeId){
   sel.innerHTML='<option value="">— Aucun —</option>'+membres.filter(m=>m.id!==excludeId).map(m=>`<option value="${m.id}"${m.id===currentId?' selected':''}>${m.prenom} ${m.nom}</option>`).join('');
 }
 
-function openCreate(){fillSuppleantSelect('csu',null);fillRoleSelect('cr','Membre');document.getElementById('mCreate').style.display='flex';}
+function openCreate(){fillRoleRemplace('csu','');fillRoleSelect('cr','Membre');document.getElementById('mCreate').style.display='flex';}
 function closeCreate(){
   document.getElementById('mCreate').style.display='none';
-  ['cp','cn','ce','ct','cc','cde','cfe','cno'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['cp','cn','ce','ct','cc','cde','cfe','csu','cno'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
 }
 function saveCreate(){
   const p=document.getElementById('cp').value.trim(),n=document.getElementById('cn').value.trim();
   if(!p||!n){alert('Prénom et nom obligatoires');return;}
   (async function(){
-    var newM={prenom:p,nom:n,role:document.getElementById('cr').value,statut:document.getElementById('cs').value,email:document.getElementById('ce').value.trim(),tel:document.getElementById('ct').value.trim(),commune:getCommuneValue('cc','cc-autre'),dateEntree:document.getElementById('cde').value||null,finEngagement:document.getElementById('cfe').value||null,notes:document.getElementById('cno').value.trim()};
+    var newM={prenom:p,nom:n,role:document.getElementById('cr').value,statut:document.getElementById('cs').value,email:document.getElementById('ce').value.trim(),tel:document.getElementById('ct').value.trim(),commune:getCommuneValue('cc','cc-autre'),dateEntree:document.getElementById('cde').value||null,finEngagement:document.getElementById('cfe').value||null,suppleantRole:document.getElementById('csu').value||null,notes:document.getElementById('cno').value.trim()};
     if(typeof FriDB!=='undefined'){
       try{ var res=await FriDB.saveMembre(newM); if(res&&res[0]&&res[0].id) newM.id=res[0].id; else newM.id=nid++; }
       catch(e){ console.warn('Save DB failed:',e); newM.id=nid++; }
@@ -686,7 +692,7 @@ function renderDet(){
       <div><div class="dl">Commune</div><div class="dv">${m.commune||'—'}</div></div>
       <div><div class="dl">Depuis</div><div class="dv">${fmtDate(m.dateEntree)||'—'}</div></div>
       ${m.finEngagement?`<div><div class="dl">Fin d\'engagement</div><div class="dv">${fmtDate(m.finEngagement)}</div></div>`:''}
-      ${m.suppleantDe?`<div><div class="dl">Suppléant de</div><div class="dv">${m.suppleantDe}</div></div>`:''}
+      ${m.suppleantRole?`<div><div class="dl">Remplaçant du rôle</div><div class="dv">${m.suppleantRole}</div></div>`:''}
     </div>
     <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Responsabilités permanentes</div>
     ${resps.length?resps.map(r=>`
@@ -781,8 +787,7 @@ function openEdit(id){
   document.getElementById('ede').value=m.dateEntree||'';
   document.getElementById('efe').value=m.finEngagement||'';
   document.getElementById('eno').value=m.notes||'';
-  fillSuppleantSelect('esu',id);
-  document.getElementById('esu').value=m.suppleantDe||'';
+  fillRoleRemplace('esu',m.suppleantRole||'');
   renderEditResps();
   document.getElementById('mEdit').style.display='flex';
 }
@@ -839,7 +844,7 @@ function saveEdit(){
     if(!confirm('Enregistrer les modifications de ce membre ?\n\nLes anciennes informations seront remplacées.'))return;
     (async function(){
       var ancienRole = (membres.find(function(m){return m.id===selId;})||{}).role || '';
-    var upd={id:selId,prenom:p,nom:n,role:document.getElementById('er').value,statut:document.getElementById('es').value,email:document.getElementById('ee').value.trim(),tel:document.getElementById('ett').value.trim(),commune:getCommuneValue('ec','ec-autre'),dateEntree:document.getElementById('ede').value||null,finEngagement:document.getElementById('efe').value||null,notes:document.getElementById('eno').value.trim()};
+    var upd={id:selId,prenom:p,nom:n,role:document.getElementById('er').value,statut:document.getElementById('es').value,email:document.getElementById('ee').value.trim(),tel:document.getElementById('ett').value.trim(),commune:getCommuneValue('ec','ec-autre'),dateEntree:document.getElementById('ede').value||null,finEngagement:document.getElementById('efe').value||null,suppleantRole:document.getElementById('esu').value||null,notes:document.getElementById('eno').value.trim()};
     membres=membres.map(m=>m.id===selId?{...m,...upd}:m);
     if(typeof FriDB!=='undefined') try{ await FriDB.saveMembre(upd); }catch(e){ console.warn(e); }
     closeEdit();render();

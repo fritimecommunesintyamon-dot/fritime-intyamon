@@ -80,7 +80,7 @@ const FriDB = {
     return await this.query('membres', 'GET', null, '?order=id');
   },
   async saveMembre(m) {
-    var allowed = ['prenom','nom','role','statut','email','tel','commune','date_entree','fin_engagement','notes','responsabilites'];
+    var allowed = ['prenom','nom','role','statut','email','tel','commune','date_entree','fin_engagement','notes','responsabilites','suppleant_role'];
     var clean = {};
     allowed.forEach(function(k){ if(k in m && m[k] !== undefined && (m[k] !== null || m.id)) clean[k] = m[k]; }); // en modification, null efface le champ
     if (m.id) {
@@ -418,7 +418,7 @@ FriDB.COLUMNS = {
     'places','inscrits','surveillants','cout','cout_type','cout_facture','materiel','tenue',
     'statut','annee','categorie','sous_categorie','responsable_id','responsable_nom','responsable_tel','t_public','t_parent','t_meteo','t_service','notes','image'],
   membres: ['id','prenom','nom','role','statut','email','tel','commune',
-    'date_entree','fin_engagement','notes'],
+    'date_entree','fin_engagement','notes','suppleant_role'],
   enfants: ['id','prenom','nom','ddn','age','commune','pp','pn','pe','pt',
     'notes','parts','statut','ban_motif','photo_accord','urg_nom','urg_tel','urg_autres'],
   inscriptions: ['id','enfant_id','activite_id','statut','pref','notes','presence'],
@@ -472,6 +472,7 @@ FriDB.toDb = function(obj) {
   if ('dateLimite' in mapped) { mapped.date_limite = mapped.dateLimite; delete mapped.dateLimite; }
   if ('dateEntree' in mapped) { mapped.date_entree = mapped.dateEntree; delete mapped.dateEntree; }
   if ('finEngagement' in mapped) { mapped.fin_engagement = mapped.finEngagement; delete mapped.finEngagement; }
+  if ('suppleantRole' in mapped) { mapped.suppleant_role = mapped.suppleantRole; delete mapped.suppleantRole; }
   if ('activiteId' in mapped) { mapped.activite_id = mapped.activiteId; delete mapped.activiteId; }
   if ('activite' in mapped && !('activite_id' in mapped)) { mapped.activite_id = mapped.activite; delete mapped.activite; }
   if ('enfantId' in mapped) { mapped.enfant_id = mapped.enfantId; delete mapped.enfantId; }
@@ -526,6 +527,7 @@ FriDB.fromDb = function(obj) {
   if ('ban_motif' in mapped) { mapped.banMotif = mapped.ban_motif; delete mapped.ban_motif; }
   if ('date_entree' in mapped) { mapped.dateEntree = mapped.date_entree; delete mapped.date_entree; }
   if ('fin_engagement' in mapped) { mapped.finEngagement = mapped.fin_engagement; delete mapped.fin_engagement; }
+  if ('suppleant_role' in mapped) { mapped.suppleantRole = mapped.suppleant_role; delete mapped.suppleant_role; }
   if ('activite_id' in mapped) { mapped.activiteId = mapped.activite_id; delete mapped.activite_id; }
   if ('enfant_id' in mapped) { mapped.enfantId = mapped.enfant_id; delete mapped.enfant_id; }
   if ('sondage_id' in mapped) { mapped.sondageId = mapped.sondage_id; delete mapped.sondage_id; }
