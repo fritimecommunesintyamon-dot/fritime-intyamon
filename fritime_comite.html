@@ -823,6 +823,7 @@ function saveEdit(){
       if(cpt) await _majCompte(cpt.id,{role:upd.role});
     }catch(e){ console.warn('Rôle du compte non mis à jour:',e); }
     closeEdit();render();
+    if(window.FTBadges)FTBadges.refresh();
     if(upd.role && upd.role !== ancienRole) await assignerTachesModeles(upd, upd.role);
   })();
 }
@@ -999,6 +1000,7 @@ async function synchroFichesMembres(){
   }finally{_synchroEnCours=false;}
 }
 function renderPendingAccounts(){
+  if(window.FTBadges)setTimeout(FTBadges.refresh,400);
   var section=document.getElementById("pending-section");
   var list=document.getElementById("pending-list");
   var count=document.getElementById("pending-count");

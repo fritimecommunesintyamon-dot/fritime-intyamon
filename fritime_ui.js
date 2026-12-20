@@ -266,3 +266,63 @@
     if(m)setTimeout(function(){guider(+m[1]);},700);
   });
 })();
+
+/* ===== Pastilles de notification dans le menu : ce qui attend une action ===== */
+(function(){
+  var STYLE='.ft-pastille{display:inline-block;margin-left:7px;min-width:18px;padding:1px 6px;border-radius:20px;background:#d93025;color:#fff;font-size:10px;font-weight:700;line-height:15px;text-align:center;vertical-align:middle}';
+  var timer=null;
+  function esc(x){return encodeURIComponent(x);}
+  function mettre(page,n,titre){
+    document.querySelectorAll('.ft-nav-item[data-page="'+page+'"]').forEach(function(el){
+      var p=el.querySelector('.ft-pastille');
+      if(!n){ if(p)p.remove(); return; }
+      if(!p){ p=document.createElement('span'); p.className='ft-pastille'; el.appendChild(p); }
+      p.textContent=n>99?'99+':String(n);
+      p.title=titre||'';
+    });
+  }
+  async function compter(table,filtre){
+    var r=await FriDB.query(table,'GET',null,filtre);
+    return Array.isArray(r)?r:[];
+  }
+  async function rafraichir(){
+    try{
+      if(typeof FriDB==='undefined'||typeof FriAuth==='undefined')return;
+      var u=FriAuth.getUser&&FriAuth.getUser();
+      if(!u)return;
+      var chefs=u.droits==='president';
+      // Tâches : mes tâches pas encore terminées
+      try{
+        var t=await compter('taches','?assignee=eq.'+esc(u.nom)+'&statut=not.in.(terminee,archivee,done)&select=id');
+        mettre('taches',t.length,t.length+' tâche(s) à faire pour toi');
+      }catch(e){}
+      if(!chefs){ mettre('comite',0); mettre('modifications',0); return; }
+      // Comité : demandes d'accès à valider + membres dont le rôle reste à définir
+      try{
+        var c=await compter('comptes','?select=id,actif,statut');
+        var att=c.filter(function(x){return x.actif!==true&&x.statut!=='retire';}).length;
+        var m=await compter('membres','?role=eq.'+esc('À définir')+'&select=id');
+        var tot=att+m.length;
+        var det=[]; if(att)det.push(att+' demande(s) d\'accès à valider'); if(m.length)det.push(m.length+' rôle(s) à définir');
+        mettre('comite',tot,det.join(' · '));
+      }catch(e){}
+      // Demandes de modification à traiter
+      try{
+        var d=await compter('demandes','?statut=eq.en-attente&select=id');
+        mettre('modifications',d.length,d.length+' demande(s) à traiter');
+      }catch(e){}
+    }catch(e){}
+  }
+  function demarrer(){
+    if(!document.querySelector('.ft-nav-item[data-page]'))return;
+    var st=document.createElement('style');st.textContent=STYLE;document.head.appendChild(st);
+    var essais=0;
+    (function attendre(){
+      if(typeof FriDB!=='undefined'&&typeof FriAuth!=='undefined'&&FriAuth.getUser&&FriAuth.getUser()){rafraichir();timer=setInterval(rafraichir,120000);}
+      else if(essais++<40)setTimeout(attendre,250);
+    })();
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)rafraichir();});
+  }
+  window.FTBadges={refresh:rafraichir};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else demarrer();
+})();
