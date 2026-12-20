@@ -302,7 +302,7 @@ function doLogout(){
   </div>
   <div id="help-taches" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x2705; Module T&acirc;ches &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x2795; <strong>Cr&eacute;er</strong> : <em>+ Nouvelle t&acirc;che</em> &rarr; titre, &eacute;ch&eacute;ance, assignation.</div><div style="padding:2px 0">&#x2705; <strong>Avancement</strong> : cliquez sur une t&acirc;che pour changer son statut (&agrave; faire / en cours / termin&eacute;).</div><div style="padding:2px 0">&#x1F4CB; <strong>Mod&egrave;les par r&ocirc;le</strong> : listes types selon la fonction. Dupliquez pour chaque nouvelle activit&eacute;.</div><div style="padding:2px 0">&#x1F464; <strong>Assignation</strong> : une t&acirc;che assign&eacute;e appara&icirc;t dans la liste du membre concern&eacute;.</div><div style="padding:2px 0">&#x1F50D; <strong>Filtrer</strong> : filtres par statut ou par membre.</div></div></div>
   <div id="tab-action-taches"><div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-taches')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openCreate()">+ Nouvelle tâche</button></div></div>
-  <div id="tab-action-modeles" style="display:none"><div style="display:flex;gap:.5rem"><button class="btn btn-outline" onclick="imprimerModeles()">🖨 Imprimer</button><button class="btn btn-outline" onclick="ouvrirRole()">+ Nouveau rôle</button><button class="btn btn-primary" onclick="openCreateModele()">+ Nouvelle mission</button></div></div>
+  <div id="tab-action-modeles" style="display:none"><div style="display:flex;gap:.5rem"><button class="btn btn-outline" id="btn-dispo" onclick="basculerDispo()" title="Verrouillé : impossible de déplacer les missions par erreur">🔒 Modifier la disposition</button><button class="btn btn-outline" onclick="imprimerModeles()">🖨 Imprimer</button><button class="btn btn-outline" onclick="ouvrirRole()">+ Nouveau rôle</button><button class="btn btn-primary" onclick="openCreateModele()">+ Nouvelle mission</button></div></div>
 </div>
 
 <!-- TAB: TÂCHES -->
@@ -344,8 +344,8 @@ function doLogout(){
 <div id="tab-modeles" style="display:none">
   <div class="ft-intro"><span class="ico">📋</span><div><strong>Ici tu définis ce que fait chaque rôle du comité.</strong> (président, trésorier, secrétaire, etc.)
     <ul><li>Quand tu donnes un rôle à un membre, ses missions lui sont <strong>créées automatiquement</strong> dans « Les tâches à faire ».</li>
-    <li>Tu peux ajouter une mission, la modifier, ou la <strong>glisser avec la souris</strong> vers une autre catégorie.</li>
-    <li>Les boutons ▲ ▼ changent l'ordre d'une mission. Le bouton « 🖨 Imprimer » donne une feuille par rôle.</li></ul></div></div>
+    <li>Tu peux ajouter une mission ou la modifier. Pour <strong>changer l'ordre ou la catégorie</strong> (glisser avec la souris, boutons ▲ ▼, position), clique d'abord sur <strong>🔒 Modifier la disposition</strong>, puis sur « Terminer la modification » quand tu as fini.</li>
+    <li>Le bouton « 🖨 Imprimer » donne une feuille par rôle.</li></ul></div></div>
 
   <div id="modeles-container"></div>
 </div><!-- /tab-modeles -->
@@ -1014,25 +1014,35 @@ function aplatirRole(role){
   return out;
 }
 
+var dispoOuverte=false;
+function basculerDispo(){
+  dispoOuverte=!dispoOuverte;
+  var b=document.getElementById('btn-dispo');
+  if(b){
+    b.textContent=dispoOuverte?'🔓 Terminer la modification':'🔒 Modifier la disposition';
+    b.style.background=dispoOuverte?'#d97706':'';b.style.color=dispoOuverte?'#fff':'';b.style.borderColor=dispoOuverte?'#d97706':'';
+  }
+  renderModeles();
+}
 function htmlMission(m, idx, total){
   var suppNom = nomSuppleant(m.suppleant_id);
   var suppHtml = suppNom
     ? '<span style="font-size:11px;color:#0c447c;margin-left:6px;background:#e6f1fb;padding:1px 7px;border-radius:20px">↪ '+escHtml(suppNom)+'</span>'
     : '';
-  return '<div class="modele-row" draggable="true" data-mid="'+m.id+'" '+
+  return '<div class="modele-row" '+(dispoOuverte?'draggable="true" ':'')+'data-mid="'+m.id+'" '+
     'ondragstart="dragDebut(event,'+m.id+')" ondragend="dragFin()" '+
     'ondragover="dragSurLigne(event,'+m.id+')" ondragleave="dragQuitte(event)" ondrop="dragDepotLigne(event,'+m.id+')">'+
-    '<div class="drag-grip" title="Glisser pour déplacer">⋮⋮</div>'+
+    (dispoOuverte?'<div class="drag-grip" title="Glisser pour déplacer">⋮⋮</div>':'')+
     '<div class="modele-text">'+
       '<div class="modele-titre">'+escHtml(m.titre)+suppHtml+'</div>'+
       (m.description ? '<div class="modele-desc">'+escHtml(m.description)+'</div>' : '')+
     '</div>'+
     '<div class="modele-actions">'+
-      '<button class="btn btn-sm" onclick="placerModele('+m.id+','+idx+')" title="Monter" '+(idx===0?'disabled style="opacity:.3"':'')+'>▲</button>'+
+      (dispoOuverte?(      '<button class="btn btn-sm" onclick="placerModele('+m.id+','+idx+')" title="Monter" '+(idx===0?'disabled style="opacity:.3"':'')+'>▲</button>'+
       '<button class="btn btn-sm" onclick="placerModele('+m.id+','+(idx+2)+')" title="Descendre" '+(idx>=total-1?'disabled style="opacity:.3"':'')+'>▼</button>'+
       '<input type="number" min="1" max="'+total+'" value="'+(idx+1)+'" title="Position (1 = en premier)" '+
         'onchange="placerModele('+m.id+',this.value)" onkeydown="if(event.key===\'Enter\')this.blur()" '+
-        'style="width:48px;padding:4px 6px;border:1px solid #ccc;border-radius:6px;font-size:13px;text-align:center">'+
+        'style="width:48px;padding:4px 6px;border:1px solid #ccc;border-radius:6px;font-size:13px;text-align:center">'):'')+
       '<button class="btn btn-sm" onclick="openEditModele('+m.id+')" title="Modifier">✏️</button>'+
     '</div>'+
   '</div>';
@@ -1058,8 +1068,8 @@ function renderModeles(){
           entete = '<div class="cat-header" style="background:'+cf+'33;border-left-color:'+cf+';border-bottom-color:'+cf+'55" ondragover="dragSurEntete(event,'+ri+')" ondragleave="dragQuitte(event)" ondrop="dragDepotEntete(event,'+ri+','+g.ci+')"><div>📂 '+escHtml(g.cat)+' <span class="role-count">'+g.items.length+'</span></div>'+
             '<div style="display:flex;gap:4px">'+
               '<button class="btn btn-sm" onclick="openCreateModeleR('+ri+','+g.ci+')" title="Ajouter une mission dans cette catégorie">+ Ajouter</button>'+
-              (g.ci>0 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',-1)" title="Monter la catégorie">▲</button>' : '')+
-              (g.ci<cats.length-1 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',1)" title="Descendre la catégorie">▼</button>' : '')+
+              (dispoOuverte&&g.ci>0 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',-1)" title="Monter la catégorie">▲</button>' : '')+
+              (dispoOuverte&&g.ci<cats.length-1 ? '<button class="btn btn-sm" onclick="deplacerCategorie('+ri+','+g.ci+',1)" title="Descendre la catégorie">▼</button>' : '')+
               '<button class="btn btn-sm" onclick="renommerCategorie('+ri+','+g.ci+')" title="Renommer la catégorie">✏️</button>'+
               '<button class="btn btn-sm" onclick="supprimerCategorie('+ri+','+g.ci+')" title="Supprimer la catégorie" style="color:#c0392b">🗑</button>'+
             '</div></div>';
