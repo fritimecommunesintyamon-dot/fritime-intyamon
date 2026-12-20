@@ -2644,8 +2644,13 @@ async function campConfirmEnvoi(){
     if(campaign.statut==='envoye'){alert('Ce calendrier a déjà été envoyé à l\'école. Utilise le bouton 🧪 Tester pour vérifier le mail.');return;}
     if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'envoi du calendrier d\'inscriptions',{type:'email-groupe',element:'Envoi du calendrier d\'inscriptions à l\'école'})))return;
   }
-    var incompE=manquantsListe(campaign.activites||[]);
-  if(incompE.length){alert('⛔ Envoi impossible : des activités du calendrier ont des informations manquantes.\n\n'+incompE.join('\n')+'\n\nCompète-les dans le module Activités avant d\'envoyer.');return;}
+  var pbCal=[];
+  if(!campaign.deadline)pbCal.push("• La date limite d'inscription du calendrier n'est pas définie");
+  if(!campaign.periode)pbCal.push('• La période du calendrier est vide');
+  if(!(campaign.activites||[]).length)pbCal.push('• Aucune activité dans le calendrier');
+  if(pbCal.length){alert((campEnvoiTest?'⛔ Test impossible : le calendrier est incomplet (mêmes conditions que l\'envoi réel).':'⛔ Envoi impossible : le calendrier est incomplet.')+'\n\n'+pbCal.join('\n')+'\n\nClique sur « Modifier » pour compléter le calendrier.');return;}
+  var incompE=manquantsListe(campaign.activites||[],campaign.deadline);
+  if(incompE.length){alert('⛔ '+(campEnvoiTest?'Test':'Envoi')+' impossible : des activités du calendrier ont des informations manquantes.\n\n'+incompE.join('\n')+'\n\nCompète-les dans le module Activités avant d\'envoyer.');return;}
   var emailVal=document.getElementById('camp-envoi-email').value.trim();
   if(!emailVal){alert('Veuillez saisir l\'adresse email de l\'école.');return;}
     if(campEnvoiTest){try{localStorage.setItem('ft_camp_test_email',emailVal);}catch(e){}}
