@@ -155,6 +155,14 @@ const FriBrevo = {
     var partic = Number(activite.coutType != null ? activite.coutType : activite.cout_type);
     var cout = partic > 0 ? partic + ' CHF par enfant' : 'Gratuit';
     var tMeteo = !!(activite.tMeteo || activite.t_meteo);
+    var payMode = activite.paiementMode || activite.paiement_mode || '';
+    var payInfo = activite.paiementInfo || activite.paiement_info || '';
+    var payLim = activite.paiementLimite || activite.paiement_limite || '';
+    var payTxt = '';
+    if (partic > 0) {
+      payTxt = [payMode, payInfo].filter(Boolean).join(' : ');
+      if (payLim) payTxt += (payTxt ? ', ' : '') + 'à régler jusqu\'au ' + String(payLim).slice(0,10).split('-').reverse().join('.');
+    }
     var descr = activite.desc || activite.description || '';
     var prestataire = activite.prestContact || '';
     var responsableNom = activite.responsableNom || activite.responsable_nom || '';
@@ -238,6 +246,7 @@ const FriBrevo = {
       <tr><td style="padding:5px 0;width:30px">👕</td><td style="padding:5px 0"><strong>Tenue</strong></td><td style="padding:5px 0">${tenue}</td></tr>
       <tr><td style="padding:5px 0">🎒</td><td style="padding:5px 0"><strong>Matériel</strong></td><td style="padding:5px 0">${materiel}</td></tr>
       <tr><td style="padding:5px 0">💰</td><td style="padding:5px 0"><strong>Participation</strong></td><td style="padding:5px 0">${cout}</td></tr>
+      ${payTxt ? `<tr><td style="padding:5px 0">💳</td><td style="padding:5px 0"><strong>Paiement</strong></td><td style="padding:5px 0">${payTxt}</td></tr>` : ''}
     </table>
     ${descr ? `<p style="font-size:13px;color:#555;font-style:italic;margin:0 0 16px">${descr}</p>` : ''}
     ${tMeteo ? `<div style="background:#e6f1fb;border-radius:6px;padding:10px 12px;font-size:13px;color:#0c447c;margin-bottom:16px">🌧️ Cette activité peut être annulée en cas de mauvais temps. Vous serez prévenus au plus tôt.</div>` : ''}

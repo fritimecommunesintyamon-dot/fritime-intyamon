@@ -603,7 +603,16 @@ textarea{resize:vertical;min-height:80px}
         <div style="font-size:.8rem;margin-top:5px">Total : <strong id="frais-total">0.00</strong> CHF · dont Comité FriTime : <strong id="frais-comite">0.00</strong> CHF</div>
         <input type="hidden" id="f-cout">
       </div>
-      <div class="sec"><label>Participation enfants (CHF)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-cout-participant" placeholder="Saisis le montant (0 = gratuit)" oninput="this.value=this.value.replace(/[^0-9.,]/g,'')"></div>
+      <div class="sec"><label>Participation enfants (CHF)</label><input type="text" inputmode="decimal" autocomplete="off" id="f-cout-participant" placeholder="Saisis le montant (0 = gratuit)" oninput="this.value=this.value.replace(/[^0-9.,]/g,'');majPayBloc()"></div>
+      <div class="sec" id="f-pay-bloc" style="display:none;background:#f7f9fc;border:1px solid #dbe5f1;border-radius:10px;padding:10px 12px">
+        <label>💳 Paiement par les familles</label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+          <div><div style="font-size:12px;color:#666;margin-bottom:3px">Mode de paiement</div><select id="f-pay-mode"><option value="">À définir</option><option>Sur place, en espèces</option><option>TWINT</option><option>Virement bancaire</option><option>Sur facture</option><option>Autre (voir précisions)</option></select></div>
+          <div><div style="font-size:12px;color:#666;margin-bottom:3px">Date limite de paiement</div><input type="date" id="f-pay-limite"></div>
+        </div>
+        <div style="margin-top:8px"><div style="font-size:12px;color:#666;margin-bottom:3px">Précisions (facultatif)</div><input type="text" id="f-pay-info" placeholder="Ex : TWINT au 079 123 45 67, ou espèces à l'accueil"></div>
+        <div style="font-size:12px;color:#888;margin-top:4px">Ces informations sont affichées dans le formulaire d'inscription et dans le mail de confirmation.</div>
+      </div>
       <div class="sec"><label>Prestataire</label>
         <div style="display:flex;gap:6px;align-items:center">
           <select id="f-prest" style="flex:1"><option value="">Aucun</option></select>
@@ -915,6 +924,19 @@ function renderFilters(){
   document.getElementById('act-filters').innerHTML=vh+cats.map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
 }
 
+
+// ═══ Paiement par les familles (activités payantes) ═══
+function payActif(){var v=document.getElementById('f-cout-participant').value.trim().replace(',','.');return v!==''&&parseFloat(v)>0;}
+function majPayBloc(){var b=document.getElementById('f-pay-bloc');if(b)b.style.display=payActif()?'block':'none';}
+function payResume(a){
+  if(!a||!(Number(a.coutType)>0))return '';
+  var p=[];
+  if(a.paiementMode)p.push(a.paiementMode);
+  if(a.paiementInfo)p.push(a.paiementInfo);
+  var t=p.join(' : ');
+  if(a.paiementLimite)t+=(t?', ':'')+"à régler jusqu'au "+fd(String(a.paiementLimite).slice(0,10));
+  return t;
+}
 function limiteAct(a){
   // date limite : celle de l'activité si elle existe, sinon la plus tardive des calendriers qui la contiennent
   if(!a)return '';
@@ -1018,6 +1040,7 @@ function openCreate(editing){
       document.getElementById('f-places').value=a.places||'';
       renderFrais(fraisDe(a));
       document.getElementById('f-cout-participant').value=(a.coutType==null?'':a.coutType);
+      document.getElementById('f-pay-mode').value=a.paiementMode||'';document.getElementById('f-pay-info').value=a.paiementInfo||'';document.getElementById('f-pay-limite').value=a.paiementLimite?String(a.paiementLimite).slice(0,10):'';majPayBloc();
       document.getElementById('f-age-min').value=a.ageMin||'';
       document.getElementById('f-age-max').value=a.ageMax||'';
       document.getElementById('f-notes').value=a.notes||'';
@@ -1054,6 +1077,7 @@ function openCreate(editing){
     document.getElementById('f-places').value='';
     renderFrais([]);
     document.getElementById('f-cout-participant').value='';
+    document.getElementById('f-pay-mode').value='';document.getElementById('f-pay-info').value='';document.getElementById('f-pay-limite').value='';majPayBloc();
     document.getElementById('f-age-min').value='';
     document.getElementById('f-age-max').value='';
     _publique=false;
@@ -1349,6 +1373,9 @@ async function saveActivite(){
     cout:document.getElementById('f-cout').value?parseFloat(document.getElementById('f-cout').value)||null:null,
     cout_facture:(function(){var l=lireFrais();if(!l.length)return 'comite';var p=l.map(function(f){return f.par;}).filter(function(v,i,r){return r.indexOf(v)===i;});return p.length>1?'mixte':p[0];})(),
     cout_type:(function(){var v=document.getElementById('f-cout-participant').value.trim().replace(',','.');if(v==='')return null;var n=parseFloat(v);return isNaN(n)?null:n;})(),
+    paiement_mode:payActif()?(document.getElementById('f-pay-mode').value||null):null,
+    paiement_info:payActif()?(document.getElementById('f-pay-info').value.trim()||null):null,
+    paiement_limite:payActif()?(document.getElementById('f-pay-limite').value||null):null,
     responsable_nom:document.getElementById('f-resp').value.trim()||null,
     responsable_tel:document.getElementById('f-resp-tel').value.trim()||null,
     description:document.getElementById('f-desc').value.trim()||null,
@@ -2099,6 +2126,15 @@ async function saveChecklistTemplate(){
   }
 }
 
+
+// Case « paiements des familles » ajoutée automatiquement au groupe « Le jour J » des activités payantes
+function ckPaiementItem(id,g,saved,onchange,pfx){pfx=pfx||'';
+  if(!g||!/jour\s*j/i.test(g.group)||/avant/i.test(g.group))return '';
+  var a=activites.find(function(x){return String(x.id)===String(id);});
+  if(!a||!(Number(a.coutType)>0))return '';
+  var cid='ck-'+id+'-paiements',det=payResume(a);
+  return '<div class="checklist-item"><input type="checkbox" id="'+pfx+cid+'" '+(saved[cid]?'checked':'')+' onchange="'+onchange+'"><label for="'+pfx+cid+'">Confirmer que les paiements des familles sont effectués ('+a.coutType+' CHF par enfant'+(det?' · '+esc(det):'')+')</label></div>';
+}
 function openChecklist(id){
   var a=activites.find(x=>x.id===id);
   document.getElementById('mChecklistTitle').textContent='Checklist pour préparation de l\'activité – '+(a?a.nom:'');
@@ -2111,6 +2147,7 @@ function openChecklist(id){
       var chk=saved[cid]?'checked':'';
       html+=`<div class="checklist-item"><input type="checkbox" id="${cid}" ${chk} onchange="saveChecklist(${id})"><label for="${cid}">${item}</label></div>`;
     });
+    html+=ckPaiementItem(id,g,saved,'saveChecklist('+id+')');
     html+='</div>';
   });
   document.getElementById('mChecklistBody').innerHTML=html;
@@ -2238,6 +2275,7 @@ function openPlanDetail(id){
       var chk=pSaved[ckid]?'checked':'';
       html+=`<div class="checklist-item"><input type="checkbox" id="${cid}" `+chk+` onchange="savePlanChecklist(${id},this,'`+`ck-${id}-${g.group.replace(/\s/g,'')}-${i}'` +`)"><label for="${cid}">${item}</label></div>`;
     });
+    html+=ckPaiementItem(id,g,pSaved,'savePlanChecklist('+id+',this,\'ck-'+id+'-paiements\')','p');
     html+='</div>';
   });
   html+=`</div>
@@ -2804,7 +2842,7 @@ async function prestHtml(){
     h+='<div style="'+H+'">Ce que les familles reçoivent</div><div style="font-size:12px;color:#0c447c;font-style:italic;margin-bottom:6px">Informations indiquées aux parents dans le mail de confirmation.</div>'+rows([
       ['👕 Tenue',esc(a.tenue||'Aucune tenue particulière requise')],
       ['🎒 Matériel',esc(a.materiel||'Rien à apporter')],
-      ['💰 Participation',partic>0?partic+' CHF par enfant':'Gratuit'],
+      ['💰 Participation',partic>0?partic+' CHF par enfant'+(payResume(a)?' ('+esc(payResume(a))+')':''):'Gratuit'],
       arr?['⏰ Arrivée','Les familles doivent se présenter à '+arr+', soit 10 minutes avant le début.']:null,
       a.tMeteo?['🌧️ Météo','Activité annulable en cas de mauvais temps ; les familles en sont informées.']:null
     ]);

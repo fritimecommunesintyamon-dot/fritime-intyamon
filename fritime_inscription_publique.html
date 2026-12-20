@@ -356,6 +356,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 var ACTS = [];
 var CAMP_ID = null;
 var CAMP_DEADLINE = '';
+function payTexte(a){var p=[];if(a.payMode)p.push(a.payMode);if(a.payInfo)p.push(a.payInfo);var t=p.join(' : ');if(a.payLimite)t+=(t?', ':'')+'à régler jusqu\'au '+fd(a.payLimite);return t;}
 function estEchu(a){
   if(!a||!a.deadline)return false;
   var t=new Date();var auj=t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2);
@@ -640,6 +641,7 @@ function renderActs(){
       +'<span class="badge-hl bh-age">👥 '+a.ageMin+'–'+a.ageMax+' ans</span>'
       +(a.deadline?'<span class="badge-hl bh-deadline">⏰ Date limite : '+fd(a.deadline)+'</span>':'')
       +(a.coutParticipant===0?'<span class="badge-hl bh-gratuit">🆓 Gratuit</span>':'<span class="badge-hl bh-payant">💰 '+a.coutParticipant+' CHF / enfant</span>')
+      +(a.coutParticipant>0&&a.payLimite?'<span class="badge-hl bh-deadline">💳 Paiement avant le '+fd(a.payLimite)+'</span>':'')
       +(a.tMeteo&&a.statut!=='annule'?'<span class="badge-hl" style="background:#e6f1fb;color:#0c447c">🌧️ Peut être annulée si mauvais temps</span>':'')
       +(a.tMeteo&&a.statut==='annule'?'<span class="badge-hl" style="background:#fcebeb;color:#791f1f">⛔ Annulée – mauvais temps</span>':'')
       +'</div>'
@@ -651,6 +653,7 @@ function renderActs(){
       +'<div class="act-info-line"><span>📅</span><span class="act-info-lbl">Date</span><span class="act-info-val">'+fd(a.date)+'</span></div>'
       +'<div class="act-info-line"><span>🕐</span><span class="act-info-lbl">Horaire</span><span class="act-info-val">'+a.deb+' – '+a.fin+'</span></div>'
       +'<div class="act-info-line"><span>📍</span><span class="act-info-lbl">Lieu</span><span class="act-info-val">'+a.lieu+'</span></div>'
+      +(a.coutParticipant>0&&payTexte(a)?'<div class="act-info-line"><span>💳</span><span class="act-info-lbl">Paiement</span><span class="act-info-val">'+payTexte(a)+'</span></div>':'')
       +(a.prest?'<div class="act-info-line"><span>👤</span><span class="act-info-lbl">Prestataire</span><span class="act-info-val">'+a.prest+'</span></div>':'')
       +(a.materiel?'<div class="act-info-line mat"><span>🎒</span><span class="act-info-lbl">Matériel</span><span class="act-info-val">'+a.materiel+'</span></div>':'')
       +(a.tenue?'<div class="act-info-line ten"><span>👕</span><span class="act-info-lbl">Tenue</span><span class="act-info-val">'+a.tenue+'</span></div>':'')
@@ -914,7 +917,7 @@ function submitForm(){
           rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">📅 Date</td><td style="padding:4px 0;font-size:13px">'+fmtDate(a.date)+(a.deb?' de '+a.deb+' à '+a.fin:'')+'</td></tr>';
           rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">📍 Lieu</td><td style="padding:4px 0;font-size:13px">'+(a.lieu||'—')+'</td></tr>';
           if(a.prest)rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">👤 Prestataire</td><td style="padding:4px 0;font-size:13px">'+a.prest+'</td></tr>';
-          if(a.coutParticipant>0)rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">💰 Participation</td><td style="padding:4px 0;font-size:13px">'+a.coutParticipant+' CHF par enfant</td></tr>';
+          if(a.coutParticipant>0)rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">💰 Participation</td><td style="padding:4px 0;font-size:13px">'+a.coutParticipant+' CHF par enfant</td></tr>'+(payTexte(a)?'<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">💳 Paiement</td><td style="padding:4px 0;font-size:13px">'+payTexte(a)+'</td></tr>':'');
           else rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">💰 Participation</td><td style="padding:4px 0;font-size:13px">Gratuite</td></tr>';
           if(a.tenue)rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">👕 Tenue</td><td style="padding:4px 0;font-size:13px">'+a.tenue+'</td></tr>';
           if(a.materiel)rows+='<tr><td style="padding:4px 8px 4px 0;color:#666;font-size:12px;white-space:nowrap">🎒 Matériel</td><td style="padding:4px 0;font-size:13px">'+a.materiel+'</td></tr>';
@@ -1004,7 +1007,7 @@ async function loadActivitesFromSupabase(){
       ACTS=data.map(function(a){
         return{id:a.id,nom:a.nom,date:a.date,deb:a.heure_debut||'',fin:a.heure_fin||'',
           deadline:(CAMP_DEADLINE||a.date_limite||''),lieu:a.lieu||'',desc:a.description||'',
-          cout:a.cout||0,coutParticipant:a.cout_type||0,places:a.places||0,
+          cout:a.cout||0,coutParticipant:a.cout_type||0,payMode:a.paiement_mode||'',payInfo:a.paiement_info||'',payLimite:a.paiement_limite||'',places:a.places||0,
           ageMin:a.age_min||null,ageMax:a.age_max||null,statut:a.statut||'ouvert',
           tenue:a.tenue||'',materiel:a.materiel||'',tMeteo:a.t_meteo||false,prest:a.prestataire||''};
       });
