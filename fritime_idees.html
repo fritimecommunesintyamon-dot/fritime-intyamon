@@ -395,7 +395,8 @@ function doLogout(){
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Source de l'idée</label><input class="fi" id="f-source" placeholder="Ex: Membre du comité, parent, internet..." /></div>
-    <div class="fg"><label class="fl">Prestataire suggéré</label><input class="fi" id="f-prest" list="dl-prest" placeholder="Choisis dans la liste ou écris un nom" autocomplete="off" /><datalist id="dl-prest"></datalist></div>
+    <div class="fg"><label class="fl">Prestataire suggéré</label><select class="fi" id="f-prest-sel" onchange="majPrestAutre()"><option value="">Aucun</option></select>
+      <input class="fi" id="f-prest" placeholder="Nom du prestataire (saisie manuelle)" autocomplete="off" style="display:none;margin-top:6px" /></div>
     <div class="fg"><label class="fl">Statut</label>
       <select class="fi" id="f-statut">
         <option value="idee">Idée</option>
@@ -722,7 +723,7 @@ function openCreate(){
   editId=null;
   document.getElementById("create-title").textContent="Nouvelle idée";
   document.getElementById("f-del-btn").style.display="none";
-  ["f-titre","f-souscat","f-source","f-prest","f-notes"].forEach(id=>document.getElementById(id).value="");
+  ["f-titre","f-souscat","f-source","f-prest","f-notes"].forEach(id=>document.getElementById(id).value="");prestFixer("");
   ["f-agemin","f-agemax","f-cout"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("f-desc").value="";
   document.getElementById("f-statut").value="idee";
@@ -746,7 +747,7 @@ function openEdit(id){
   document.getElementById("f-agemax").value=i.ageMax||"";
   document.getElementById("f-cout").value=i.cout||"";
   document.getElementById("f-source").value=i.source||"";
-  document.getElementById("f-prest").value=i.prestataire_suggere||i.prestataireSuggere||"";
+  prestFixer(i.prestataire_suggere||i.prestataireSuggere||"");
   document.getElementById("f-statut").value=i.statut;
   document.getElementById("f-utilise").checked=i.utilise||false;
   document.getElementById("f-notes").value=i.notes||"";
@@ -771,7 +772,7 @@ async function saveIdee(){
     ageMax:parseInt(document.getElementById('f-agemax').value)||null,
     coutEstime:parseFloat(document.getElementById('f-cout').value)||null,
     source:document.getElementById('f-source').value.trim(),
-    prestataireSuggere:document.getElementById('f-prest').value.trim(),
+    prestataireSuggere:prestChoix(),
     statut:document.getElementById('f-statut').value,
     notes:document.getElementById('f-notes').value.trim(),
     votes:[],
@@ -977,11 +978,21 @@ async function loadPrestSuggDB(){
   }catch(e){console.warn('prestataires_suggeres:',e);prestSugg=[];var g=document.getElementById('grid-prest');if(g)g.setAttribute('data-erreur','1');}
   renderPrest();remplirListesPrest();
 }
+var PREST_NOMS=[];
+function majPrestAutre(){var sel=document.getElementById('f-prest-sel'),inp=document.getElementById('f-prest');if(!sel||!inp)return;inp.style.display=sel.value==='__autre__'?'block':'none';if(sel.value==='__autre__')inp.focus();}
+function prestChoix(){var sel=document.getElementById('f-prest-sel'),inp=document.getElementById('f-prest');if(!sel)return '';return sel.value==='__autre__'?(inp?inp.value.trim():''):sel.value;}
+function prestFixer(v){var sel=document.getElementById('f-prest-sel'),inp=document.getElementById('f-prest');if(!sel)return;v=(v||'').trim();
+  if(!v){sel.value='';inp.value='';}
+  else if(PREST_NOMS.indexOf(v)>=0){sel.value=v;inp.value='';}
+  else{sel.value='__autre__';inp.value=v;}
+  majPrestAutre();}
 async function remplirListesPrest(){
   var noms=[];
   try{var off=await FriDB.getPrestataires();(off||[]).forEach(function(x){if(x.nom&&noms.indexOf(x.nom)<0)noms.push(x.nom);});}catch(e){}
   prestSugg.forEach(function(x){if(x.nom&&noms.indexOf(x.nom)<0)noms.push(x.nom);});
-  var dl=document.getElementById('dl-prest');if(dl)dl.innerHTML=noms.sort().map(function(n){return '<option value="'+n.replace(/"/g,'&quot;')+'">';}).join('');
+  PREST_NOMS=noms.sort();
+  var sel=document.getElementById('f-prest-sel');
+  if(sel){var cur=prestChoix();sel.innerHTML='<option value="">Aucun</option>'+PREST_NOMS.map(function(n){return '<option value="'+n.replace(/"/g,'&quot;')+'">'+n.replace(/</g,'&lt;')+'</option>';}).join('')+'<option value="__autre__">Autre (saisir manuellement)…</option>';prestFixer(cur);}
   try{var m=await FriDB.getMembres();var sel=document.getElementById('ps-suggesteur');
     if(sel&&m&&m.length){var cur=sel.value;sel.innerHTML='<option value="">— Membre —</option>'+m.map(function(x){var n=((x.prenom||'')+' '+(x.nom||'')).trim();return '<option>'+n+'</option>';}).join('');sel.value=cur;}}catch(e){}
 }
