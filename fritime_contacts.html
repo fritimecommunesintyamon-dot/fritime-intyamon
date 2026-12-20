@@ -511,7 +511,7 @@ function getAllContacts(){
   // Contacts manuels (école + autres)
   dbContacts.forEach(function(c){
     all.push({
-      _type: c.role === 'ecole' ? 'ecole' : (c.organisation && c.organisation.toLowerCase().indexOf('école')>=0 ? 'ecole' : 'autre'),
+      _type: c.categorie === 'ecole' ? 'ecole' : c.categorie === 'autre' ? 'autre' : (c.role === 'ecole' ? 'ecole' : (c.organisation && (c.organisation.toLowerCase().indexOf('école')>=0 || c.organisation.toLowerCase().indexOf('ecole')>=0) ? 'ecole' : 'autre')),
       _id: 'contact_'+c.id,
       _sourceId: c.id,
       _manual: true,
@@ -613,7 +613,7 @@ function openEditContact(id){
   document.getElementById('cOrg').value = c.organisation||'';
   // Detect category from organisation name or role
   var isEcole = (c.organisation||'').toLowerCase().indexOf('école')>=0 || (c.organisation||'').toLowerCase().indexOf('ecole')>=0;
-  document.getElementById('cCat').value = isEcole ? 'ecole' : 'autre';
+  document.getElementById('cCat').value = c.categorie || (isEcole ? 'ecole' : 'autre');
   document.getElementById('cEmail').value = c.email||'';
   document.getElementById('cTel').value = c.tel||'';
   document.getElementById('cNotes').value = c.notes||'';
@@ -641,7 +641,8 @@ function saveContact(){
     organisation: document.getElementById('cOrg').value.trim()||null,
     email: document.getElementById('cEmail').value.trim()||null,
     tel: document.getElementById('cTel').value.trim()||null,
-    notes: document.getElementById('cNotes').value.trim()||null
+    notes: document.getElementById('cNotes').value.trim()||null,
+    categorie: document.getElementById('cCat').value
   };
   if(editContactId && !confirm('Enregistrer les modifications de ce contact ?\n\nLes anciennes informations seront remplacées.')) return;
   if(editContactId) obj.id = editContactId;
@@ -649,6 +650,18 @@ function saveContact(){
     closeModal('mContact');
     loadData();
   }).catch(function(e){
+    if(obj.categorie){
+      // La colonne « categorie » n'existe peut-être pas encore : on enregistre quand même le contact
+      var o2=Object.assign({},obj);delete o2.categorie;
+      return FriDB.saveContact(o2).then(function(){
+        closeModal('mContact');loadData();
+        alert("Contact enregistré, mais sa catégorie n'a pas pu être mémorisée (commande SQL à lancer dans Supabase).");
+      }).catch(function(e2){
+        var errEl = document.getElementById('mContactErr');
+        errEl.textContent = 'Erreur : '+e2.message;
+        errEl.style.display = 'block';
+      });
+    }
     var errEl = document.getElementById('mContactErr');
     errEl.textContent = 'Erreur : '+e.message;
     errEl.style.display = 'block';

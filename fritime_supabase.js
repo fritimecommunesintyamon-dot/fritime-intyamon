@@ -368,7 +368,7 @@ const FriDB = {
     return await this.query('contacts', 'GET', null, '?order=nom');
   },
   async saveContact(c) {
-    var allowed = ['nom','prenom','role','organisation','email','tel','notes'];
+    var allowed = ['nom','prenom','role','organisation','email','tel','notes','categorie'];
     var clean = {};
     allowed.forEach(function(k){ if(k in c && c[k] !== undefined && (c[k] !== null || c.id)) clean[k] = c[k]; }); // en modification, null efface le champ
     if (c.id) {
@@ -437,7 +437,7 @@ FriDB.COLUMNS = {
   reponses_sondage: ['id','sondage_id','nom','email','note','refaire','comment'],
   campagnes: ['id','titre','type','duree','periode','deadline','message','activites','statut','date_envoi'],
   comptes: ['id','prenom','nom','email','role','actif','statut','pwd_hash','created_at'],
-  contacts: ['id','nom','prenom','role','organisation','email','tel','notes'],
+  contacts: ['id','nom','prenom','role','organisation','email','tel','notes','categorie'],
   parametres: ['id','cle','valeur','updated_at'],
 };
 
