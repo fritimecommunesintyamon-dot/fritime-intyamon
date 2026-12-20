@@ -86,6 +86,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .cc-tag.prestataire{background:#e3f2fd;color:#1565c0}
 .cc-tag.membre{background:#e8f5e9;color:#2e7d32}
 .cc-tag.ecole{background:#fff3e0;color:#e65100}
+.cc-tag.commune{background:#e0f2f1;color:#00695c}
 .cc-tag.autre{background:#f3e5f5;color:#6a1b9a}
 .cc-tag.contact{background:#fce4ec;color:#880e4f}
 /* ── section titre ── */
@@ -219,6 +220,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <button class="filter-tab active" data-filter="tous" onclick="setFilter('tous',this)">👥 Tous</button>
       <button class="filter-tab" data-filter="membre" onclick="setFilter('membre',this)">🏛️ Comité</button>
       <button class="filter-tab" data-filter="prestataire" onclick="setFilter('prestataire',this)">🤝 Prestataires</button>
+      <button class="filter-tab" data-filter="commune" onclick="setFilter('commune',this)">🏘️ Communes</button>
       <button class="filter-tab" data-filter="ecole" onclick="setFilter('ecole',this)">🏫 École</button>
       <button class="filter-tab" data-filter="autre" onclick="setFilter('autre',this)">📇 Autres</button>
     </div>
@@ -259,6 +261,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
       <div class="form-row">
         <label>Catégorie</label>
         <select id="cCat">
+          <option value="membre">Comité</option>
+          <option value="commune">Commune</option>
           <option value="ecole">École</option>
           <option value="autre">Autre</option>
         </select>
@@ -511,7 +515,7 @@ function getAllContacts(){
   // Contacts manuels (école + autres)
   dbContacts.forEach(function(c){
     all.push({
-      _type: c.categorie === 'ecole' ? 'ecole' : c.categorie === 'autre' ? 'autre' : (c.role === 'ecole' ? 'ecole' : (c.organisation && (c.organisation.toLowerCase().indexOf('école')>=0 || c.organisation.toLowerCase().indexOf('ecole')>=0) ? 'ecole' : 'autre')),
+      _type: ['ecole','autre','commune','membre'].indexOf(c.categorie)>=0 ? c.categorie : (c.role === 'ecole' ? 'ecole' : (c.organisation && (c.organisation.toLowerCase().indexOf('école')>=0 || c.organisation.toLowerCase().indexOf('ecole')>=0) ? 'ecole' : 'autre')),
       _id: 'contact_'+c.id,
       _sourceId: c.id,
       _manual: true,
@@ -555,7 +559,7 @@ function renderContacts(){
     var ini = initials(c.prenom, c.nom);
     var col = avatarColor((c.prenom||'')+c.nom);
     var fullName = [c.prenom, c.nom].filter(Boolean).join(' ');
-    var tagLabel = {membre:'Comité',prestataire:'Prestataire',ecole:'École',autre:'Autre'}[c._type]||'Contact';
+    var tagLabel = {membre:'Comité',prestataire:'Prestataire',commune:'Commune',ecole:'École',autre:'Autre'}[c._type]||'Contact';
     var emailLine = c.email ? '<div class="cc-line"><span class="cc-ico">✉️</span><a href="mailto:'+c.email+'">'+c.email+'</a></div>' : '';
     var telLine = c.tel ? '<div class="cc-line"><span class="cc-ico">📞</span><a href="tel:'+c.tel+'">'+c.tel+'</a></div>' : '';
     var editBtn = '';
