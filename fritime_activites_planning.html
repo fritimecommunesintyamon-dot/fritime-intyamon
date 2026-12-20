@@ -3326,10 +3326,10 @@ function campConstruire(id,pourMail){
   var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'+css+'</style></head><body>'
    +'<div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
    +'<div class="cover"><div class="brand">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.theme?'<div class="per" style="font-weight:700">Thème : '+esc(c.theme)+'</div>':'')+(c.periode?'<div class="per">'+esc(c.periode)+'</div>':'')+'</div>'
-   +'<div class="intro">Des activités extra-scolaires pour les enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
-   +(dl?'<div class="dl"><span>⏰</span><div><small>Pensez à vous inscrire à temps</small>Inscriptions jusqu\'au '+fd(dl)+'</div></div>':'')
+   +(pourMail?'':('<div class="intro">Des activités extra-scolaires pour les enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
+   +(dl?'<div class="dl"><span>⏰</span><div><small>Pensez à vous inscrire à temps</small>Inscriptions jusqu\'au '+fd(dl)+'</div></div>':'')))
    +'<div class="grid">'+cartes+'</div>'
-   +'<div class="ins"><div class="t"><b>Inscrire votre enfant</b><br>Scannez le code avec votre téléphone ou saisissez l\'adresse ci-dessous dans votre navigateur.<div class="u">'+esc(lien)+'</div></div>'
+   +(pourMail?'':('<div class="ins"><div class="t"><b>Inscrire votre enfant</b><br>Scannez le code avec votre téléphone ou saisissez l\'adresse ci-dessous dans votre navigateur.<div class="u">'+esc(lien)+'</div></div>'
    +'<img alt="" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=0&data='+encodeURIComponent(lien)+'" onerror="this.style.display=\'none\'"></div>'
    +'<div class="bs"><h2>Bon à savoir</h2><ul>'
    +'<li>La confirmation d\'inscription reçue par email ne garantit pas la participation de votre enfant.</li>'
@@ -3337,9 +3337,9 @@ function campConstruire(id,pourMail){
    +'<li>Si votre enfant est sélectionné, vous recevez une confirmation de participation par email avec toutes les informations.</li>'
    +'<li>Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.</li>'
    +'<li>En cas d\'empêchement, merci de prévenir au plus vite le responsable de l\'activité afin que la place soit proposée à un autre enfant.</li>'
-   +'<li>Certaines activités demandent une participation financière modeste, indiquée sur chaque carte.</li></ul></div>'
+   +'<li>Certaines activités demandent une participation financière modeste, indiquée sur chaque carte.</li></ul></div>'))
    +(pourMail?'<div class="budpage"><div class="brand" style="color:#555">FRI-TIME INTYAMON · DOCUMENT INTERNE</div><h2 style="font-size:16pt;margin:4px 0 2px">Budget des frais : '+esc(c.titre||'Calendrier')+'</h2><div style="color:#666;font-size:10pt;margin-bottom:10px">Frais saisis dans la fiche de chaque activité, avec la personne qui les prend en charge.</div>'+campBudgetHtml(acts,false)+'</div>':'')
-   +'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div></body></html>';
+   +(pourMail?'':'<div class="ft">Une question ? fritimecommunesintyamon@gmail.com · Le comité Fri-Time Intyamon</div>')+'</body></html>';
   return {html:html,c:c,acts:acts};
 }
 
