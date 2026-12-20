@@ -105,6 +105,12 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
       <div class="mini-sm" id="mini-info"></div>
       <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">Comment était l'organisation le jour J (accueil, arrivée, départ) ?</div>
       <div class="mini-sm" id="mini-orga"></div>
+      <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">L'inscription (formulaire, confirmation) était-elle simple ?</div>
+      <div class="mini-sm" id="mini-insc"></div>
+      <div id="q-prix" style="display:none">
+        <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">La participation financière demandée vous a-t-elle semblé correcte ?</div>
+        <div class="mini-sm" id="mini-prix"></div>
+      </div>
     </div>
 
     <div class="comment-section" id="comment-section" style="display:none;margin-top:1rem;text-align:left">
@@ -150,11 +156,21 @@ function montrer(id){document.querySelectorAll(".state").forEach(function(x){x.c
 (async function init(){
   if(!sondageId){document.getElementById("activity-name").textContent="Lien invalide";document.getElementById("activity-date").textContent="Ce lien de sondage est incomplet. Utilise le bouton du mail reçu.";document.getElementById("smileys").style.display="none";document.getElementById("submit-btn").style.display="none";document.querySelector(".question").style.display="none";return;}
   try{
-    var r=await fetch(SB_URL+"/rest/v1/sondages?id=eq."+encodeURIComponent(sondageId)+"&select=activite,date_activite",{headers:SB_HDR});
+    var r=await fetch(SB_URL+"/rest/v1/sondages?id=eq."+encodeURIComponent(sondageId)+"&select=activite,date_activite,activite_id",{headers:SB_HDR});
     var rows=await r.json();
     if(rows&&rows[0]){
       document.getElementById("activity-name").textContent=rows[0].activite||"";
       document.getElementById("activity-date").textContent=fdate(rows[0].date_activite);
+      // question sur la participation financière : seulement si l'activité était payante
+      var payante=true;
+      try{
+        if(rows[0].activite_id){
+          var ra=await fetch(SB_URL+"/rest/v1/activites?id=eq."+encodeURIComponent(rows[0].activite_id)+"&select=cout_type",{headers:SB_HDR});
+          var ja=await ra.json();
+          if(Array.isArray(ja)&&ja[0]&&!(Number(ja[0].cout_type)>0))payante=false;
+        }
+      }catch(e){}
+      if(payante)document.getElementById("q-prix").style.display="block";
     }
     if(emailFam){
       var r2=await fetch(SB_URL+"/rest/v1/reponses_sondage?sondage_id=eq."+encodeURIComponent(sondageId)+"&email=eq."+encodeURIComponent(emailFam)+"&select=id",{headers:SB_HDR});
@@ -181,10 +197,10 @@ function selectNote(n){
 }
 
 let selectedRefaire=null;
-var notesParent={info:null,orga:null};
+var notesParent={info:null,orga:null,insc:null,prix:null};
 (function(){
   var E=["😞","😕","😐","🙂","😄"],L=["Décevant","Moyen","Correct","Bien","Excellent"];
-  ["info","orga"].forEach(function(k){
+  ["info","orga","insc","prix"].forEach(function(k){
     var box=document.getElementById("mini-"+k);if(!box)return;
     box.innerHTML=E.map(function(e,i){return '<button type="button" class="mini-b" title="'+L[i]+'" data-k="'+k+'" data-n="'+(i+1)+'">'+e+'</button>';}).join("");
     box.addEventListener("click",function(ev){
@@ -220,7 +236,7 @@ async function submitForm(){
   btn.disabled=true;
   try{
     var corps={sondage_id:parseInt(sondageId,10)||sondageId,nom:prenomEnfant,email:emailFam,note:selectedNote,refaire:selectedRefaire||"",comment:document.getElementById("comment").value.trim()};
-    var avecParent=Object.assign({note_info:notesParent.info,note_orga:notesParent.orga},corps);
+    var avecParent=Object.assign({note_info:notesParent.info,note_orga:notesParent.orga,note_inscription:notesParent.insc,note_prix:notesParent.prix},corps);
     var opts=function(b){return {method:"POST",headers:Object.assign({"Prefer":"return=minimal"},SB_HDR),body:JSON.stringify(b)};};
     var r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(avecParent));
     // si les colonnes de l'avis des parents n'existent pas encore en base, on enregistre au moins l'avis sur l'enfant

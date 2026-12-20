@@ -557,9 +557,10 @@ function openResults(id){
       </div>
     </div>
 
-    ${(function(){const i=avgParent(s,"noteInfo"),o=avgParent(s,"noteOrga");if(!i&&!o)return"";
+    ${(function(){const Q=[["noteInfo","Informations reçues avant l'activité"],["noteOrga","Organisation le jour J"],["noteInsc","Inscription (formulaire, confirmation)"],["notePrix","Participation financière"]].map(q=>[q[1],avgParent(s,q[0])]);if(!Q.some(q=>q[1]))return"";
       const ligne=(lib,x)=>`<div style="flex:1;min-width:150px"><div style="font-size:12px;color:#888;margin-bottom:2px">${lib}</div>${x?`<span style="font-size:20px">${smileyFor(parseFloat(x.avg))}</span> <span style="font-size:15px;font-weight:700;color:#ef9f27">${x.avg}/5</span> <span style="font-size:11px;color:#aaa">(${x.n} avis)</span>`:"<span style='color:#bbb'>—</span>"}</div>`;
-      return`<div style="background:#f5f5f3;border-radius:10px;padding:14px;margin-bottom:1.25rem"><div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Avis des parents</div><div style="display:flex;gap:16px;flex-wrap:wrap">${ligne("Informations reçues avant l'activité",i)}${ligne("Organisation le jour J",o)}</div></div>`;})()}
+      return`<div style="background:#f5f5f3;border-radius:10px;padding:14px;margin-bottom:1.25rem"><div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Avis des parents</div><div style="display:flex;gap:16px;flex-wrap:wrap">${Q.map(q=>ligne(q[0],q[1])).join("")}</div></div>`;})()}
+
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
       <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em">Réponses (${rep.length}/${(s.participants||[]).length})</div>
       <div style="font-size:12px;color:#888">${(s.participants||[]).filter(p=>!p.repondu).length} en attente</div>
@@ -572,7 +573,7 @@ function openResults(id){
         </div>
         <span style="font-size:20px">${SMILEYS[(p.note||1)-1]}</span>
       </div>
-      ${(p.noteInfo||p.noteOrga)?`<div style="font-size:12px;color:#777;margin-bottom:4px">${p.noteInfo?"Informations : "+SMILEYS[p.noteInfo-1]:""}${p.noteInfo&&p.noteOrga?" · ":""}${p.noteOrga?"Organisation : "+SMILEYS[p.noteOrga-1]:""}</div>`:""}
+      ${(p.noteInfo||p.noteOrga||p.noteInsc||p.notePrix)?`<div style="font-size:12px;color:#777;margin-bottom:4px">${[["noteInfo","Informations"],["noteOrga","Organisation"],["noteInsc","Inscription"],["notePrix","Participation"]].filter(q=>p[q[0]]).map(q=>q[1]+" : "+SMILEYS[p[q[0]]-1]).join(" · ")}</div>`:""}
       ${p.comment?`<div class="reponse-comment">"${p.comment}"</div>`:`<div style="font-size:12px;color:#bbb;font-style:italic">Aucun commentaire</div>`}
     </div>`).join(""):`<div class="ft-vide"><span class="ico">⏳</span><strong>Aucune réponse pour l'instant</strong>Les familles ont un peu de temps pour répondre. Les réponses apparaîtront ici.</div>`}
     ${(s.participants||[]).filter(p=>!p.repondu).length?`
@@ -697,7 +698,7 @@ async function loadSondagesDB(){
         var em=String(r.email||'').trim().toLowerCase();
         var p=em?parts.find(function(x){return String(x.email||'').trim().toLowerCase()===em;}):null;
         if(!p){ p={nom:r.nom||em||'Famille',email:em}; parts.push(p); }
-        p.repondu=true; p.note=r.note; p.noteInfo=r.note_info!=null?r.note_info:(r.noteInfo!=null?r.noteInfo:null); p.noteOrga=r.note_orga!=null?r.note_orga:(r.noteOrga!=null?r.noteOrga:null); p.refaire=r.refaire; p.comment=r.comment||''; p.dateRep=String(r.created_at||'').slice(0,10)||null;
+        p.repondu=true; p.note=r.note; p.noteInfo=r.note_info!=null?r.note_info:(r.noteInfo!=null?r.noteInfo:null); p.noteOrga=r.note_orga!=null?r.note_orga:(r.noteOrga!=null?r.noteOrga:null); p.noteInsc=r.note_inscription!=null?r.note_inscription:(r.noteInscription!=null?r.noteInscription:null); p.notePrix=r.note_prix!=null?r.note_prix:(r.notePrix!=null?r.notePrix:null); p.refaire=r.refaire; p.comment=r.comment||''; p.dateRep=String(r.created_at||'').slice(0,10)||null;
       });
       return Object.assign({},s,{dateActivite:s.dateActivite||s.date_activite,dateEnvoi:s.dateEnvoi||s.date_envoi,participants:parts});
     });

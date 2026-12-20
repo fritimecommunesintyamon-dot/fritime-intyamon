@@ -434,7 +434,7 @@ FriDB.COLUMNS = {
   incidents: ['id','date','heure','lieu','activite','type','gravite','description',
     'blesses','temoins','actions','redacteur','statut'],
   sondages: ['id','activite','date_activite','date_envoi','statut','activite_id','participants'],
-  reponses_sondage: ['id','sondage_id','nom','email','note','refaire','comment','note_info','note_orga'],
+  reponses_sondage: ['id','sondage_id','nom','email','note','refaire','comment','note_info','note_orga','note_inscription','note_prix'],
   sondages_prestataires: ['id','activite_id','activite','date_activite','prestataire','email','date_envoi','statut','created_at'],
   reponses_prestataires: ['id','sondage_id','organisation','lieu','enfants','communication','global','refaire','comment','created_at'],
   campagnes: ['id','titre','type','duree','periode','deadline','message','activites','statut','date_envoi'],
