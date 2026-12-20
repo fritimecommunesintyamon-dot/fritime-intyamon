@@ -1008,7 +1008,7 @@ async function synchroFichesMembres(){
     var crees=[],echecs=[];
     for(var i=0;i<manquants.length;i++){
       var c=manquants[i];
-      var nm={prenom:c.prenom,nom:c.nom,role:c.role,statut:'actif',email:c.email,tel:'',commune:'',dateEntree:new Date().toISOString().split('T')[0],finEngagement:null,notes:''};
+      var nm={prenom:c.prenom,nom:c.nom,role:c.role,statut:'actif',email:c.email,tel:c.tel||'',commune:c.commune||'',dateEntree:new Date().toISOString().split('T')[0],finEngagement:null,notes:''};
       try{
         var res=await FriDB.saveMembre(nm);
         nm.id=(res&&res[0]&&res[0].id)?res[0].id:Date.now();
@@ -1127,7 +1127,7 @@ async function validerCompte(id){
   // Ajouter comme membre du comité si l'email n'y est pas déjà
   var deja=membres.some(function(m){return (m.email||'').toLowerCase()===(compte.email||'').toLowerCase();});
   if(!deja){
-    var nm={prenom:compte.prenom,nom:compte.nom,role:compte.role,statut:"actif",email:compte.email,tel:"",commune:"",
+    var nm={prenom:compte.prenom,nom:compte.nom,role:compte.role,statut:"actif",email:compte.email,tel:compte.tel||"",commune:compte.commune||"",
       dateEntree:new Date().toISOString().split("T")[0],finEngagement:null,notes:""};
     try{
       var res=await FriDB.saveMembre(nm);

@@ -139,6 +139,18 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
         <input class="fi" type="email" id="r-email" placeholder="votre@email.ch" />
         <div class="err" id="err-r-email">Email invalide</div>
       </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div class="fg">
+          <label class="fl">Téléphone *</label>
+          <input class="fi" type="tel" id="r-tel" placeholder="079 123 45 67" />
+          <div class="err" id="err-r-tel">Numéro invalide</div>
+        </div>
+        <div class="fg">
+          <label class="fl">Commune / village *</label>
+          <input class="fi" id="r-commune" placeholder="Ex. Albeuve" />
+          <div class="err" id="err-r-commune">Obligatoire</div>
+        </div>
+      </div>
       <div class="fg">
         <label class="fl">Rôle dans le comité *</label>
         <select class="fi" id="r-role">
@@ -325,6 +337,8 @@ async function doRegister(){
   ok=chkField("r-nom","err-r-nom",v=>!!v)&&ok;
   ok=chkField("r-email","err-r-email",v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))&&ok;
   ok=chkField("r-role","err-r-role",v=>!!v)&&ok;
+  ok=chkField("r-tel","err-r-tel",v=>v.replace(/\D/g,"").length>=9)&&ok;
+  ok=chkField("r-commune","err-r-commune",v=>!!v)&&ok;
   const pwd=document.getElementById("r-pwd").value;
   const pwd2=document.getElementById("r-pwd2").value;
   const pwdOk=pwd.length>=8&&/[A-Z]/.test(pwd)&&/[0-9]/.test(pwd);
@@ -341,6 +355,8 @@ async function doRegister(){
   const nom=document.getElementById("r-nom").value.trim();
   const email=document.getElementById("r-email").value.trim().toLowerCase();
   const role=document.getElementById("r-role").value;
+  const tel=document.getElementById("r-tel").value.trim();
+  const commune=document.getElementById("r-commune").value.trim();
   const errBox=document.getElementById("reg-err");
   const btn=document.querySelector("#reg-form .btn-submit");
   errBox.classList.remove("on");
@@ -352,7 +368,14 @@ async function doRegister(){
       throw new Error(ex[0].actif===true?"DEJA_ACTIF":(ex[0].statut==="retire"?"RETIRE":"DEJA"));
     }
     const hash=await FriAuth.hashPwd(email,pwd);
-    await FriDB.query("comptes","POST",{prenom:prenom,nom:nom,email:email,role:role,actif:false,statut:"en_attente",pwd_hash:hash});
+    const dem={prenom:prenom,nom:nom,email:email,role:role,actif:false,statut:"en_attente",pwd_hash:hash};
+    try{
+      await FriDB.query("comptes","POST",Object.assign({tel:tel,commune:commune},dem));
+    }catch(e1){
+      // colonnes tel/commune pas encore créées dans Supabase : la demande part quand même
+      console.warn("Demande sans tel/commune:",e1);
+      await FriDB.query("comptes","POST",dem);
+    }
     // Prévenir la présidence par email (n'empêche pas la demande si l'envoi échoue)
     try{
       await FriBrevo.sendEmail("fritimecommunesintyamon@gmail.com","Fri-Time : nouvelle demande d'accès",
