@@ -108,6 +108,20 @@ const FriAuth = {
   async loginDB(email, pwd) {
     if (typeof FriDB === "undefined") return null;
     const h = await this.hashPwd(email, pwd);
+    // 1) Connexion sécurisée par le serveur (jeton signé). Si le serveur n'est pas encore configuré : ancienne méthode.
+    try {
+      const rs = await fetch("/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: email.trim().toLowerCase(), pwdHash: h }) });
+      if (rs.status === 401 || rs.status === 429) return null;
+      if (rs.ok) {
+        const j = await rs.json();
+        if (j && j.token && j.user) {
+          sessionStorage.setItem("ft_token", j.token);
+          const user = { nom: j.user.nom, email: j.user.email, role: j.user.role, droits: j.user.droits, source: "db", loginTime: Date.now() };
+          this.saveUser(user);
+          return user;
+        }
+      }
+    } catch (e) { /* serveur injoignable : ancienne méthode */ }
     const r = await FriDB.query("comptes", "GET", null, "?email=eq." + encodeURIComponent(email.trim().toLowerCase()) + "&actif=eq.true&select=prenom,nom,email,role,pwd_hash,date_fin_acces");
     if (!Array.isArray(r) || !r.length || r[0].pwd_hash !== h) return null;
     if (this.accesExpire(r[0])) return null;
@@ -166,6 +180,7 @@ const FriAuth = {
   // ─────────────────────────────────────────────
   logout() {
     sessionStorage.removeItem("ft_user");
+    sessionStorage.removeItem("ft_token");
     window.location.href = "fritime_login.html";
   },
 

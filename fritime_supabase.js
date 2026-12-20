@@ -28,12 +28,30 @@ const FriDB = {
     const cachable = (method === 'GET' && table !== 'comptes');
     let res;
     try {
-      res = await fetch(url, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : null
-      });
+      const jeton = (typeof sessionStorage !== 'undefined') ? sessionStorage.getItem('ft_token') : null;
+      if (jeton) {
+        // Connexion sécurisée : la requête passe par le serveur de l'app (clé secrète, droits contrôlés)
+        res = await fetch('/api/db', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + jeton },
+          body: JSON.stringify({ table: table, method: method, body: body || undefined, filter: filters })
+        });
+        if (res.status === 401) {
+          // session expirée : on la ferme proprement
+          try { sessionStorage.removeItem('ft_token'); sessionStorage.removeItem('ft_user'); } catch (e) {}
+          alert('Ta session a expiré. Reconnecte-toi.');
+          window.location.href = 'fritime_login.html';
+          throw new Error('Session expirée');
+        }
+      } else {
+        res = await fetch(url, {
+          method,
+          headers,
+          body: body ? JSON.stringify(body) : null
+        });
+      }
     } catch (netErr) {
+      if (netErr && netErr.message === 'Session expirée') throw netErr;
       // Pas de connexion (le navigateur n'a pas pu joindre Supabase)
       if (cachable) {
         try {
