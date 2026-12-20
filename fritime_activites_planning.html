@@ -971,7 +971,7 @@ function renderGrid(){
   if(actRecherche.trim()){var _q=actRecherche.trim().toLowerCase();list=list.filter(function(a){return (a.nom||'').toLowerCase().indexOf(_q)>=0;});}
   if(!list.length){document.getElementById('act-grid').innerHTML='<div class="empty ft-vide"><span class="ico">🎯</span><strong>Aucune activité à afficher</strong>Clique sur « + Nouvelle activité » pour en créer une, ou efface la recherche et les filtres.</div>';return;}
   document.getElementById('act-grid').innerHTML=list.map(a=>{
-    var allInsc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id);
+    var allInsc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id&&i.statut!=='annule');
     var nbConfirmes=allInsc.filter(i=>i.statut==='confirme').length;
     var nbTotal=allInsc.length;
     var places=a.places?parseInt(a.places):0;
@@ -1540,7 +1540,7 @@ async function openDetail(id){
   actSelId=id;
   var a=activites.find(x=>x.id===id);
   if(!a)return;
-  var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===id);
+  var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===id&&i.statut!=='annule');
   var prest=a.prestId?prestataires.find(p=>p.id===a.prestId):null;
   var lienInsc=window.location.origin+'/fritime_inscription_publique.html?id='+id;
 
@@ -1696,7 +1696,7 @@ async function changeStatut(id,statut){
   var a=activites.find(function(x){return x.id===id;});
   if(!a)return;
   var msg='';
-  var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
+  var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id)&&i.statut!=='annule';});
 
     if(statut==='publie'||statut==='complet'){
     var mqs=manquantsActivite(a);
@@ -1734,7 +1734,7 @@ async function changeStatut(id,statut){
 function openAnnulationModal(id){
   if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'annulation d\'une activité',{type:'annulation',activite:((activites.find(function(x){return x.id===id;})||{}).nom||'')})))return;
   annulationActId=id;
-  var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
+  var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id)&&i.statut!=='annule';});
   var nb=insc.length;
   document.getElementById('annulation-cause').value='';
   var nbEl=document.getElementById('annulation-nb-participants');
@@ -1799,7 +1799,7 @@ async function sendAnnulationMails(actId,cause){
 var nouvelleDateActId=null;
 function openNouvelleDate(id){
   nouvelleDateActId=id;
-  var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
+  var insc=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id)&&i.statut!=='annule';});
   document.getElementById('nd-date').value='';
   document.getElementById('nd-hdeb').value='';
   document.getElementById('nd-hfin').value='';
@@ -1826,7 +1826,7 @@ async function envoyerNouvelleDate(){
   var oldDateStr=a.date?a.date.split('-').reverse().join('.'):'';
   var horaire='';
   if(hdeb){horaire=' de '+hdeb;if(hfin)horaire+=' à '+hfin;}
-  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
+  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id)&&i.statut!=='annule';});
   var nb=0;
   for(var ci=0;ci<inscrits.length;ci++){
     var insc=inscrits[ci];
@@ -1865,7 +1865,7 @@ async function changeStatutMeteo(id){
   if(!(window.FTAuth&&FTAuth.exigerPresidence('L\'annulation pour cause météo',{type:'annulation',activite:((activites.find(function(x){return x.id===id;})||{}).nom||''),element:'Annulation pour cause météo'})))return;
   var a=activites.find(function(x){return x.id===id;});
   if(!a)return;
-  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id);});
+  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(id)&&i.statut!=='annule';});
   var nb=inscrits.length;
   var msg='🌧️ Annuler l\'activité pour cause météo ?\n\nActivité : '+a.nom+(a.date?'\nDate : '+a.date.split('-').reverse().join('.'):'')+'\n\nCe qui va se passer :\n'
     +'• Le statut passera à "Annulé" avec flag météo\n';
@@ -2224,7 +2224,7 @@ function renderPlanList(){
   if(!list.length){document.getElementById('plan-list-items').innerHTML='<div class="ft-vide"><span class="ico">📋</span><strong>Aucune activité dans cette liste</strong>Les activités créées dans l’onglet Activités apparaissent ici. Les activités passées sont dans « Archives ».</div>';return;}
   document.getElementById('plan-list-items').innerHTML=list.map(a=>{
     var isArch=archiveStatuts.includes(a.statut);
-    var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id).length;
+    var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===a.id&&i.statut!=='annule').length;
     return `<div class="plan-item${currentActId===a.id?' active':''}" onclick="openPlanDetail(${a.id})">
       <div class="pi-top">
         <div class="pi-title">${esc(a.nom)}</div>
@@ -2245,7 +2245,7 @@ function openPlanDetail(id){
   renderPlanList();
   var a=activites.find(x=>x.id===id);
   if(!a)return;
-  var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===id);
+  var insc=inscriptions.filter(i=>(i.activiteId||i.activite_id)===id&&i.statut!=='annule');
   var archiveStatuts=['realise','annule'];
   var isArch=archiveStatuts.includes(a.statut);
   var html=`<div class="plan-detail">

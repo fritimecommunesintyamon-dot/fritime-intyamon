@@ -660,7 +660,7 @@ var selectedActId=null;
 var inscCurrentTab="liste";
 var editInscId=null;
 
-const STATUTS={inscrit:"Inscrit",attente:"En attente",selectionne:"Sélectionné",confirme:"Confirmé",present:"Présent",absent:"Absent"};
+const STATUTS={inscrit:"Inscrit",attente:"En attente",selectionne:"Sélectionné",confirme:"Confirmé",present:"Présent",absent:"Absent",annule:"Annulé"};
 const STATUT_ORDER=["inscrit","attente","selectionne","confirme","present","absent"];
 
 // ---- Utilitaires ----
@@ -677,7 +677,7 @@ function ddnSous(e){return e&&e.ddn?'<div style="font-size:11px;color:#888">né(
 function ageE(e){return calcAgeFrom(e.ddn)??e.age;}
 function getEnfant(id){return enfants.find(function(e){return e.id==id;});}
 function getAct(id){return activites.find(function(a){return a.id==id;});}
-function getInscForAct(actId){return inscriptions.filter(function(i){return i.activiteId==actId;});}
+function getInscForAct(actId){return inscriptions.filter(function(i){return i.activiteId==actId&&i.statut!=='annule';});}
 function pickBestActId(){
   if(!activites.length){selectedActId=null;return;}
   var withInscs=activites.find(function(a){return getInscForAct(a.id).length>0;});
@@ -966,7 +966,7 @@ async function openAddPart(id){
   enfSelId=id;
   var e=enfants.find(function(x){return x.id===id;});if(!e)return;
   if(typeof FriDB!=='undefined'){try{var fresh=await FriDB.getInscriptions();if(fresh&&fresh.length)inscriptions=fresh;}catch(e){console.warn(e);}}
-  var dejainscrit=inscriptions.filter(function(i){return parseInt(i.enfant_id||i.enfantId||0)===id;}).map(function(i){return Number(i.activite_id||i.activiteId||0);});
+  var dejainscrit=inscriptions.filter(function(i){return parseInt(i.enfant_id||i.enfantId||0)===id&&i.statut!=='annule';}).map(function(i){return Number(i.activite_id||i.activiteId||0);});
   var dispo=activites.filter(function(a){return !dejainscrit.includes(Number(a.id));});
   var sel=document.getElementById('part-act-sel');
   sel.innerHTML='<option value="">— Choisir une activité —</option>'+dispo.map(function(a){return '<option value="'+a.id+'">'+a.nom+'</option>';}).join('');
@@ -979,7 +979,7 @@ async function saveAddPart(){
   if(!actId){alert('Choisis une activité');return;}
   var e=enfants.find(function(x){return x.id===enfSelId;});if(!e)return;
   if(typeof FriDB!=='undefined'){try{var freshAll=await FriDB.getInscriptions();if(freshAll)inscriptions=freshAll;}catch(e){console.warn(e);}}
-  var doublon=inscriptions.some(function(i){return parseInt(i.enfant_id||i.enfantId||0)===enfSelId&&parseInt(i.activite_id||i.activiteId||0)===actId;});
+  var doublon=inscriptions.some(function(i){return parseInt(i.enfant_id||i.enfantId||0)===enfSelId&&parseInt(i.activite_id||i.activiteId||0)===actId&&i.statut!=='annule';});
   if(doublon){var act=getAct(actId);alert(e.prenom+' '+e.nom+' est déjà inscrit(e) à "'+(act&&act.nom||'cette activité')+'".'); return;}
   var newInsc={enfant_id:enfSelId,activite_id:actId,statut:'confirme',presence:true};
   if(typeof FriDB!=='undefined'){try{var res=await FriDB.query('inscriptions','POST',newInsc,'');if(res&&res[0])newInsc=Object.assign({},newInsc,res[0],{presence:true});}catch(e){console.warn(e);}}
