@@ -990,6 +990,33 @@ async function chargerComptes(){
   renderPendingAccounts();
   appliquerRetraitsProgrammes();
   renderAccesActifs();
+  synchroFichesMembres();
+}
+var _synchroEnCours=false;
+// Crée la fiche « membre du comité » de toute personne qui a un accès actif mais pas de fiche
+async function synchroFichesMembres(){
+  if(_synchroEnCours||!peutGererAcces()||typeof FriDB==='undefined')return;
+  _synchroEnCours=true;
+  try{
+    var norm=function(x){return String(x||'').trim().toLowerCase();};
+    var manquants=comptesDB.filter(function(c){
+      if(c.actif!==true||!c.email)return false;
+      return !membres.some(function(m){
+        return (m.email&&norm(m.email)===norm(c.email))||(norm(m.prenom)===norm(c.prenom)&&norm(m.nom)===norm(c.nom));
+      });
+    });
+    var crees=[];
+    for(var i=0;i<manquants.length;i++){
+      var c=manquants[i];
+      var nm={prenom:c.prenom,nom:c.nom,role:c.role,statut:'actif',email:c.email,tel:'',commune:'',dateEntree:new Date().toISOString().split('T')[0],finEngagement:'',notes:''};
+      try{
+        var res=await FriDB.saveMembre(nm);
+        nm.id=(res&&res[0]&&res[0].id)?res[0].id:Date.now();
+        membres.push(nm);crees.push((c.prenom||'')+' '+(c.nom||''));
+      }catch(e){console.warn('Fiche membre non créée pour',c.email,e);}
+    }
+    if(crees.length){render();alert('✓ '+crees.length+' fiche(s) de membre créée(s) pour des personnes qui avaient un accès sans fiche :\n\n'+crees.join('\n')+'\n\nTu peux compléter leur téléphone et leur commune.');}
+  }finally{_synchroEnCours=false;}
 }
 function renderPendingAccounts(){
   var section=document.getElementById("pending-section");
