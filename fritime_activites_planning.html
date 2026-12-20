@@ -2486,6 +2486,7 @@ function campOpenEnvoi(id,test){
     '* En cas d\'empêchement, merci de prévenir le responsable d\'activité au plus vite (les infos seront dans le mail de confirmation), afin que nous puissions proposer la place à un autre enfant.\n'+
     '* Certaines activités peuvent demander une participation financière modeste. Si tel est le cas, l\'information sera toujours indiquée dans le formulaire d\'inscription.\n'+
     '* Les photos peuvent être utilisées pour la communication effectuée par le comité d\'organisation, vous pouvez vous y opposer dans le formulaire d\'inscription.\n\n'+
+    (camp.deadline?'**Date limite d\'inscription : '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+'**\nLes inscriptions reçues après cette date ne seront plus prises en compte.\n\n':'')+
     '**Pour inscrire votre enfant, rendez-vous ici :**\n'+
     lien+'\n\n'+
     'Nous vous souhaitons beaucoup de plaisir à la découverte de ce nouveau calendrier d\'activité !\n\n'+
