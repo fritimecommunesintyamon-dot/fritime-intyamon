@@ -517,7 +517,7 @@ function tachesOf(m){
 
 function fillRoleSelect(id,currentVal){
   const sel=document.getElementById(id);if(!sel)return;
-  sel.innerHTML=ROLES.map(r=>`<option value="${r}"${currentVal===r?' selected':''}>${r}</option>`).join('');
+  sel.innerHTML=(currentVal==='À définir'?'<option value="À définir" selected>— Choisir le rôle —</option>':'')+ROLES.map(r=>`<option value="${r}"${currentVal===r?' selected':''}>${r}</option>`).join('');
 }
 function toggleAutreCommune(selId, inputId){
   var sel=document.getElementById(selId), inp=document.getElementById(inputId);
@@ -582,7 +582,7 @@ function render(){
         <div class="avatar">${ini(m)}</div>
         <div style="flex:1">
           <div class="card-name">${m.prenom} ${m.nom}</div>
-          <div class="card-role">${m.role}</div>
+          <div class="card-role">${m.role==='À définir'?'<span style="background:#fcebeb;color:#791f1f;border-radius:10px;padding:1px 8px;font-weight:600">⚠ Rôle à définir</span>':m.role}</div>
         </div>
         <span class="badge badge-${m.statut}">${m.statut==='actif'?'Actif':m.statut==='inactif'?'Inactif':'Remplaçant'}</span>
       </div>
@@ -664,7 +664,7 @@ function renderDet(){
         <div class="avatar" style="width:48px;height:48px;font-size:18px">${ini(m)}</div>
         <div>
           <div style="font-size:16px;font-weight:600">${m.prenom} ${m.nom}</div>
-          <span class="badge-role">${m.role}</span>
+          <span class="badge-role"${m.role==='À définir'?' style="background:#fcebeb;color:#791f1f"':''}>${m.role==='À définir'?'⚠ Rôle à définir':m.role}</span>
           <span class="badge badge-${m.statut}" style="margin-left:4px">${m.statut==='actif'?'Actif':m.statut==='inactif'?'Inactif':'Remplaçant'}</span>
         </div>
       </div>
@@ -678,6 +678,7 @@ function renderDet(){
       ${m.finEngagement?`<div><div class="dl">Fin d\'engagement</div><div class="dv">${fmtDate(m.finEngagement)}</div></div>`:''}
       ${m.suppleantRole?`<div><div class="dl">Remplaçant du rôle</div><div class="dv">${m.suppleantRole}</div></div>`:''}
     </div>
+    ${m.role==='À définir'?`<div style="background:#fcebeb;border:1px solid #f7c1c1;border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:13px;color:#791f1f"><strong>⚠ Le rôle de ce membre n'est pas encore défini.</strong><br>Clique sur « Modifier » et choisis son rôle dans la liste.</div>`:''}
     ${accesFicheHtml(m)}
     ${(function(){
       if(!taches.length) return '<div style="font-size:13px;color:#bbb;margin:10px 0 8px">Aucune tâche assignée</div>';
@@ -815,6 +816,12 @@ function saveEdit(){
     var upd={id:selId,prenom:p,nom:n,role:document.getElementById('er').value,statut:document.getElementById('es').value,email:document.getElementById('ee').value.trim(),tel:document.getElementById('ett').value.trim(),commune:getCommuneValue('ec','ec-autre'),dateEntree:document.getElementById('ede').value||null,finEngagement:document.getElementById('efe').value||null,suppleantRole:document.getElementById('esu').value||null,notes:document.getElementById('eno').value.trim()};
     membres=membres.map(m=>m.id===selId?{...m,...upd}:m);
     if(typeof FriDB!=='undefined') try{ await FriDB.saveMembre(upd); }catch(e){ console.warn(e); }
+    // le rôle du compte suit celui de la fiche (il détermine les droits dans l'app)
+    try{
+      var em=String(upd.email||'').trim().toLowerCase();
+      var cpt=em&&upd.role&&upd.role!==ancienRole?comptesDB.find(function(x){return String(x.email||'').trim().toLowerCase()===em&&(x.role===ancienRole||x.role==='À définir');}):null;
+      if(cpt) await _majCompte(cpt.id,{role:upd.role});
+    }catch(e){ console.warn('Rôle du compte non mis à jour:',e); }
     closeEdit();render();
     if(upd.role && upd.role !== ancienRole) await assignerTachesModeles(upd, upd.role);
   })();
@@ -1004,7 +1011,7 @@ function renderPendingAccounts(){
     return '<div style="display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #f7c1c1">'+
       '<div style="flex:1">'+
         '<div style="font-weight:500;font-size:13px">'+_esc(c.prenom)+' '+_esc(c.nom)+'</div>'+
-        '<div style="font-size:12px;color:#888;margin-top:2px">'+_esc(c.email)+' · '+_esc(c.role)+'</div>'+
+        '<div style="font-size:12px;color:#888;margin-top:2px">'+_esc(c.email)+(c.tel?' · '+_esc(c.tel):'')+(c.commune?' · '+_esc(c.commune):'')+'</div>'+
       '</div>'+
       '<button onclick="validerCompte('+c.id+')" style="padding:5px 12px;background:#275a0a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500">✓ Valider</button>'+
       '<button onclick="refuserCompte('+c.id+')" style="padding:5px 12px;background:#fff;color:#791f1f;border:1px solid #f7c1c1;border-radius:6px;cursor:pointer;font-size:12px;margin-left:4px">✗ Refuser</button>'+
