@@ -884,6 +884,17 @@ function submitForm(){
         children[ci]._enfantId=enfantId; // stocker pour la suite
       }
 
+      // Contrôle anti-doublons : on accepte, mais on prévient le comité si quelque chose cloche
+      var alerteNote='';
+      try{
+        var ac=new AbortController();var tmo=setTimeout(function(){ac.abort();},5000);
+        var ar=await fetch('/api/alerte-inscription',{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,
+          body:JSON.stringify({ref:ref,email:email,tel:document.getElementById('p-tel').value.trim(),pp:document.getElementById('p-prenom').value.trim(),pn:document.getElementById('p-nom').value.trim(),
+            enfants:children.map(function(c){return {prenom:c.prenom,nom:c.nom,ddn:c.ddn||''};})})});
+        clearTimeout(tmo);
+        if(ar.ok){var aj=await ar.json();if(aj&&aj.flags&&aj.flags.length)alerteNote=' — ⚠️ À vérifier : '+aj.flags.join(' ; ');}
+      }catch(eAl){console.warn('Contrôle doublons indisponible',eAl);}
+
       // Tout est ok → afficher succès
       document.getElementById('success-email').textContent=email;
       showStep(recapStepN()+1);
@@ -924,7 +935,7 @@ function submitForm(){
 
         for(var pi=0;pi<prefs2.length;pi++){
           var actId=prefs2[pi];
-          var id={enfant_id:enfantId2,activite_id:actId,statut:'attente',pref:pi+1,notes:'Inscrit via formulaire — Réf: '+ref};
+          var id={enfant_id:enfantId2,activite_id:actId,statut:'attente',pref:pi+1,notes:'Inscrit via formulaire — Réf: '+ref+alerteNote};
           var ir2=await fetch(SB_URL+'/rest/v1/inscriptions',{method:'POST',headers:hdrs,body:JSON.stringify(id)});
           if(ir2.ok)console.log('Inscription créée ✓ enfant',ci2+1,'activite',actId);
           else console.warn('Erreur inscription',actId,ir2.status);
