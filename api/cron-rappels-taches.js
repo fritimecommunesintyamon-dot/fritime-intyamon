@@ -2,7 +2,8 @@
  * FRI-TIME INTYAMON — Cron : rappels de date limite de tâches
  * Tourne chaque matin à 08h00 (Europe/Zurich) via Vercel Cron.
  * Envoie un email à la personne assignée + la présidente
- * pour toute tâche dont la date_limite est dans exactement 7 jours.
+ * pour toute tâche dont la date_limite est dans 7 jours, puis le jour même.
+ * Test sans envoi : ajouter ?simuler=1 à l'adresse.
  */
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
@@ -44,6 +45,7 @@ async function sendEmail(to, subject, htmlContent) {
 }
 
 function buildEmailHtml(tache, assigneeNom, joursRestants) {
+  const jourJ = joursRestants === 0;
   const date = tache.date_limite
     ? tache.date_limite.split('-').reverse().join('.')
     : '—';
@@ -64,11 +66,11 @@ function buildEmailHtml(tache, assigneeNom, joursRestants) {
   </div>
 
   <div style="background:#fff;padding:28px;border:1px solid #eee;border-top:none;border-radius:0 0 12px 12px">
-    <div style="font-size:20px;font-weight:700;color:#633806;margin-bottom:6px">⏰ Rappel — Échéance dans ${joursRestants} jours</div>
+    <div style="font-size:20px;font-weight:700;color:#633806;margin-bottom:6px">⏰ Rappel : ${jourJ ? 'échéance aujourd\'hui' : 'échéance dans ' + joursRestants + ' jours'}</div>
 
     <p style="font-size:14px;color:#555;margin:0 0 20px">Bonjour ${assigneeNom},</p>
     <p style="font-size:14px;color:#333;margin:0 0 20px">
-      La tâche suivante arrive à échéance le <strong>${date}</strong>.
+      La tâche suivante arrive à échéance ${jourJ ? '<strong>aujourd\'hui</strong>' : 'le <strong>' + date + '</strong>'}.
     </p>
 
     <div style="background:#f5f5f3;border-radius:10px;padding:20px;margin-bottom:24px">
@@ -83,7 +85,7 @@ function buildEmailHtml(tache, assigneeNom, joursRestants) {
     </div>
 
     <div style="background:#faeeda;border-radius:8px;padding:14px 16px;font-size:13px;color:#633806;margin-bottom:24px">
-      ⚠️ Merci de vous assurer que cette tâche est complétée ou de signaler tout blocage à la présidente avant la date limite.
+      ${jourJ ? '⚠️ La date limite est aujourd\'hui. Merci de terminer cette tâche ou de signaler tout blocage à la présidence dès maintenant.' : '⚠️ Merci de vous assurer que cette tâche est complétée ou de signaler tout blocage à la présidence avant la date limite.'}
     </div>
 
     <p style="font-size:13px;color:#888;margin:0">
@@ -119,16 +121,21 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    // Date cible : aujourd'hui + 7 jours
-    const today = new Date();
-    const target = new Date(today);
-    target.setDate(today.getDate() + 7);
-    const targetStr = target.toISOString().split('T')[0]; // YYYY-MM-DD
+    // Dates cibles (heure de Zurich) : aujourd'hui (jour J) et aujourd'hui + 7 jours
+    const fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' });
+    const jourStr = (decalage) => {
+      const d = new Date(Date.now() + decalage * 86400000);
+      return fmt.format(d); // YYYY-MM-DD
+    };
+    const aujourdhui = jourStr(0);
+    const dans7 = jourStr(7);
+    const targetStr = aujourdhui + ' et ' + dans7;
+    const simuler = !!(req.query && req.query.simuler);
 
-    // Récupérer les tâches avec date_limite = dans 7 jours, actives, ponctuelles
+    // Tâches actives dont la date limite est dans 7 jours ou aujourd'hui
     const taches = await supabaseGet(
       'taches',
-      `?date_limite=eq.${targetStr}&statut=neq.terminee&statut=neq.archivee&order=titre`
+      `?date_limite=in.(${aujourdhui},${dans7})&statut=neq.terminee&statut=neq.archivee&order=titre`
     );
 
     const tachesPonctuelles = taches.filter(t => !t.type || t.type === 'ponctuelle');
@@ -141,12 +148,12 @@ module.exports = async function handler(req, res) {
     const membres = await supabaseGet('membres', '?statut=eq.actif');
 
     // Trouver la présidente
-    const presidente = membres.find(m =>
-      (m.role || '').toLowerCase().includes('présidente') ||
-      (m.role || '').toLowerCase().includes('presidente') ||
-      (m.role || '').toLowerCase().includes('président') ||
-      (m.role || '').toLowerCase().includes('president')
-    );
+    const estPresidence = (m) => {
+      const r = (m.role || '').toLowerCase();
+      return r.includes('président') || r.includes('presidente') || r.includes('president');
+    };
+    const presidente = membres.find(m => estPresidence(m) && !(m.role || '').toLowerCase().includes('vice'))
+      || membres.find(estPresidence);
 
     // Construire un index nom complet -> email
     const emailByNom = {};
@@ -166,8 +173,11 @@ module.exports = async function handler(req, res) {
       const assigneeMembre = emailByNom[assigneeNom.toLowerCase()];
       const assigneeNomCourt = assigneeMembre ? assigneeMembre.nom : (assigneeNom.split(' ')[0] || 'Membre');
 
-      const html = buildEmailHtml(tache, assigneeNomCourt, 7);
-      const subject = `Rappel — Tâche à échéance dans 7 jours : ${tache.titre}`;
+      const jours = String(tache.date_limite).slice(0, 10) === aujourdhui ? 0 : 7;
+      const html = buildEmailHtml(tache, assigneeNomCourt, jours);
+      const subject = jours === 0
+        ? `Rappel : échéance aujourd'hui : ${tache.titre}`
+        : `Rappel : tâche à échéance dans 7 jours : ${tache.titre}`;
 
       // Destinataires : assignée + présidente (sans doublon)
       const destinataires = [];
@@ -183,6 +193,11 @@ module.exports = async function handler(req, res) {
         continue;
       }
 
+      if (simuler) {
+        results.push({ tache: tache.titre, jours, statut: 'simulation (rien envoyé)', destinataires: destinataires.map(d => d.email) });
+        continue;
+      }
+
       try {
         await sendEmail(destinataires, subject, html);
         results.push({ tache: tache.titre, statut: 'envoyé', destinataires: destinataires.map(d => d.email) });
@@ -195,7 +210,8 @@ module.exports = async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
-      date_cible: targetStr,
+      dates_cibles: targetStr,
+      simulation: simuler,
       taches_trouvées: tachesPonctuelles.length,
       envoyés,
       erreurs,
