@@ -544,7 +544,7 @@ function renderContacts(){
   // Filtre recherche
   if(q){
     all = all.filter(function(c){
-      return (c.nom+' '+c.prenom+' '+c.role+' '+c.organisation+' '+c.email+' '+c.tel).toLowerCase().indexOf(q) >= 0;
+      return (c.nom+' '+c.prenom+' '+c.role+' '+c.organisation+' '+c.email+' '+c.tel+' '+(c.notes||'')).toLowerCase().indexOf(q) >= 0;
     });
   }
 
@@ -585,6 +585,7 @@ function renderContacts(){
         '<div class="cc-actions">'+editBtn+deleteBtn+'</div>'+
       '</div>'+
       '<div class="cc-contacts">'+emailLine+telLine+'</div>'+
+      (c.notes?'<div style="font-size:12px;color:#7a5200;background:#fff8e6;border-radius:6px;padding:6px 8px;margin:.5rem 0;white-space:pre-line;line-height:1.4">🗒️ '+String(c.notes).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</div>':'')+
       '<span class="cc-tag '+c._type+'">'+tagLabel+'</span>'+
     '</div>';
   });
