@@ -452,8 +452,7 @@ function doLogout(){
   </div>
   <div class="fg"><label class="fl">Notes</label><textarea class="fi" id="eno"></textarea></div>
 
-  <div class="sec" style="margin-top:.5rem">Responsabilités permanentes</div>
-  <div id="edit-resps"></div>
+  <div id="edit-resps" style="display:none"></div>
   <div class="add-resp-row">
     <input class="fi" id="new-resp" placeholder="Ex: Gérer les inscriptions chaque semestre..." style="flex:1" />
     <button class="btn btn-sm" onclick="addResp()">Ajouter</button>
@@ -597,18 +596,6 @@ function render(){
         ${m.suppleantRole?`<span>↪ Remplaçant : ${m.suppleantRole}</span>`:''}
         ${m.finEngagement?`<span>📅 Fin : ${fmtDate(m.finEngagement)}</span>`:''}
       </div>
-      ${resps.length?`<div style="margin-top:10px;padding-top:10px;border-top:1px solid #eee">
-        <div style="font-size:11px;color:#888;margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em">Responsabilités (${resps.length})</div>
-        ${resps.slice(0,2).map(r=>`<div style="font-size:12px;color:#555;padding:3px 0;display:flex;gap:6px">
-          <span style="color:#bbb">—</span>
-          <span style="flex:1">${r.titre}</span>
-          ${r.suppleantId?`<span style="font-size:11px;color:#888" title="Suppléant">↪ ${membreName(r.suppleantId).split(' ')[0]}</span>`:''}
-        </div>`).join('')}
-        ${resps.length>2?`<div style="font-size:11px;color:#888;margin-top:2px">+${resps.length-2} autre(s)</div>`:''}
-      </div>`:''}
-      ${suppl.length?`<div style="margin-top:6px;padding-top:6px;border-top:1px solid #eee">
-        <div style="font-size:11px;color:#888;margin-bottom:4px">Suppléant pour ${suppl.length} responsabilité(s)</div>
-      </div>`:''}
       ${enCours.length?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid #eee">
         <div style="font-size:11px;color:#888;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em">Tâches (${taches.length})</div>
         ${enCours.slice(0,3).map(t=>`<div class="task-mini"><span style="flex:1">${t.titre}</span><span class="status-pill sp-${t.statut}">${t.statut==='encours'?'En cours':t.statut==='assignee'?'Assignée':'Ouverte'}</span></div>`).join('')}
@@ -694,23 +681,6 @@ function renderDet(){
       ${m.finEngagement?`<div><div class="dl">Fin d\'engagement</div><div class="dv">${fmtDate(m.finEngagement)}</div></div>`:''}
       ${m.suppleantRole?`<div><div class="dl">Remplaçant du rôle</div><div class="dv">${m.suppleantRole}</div></div>`:''}
     </div>
-    <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Responsabilités permanentes</div>
-    ${resps.length?resps.map(r=>`
-      <div class="resp-item" style="flex-direction:column;gap:4px">
-        <div style="display:flex;align-items:center;gap:8px;width:100%">
-          <span style="color:#bbb;flex-shrink:0">—</span>
-          <span style="flex:1;font-weight:500">${r.titre}</span>
-          <button class="resp-item-del" onclick="deleteResp(${r.id})">×</button>
-        </div>
-        <div style="padding-left:20px;font-size:12px;color:#888">
-          Suppléant : ${r.suppleantId?`<strong style="color:#0c447c">${membreName(r.suppleantId)}</strong>`:'<em>non défini</em>'}
-          <button class="btn btn-sm" style="margin-left:8px;padding:2px 7px;font-size:11px" onclick="editRespSuppleant(${r.id})">Modifier suppléant</button>
-        </div>
-      </div>`).join(''):`<div style="font-size:13px;color:#bbb;margin-bottom:12px">Aucune responsabilité définie</div>`}
-    ${suppl.length?`
-      <div style="font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin:12px 0 8px">Suppléant pour</div>
-      ${suppl.map(r=>`<div class="resp-item"><span style="color:#bbb">↪</span><span style="flex:1">${r.titre}</span><span style="font-size:12px;color:#0c447c">(titulaire : ${membreName(r.titulaireId)})</span></div>`).join('')}
-    `:''}
     ${(function(){
       if(!taches.length) return '<div style="font-size:13px;color:#bbb;margin:10px 0 8px">Aucune tâche assignée</div>';
       var roleNorm=ROLE_MAP_NORM[m.role]||m.role;
@@ -931,7 +901,6 @@ render();
     <div class="fg"><label class="fl">Type</label>
       <select class="fi" id="mt-type">
         <option value="ponctuelle">Tâche ponctuelle</option>
-        <option value="permanente">Responsabilité permanente</option>
       </select>
     </div>
     <div class="fg"><label class="fl">Priorité</label>
@@ -942,7 +911,7 @@ render();
       </select>
     </div>
   </div>
-  <div id="mt-supp-row" style="">
+  <div id="mt-supp-row" style="display:none">
     <div class="fg"><label class="fl">Suppléant (pour responsabilité permanente)</label>
       <select class="fi" id="mt-supp"><option value="">— Aucun —</option></select>
     </div>
