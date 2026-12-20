@@ -430,9 +430,33 @@ let editActs=[];
 let activitesListe=[];
 function copierLienPrest(){
   var url=window.location.origin+'/fritime_prestataire_infos.html';
-  function ok(){alert('✅ Lien copié :\n\n'+url+'\n\nColle-le dans un mail ou un message à un prestataire potentiel. La page est publique : elle présente les informations, la charte et le contrat.');}
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){prompt('Copie ce lien :',url);});}
-  else prompt('Copie ce lien :',url);
+  var o=document.getElementById('mLienPrest');
+  if(!o){
+    o=document.createElement('div');o.id='mLienPrest';
+    o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem';
+    o.innerHTML='<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;padding:1.25rem">'
+      +'<div style="font-size:16px;font-weight:700;margin-bottom:6px">🔗 Lien pour les prestataires</div>'
+      +'<div style="font-size:13px;color:#666;margin-bottom:10px">Page publique avec les informations, la charte et le contrat. Colle ce lien dans un mail ou un message.</div>'
+      +'<input id="lienPrestVal" readonly style="width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;font-family:inherit" onclick="this.select()">'
+      +'<div id="lienPrestMsg" style="font-size:12px;color:#275a0a;min-height:18px;margin-top:6px"></div>'
+      +'<div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">'
+      +'<a id="lienPrestOpen" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="text-decoration:none">Voir la page</a>'
+      +'<button class="btn btn-primary btn-sm" onclick="copierLienPrestBtn()">Copier le lien</button>'
+      +'<button class="btn btn-outline btn-sm" onclick="document.getElementById(\'mLienPrest\').style.display=\'none\'">Fermer</button></div></div>';
+    o.addEventListener('click',function(e){if(e.target===o)o.style.display='none';});
+    document.body.appendChild(o);
+  }
+  document.getElementById('lienPrestVal').value=url;
+  document.getElementById('lienPrestOpen').href=url;
+  document.getElementById('lienPrestMsg').textContent='';
+  o.style.display='flex';
+  var inp=document.getElementById('lienPrestVal');inp.focus();inp.select();
+}
+function copierLienPrestBtn(){
+  var inp=document.getElementById('lienPrestVal'),msg=document.getElementById('lienPrestMsg');
+  function fin(ok){msg.style.color=ok?'#275a0a':'#a35f00';msg.textContent=ok?'✅ Lien copié':'Copie automatique impossible : le lien est sélectionné, fais Ctrl+C.';if(!ok){inp.focus();inp.select();}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(inp.value).then(function(){fin(true);}).catch(function(){inp.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}fin(ok);});}
+  else{inp.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}fin(ok);}
 }
 function majTypeAutre(){var a=document.getElementById("f-type-autre");if(a)a.style.display=document.getElementById("f-type").value==="Autre"?"block":"none";}
 function remplirLienAct(){
