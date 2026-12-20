@@ -14,7 +14,7 @@ const FriBrevo = {
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({
         sender: SENDER,
-        to: Array.isArray(to) ? to : [{email: to}],
+        to: (Array.isArray(to) ? to : [to]).map(function(x){ return typeof x === 'string' ? {email: x} : x; }),
         subject: subject,
         htmlContent: htmlContent,
         ...(attachments && attachments.length ? {attachment: attachments} : {})
