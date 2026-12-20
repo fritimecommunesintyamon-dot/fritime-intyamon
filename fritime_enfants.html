@@ -548,7 +548,7 @@ async function confirmBan(){
   if(typeof FriDB==="undefined"||!FriDB.annulerInscriptionsEnfant){alert("⚠️ Cette page utilise encore une ancienne version : fais Ctrl+Maj+R puis recommence. Les inscriptions de l'enfant n'ont PAS été annulées.");}
   try{if(typeof FriDB!=="undefined"&&FriDB.annulerInscriptionsEnfant){annulees=await FriDB.annulerInscriptionsEnfant(banId);
     if(annulees.length)inscriptions=inscriptions.map(function(i){return (String(i.enfant_id)===String(banId)&&['inscrit','attente','selectionne','confirme'].indexOf(i.statut)>=0)?Object.assign({},i,{statut:'annule'}):i;});}}
-  catch(e){console.warn('Annulation inscriptions',e);alert("⚠️ L'enfant est suspendu, mais ses autres inscriptions n'ont pas pu être annulées automatiquement : annule-les à la main.");}
+  catch(e){console.warn('Annulation inscriptions',e);alert("⚠️ L'enfant est suspendu, mais ses autres inscriptions n'ont pas pu être annulées automatiquement : annule-les à la main.\n\nDétail : "+((e&&e.message)||e));}
   // Envoyer mail de notification au parent
   if(enfant && typeof FriBrevo!=="undefined"){
     var parent={prenom:enfant.pp||"",nom:enfant.pn||"",email:enfant.pe||""};

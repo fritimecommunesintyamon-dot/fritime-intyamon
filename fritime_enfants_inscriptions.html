@@ -926,7 +926,7 @@ async function annulerInscrSuspension(enfantId){
       });
     }
     return noms;
-  }catch(e){console.warn('Annulation des inscriptions',e);alert("⚠️ L'enfant est suspendu, mais ses autres inscriptions n'ont pas pu être annulées automatiquement : annule-les à la main.");return [];}
+  }catch(e){console.warn('Annulation des inscriptions',e);alert("⚠️ L'enfant est suspendu, mais ses autres inscriptions n'ont pas pu être annulées automatiquement : annule-les à la main.\n\nDétail : "+((e&&e.message)||e));return [];}
 }
 async function confirmEnfBan(){
   var m=document.getElementById('ban-motif').value.trim();if(!m){alert('Motif obligatoire');return;}

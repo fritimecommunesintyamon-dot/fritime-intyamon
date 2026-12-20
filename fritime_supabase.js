@@ -151,7 +151,8 @@ const FriDB = {
       const a = (acts || []).find(x => String(x.id) === String(i.activite_id));
       if (a && a.date && String(a.date).slice(0, 10) < auj) { noms.ignorees.push(a.nom); continue; } // activité déjà passée : on n'y touche pas
       const note = (i.notes ? i.notes + ' · ' : '') + 'Annulé automatiquement : suspension de l\'enfant';
-      await this.query('inscriptions', 'PATCH', { statut: 'annule', notes: note }, '?id=eq.' + i.id);
+      const rep = await this.query('inscriptions', 'PATCH', { statut: 'annule', notes: note }, '?id=eq.' + i.id);
+      if (!rep || !rep.length) throw new Error("la base n'a modifié aucune ligne (inscription #" + i.id + ") : probablement un droit d'écriture (RLS) manquant sur la table inscriptions");
       i.__annule = true;
       const nom = a ? a.nom : ('activité #' + i.activite_id);
       if (noms.indexOf(nom) < 0) noms.push(nom);
