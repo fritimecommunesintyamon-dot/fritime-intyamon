@@ -486,6 +486,12 @@ textarea{resize:vertical;min-height:80px}
     <div id="camp-ck2-intro" style="font-size:13px;color:#555;line-height:1.5;margin-bottom:.75rem"></div>
     <div id="camp-ck2-list"></div>
     <div id="camp-ck2-prog" style="font-size:12px;color:#7a5200;margin-top:8px"></div>
+    <div id="camp-ck2-edit" style="display:none;margin-top:8px">
+      <div style="font-size:12px;color:#666;margin-bottom:4px">Un point par ligne. La liste est la même que celle de l'envoi à l'école : elle sera modifiée aux deux endroits.</div>
+      <textarea id="camp-ck2-text" rows="9" style="width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;resize:vertical"></textarea>
+      <div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn btn-sm btn-primary" onclick="campSaveCk2()">Enregistrer la liste</button><button type="button" class="btn btn-sm" onclick="campEditCk2(false)">Annuler</button><button type="button" class="btn btn-sm" onclick="campResetCk2()" style="margin-left:auto">Remettre la liste d'origine</button></div>
+    </div>
+    <button type="button" id="camp-ck2-modif" onclick="campEditCk2(true)" style="background:none;border:0;color:#7a5200;font-size:12px;text-decoration:underline;cursor:pointer;font-family:inherit;padding:6px 0 0">✏️ Modifier la liste</button>
     <div style="display:flex;justify-content:space-between;margin-top:1rem;padding-top:1rem;border-top:1px solid #eee"><button class="btn" id="camp-ck2-reset" onclick="campResetEtatGeneral()">Tout décocher</button><button class="btn" onclick="campCloseCk()">Fermer</button></div>
   </div>
 </div>
@@ -2554,6 +2560,7 @@ async function campOpenCk(id){
   document.getElementById('camp-ck2-intro').innerHTML=gen
     ?"Pour ne rien oublier quand tu prépares un calendrier. Cette liste n'est liée à aucun calendrier : coche au fur et à mesure, puis clique sur <strong>Tout décocher</strong> quand tu commences le suivant."
     :"Coche les points au fur et à mesure.";
+  campEditCk2(false);
   var rb=document.getElementById('camp-ck2-reset');if(rb)rb.style.display=gen?'':'none';
   document.getElementById('mCampCk').classList.add('open');
   await campChargerCk();
@@ -2570,6 +2577,21 @@ async function campResetEtatGeneral(){
     if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.campagne_ck_etat');
     else await FriDB.query('parametres','POST',{cle:'campagne_ck_etat',valeur:json},'');
   }catch(e){console.warn(e);}
+}
+function campEditCk2(on){
+  document.getElementById('camp-ck2-edit').style.display=on?'block':'none';
+  document.getElementById('camp-ck2-modif').style.display=on?'none':'';
+  if(on)document.getElementById('camp-ck2-text').value=campCkItems.join('\n');
+}
+async function campSaveCk2(){
+  var items=document.getElementById('camp-ck2-text').value.split('\n').map(function(l){return l.trim();}).filter(Boolean);
+  try{await campPersistCk(items);}catch(e){console.warn(e);alert('⚠️ La liste n\'a pas pu être enregistrée. Réessaie.');return;}
+  campCkItems=items;campRenderCk('camp-ck2-list',campCkTargetId,false);campEditCk2(false);campMajProgCk();
+}
+async function campResetCk2(){
+  if(!confirm('Remettre la liste d\'origine (11 points) ?'))return;
+  try{await campPersistCk(CAMP_CK_DEFAUT);}catch(e){console.warn(e);alert('⚠️ La liste n\'a pas pu être enregistrée. Réessaie.');return;}
+  campCkItems=CAMP_CK_DEFAUT.slice();campRenderCk('camp-ck2-list',campCkTargetId,false);campEditCk2(false);campMajProgCk();
 }
 function campCloseCk(){document.getElementById('mCampCk').classList.remove('open');campRenderAll();}
 async function campChargerCk(){
