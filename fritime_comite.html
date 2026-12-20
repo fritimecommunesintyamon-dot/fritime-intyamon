@@ -835,7 +835,6 @@ async function deleteMember(){if(confirm('Supprimer ce membre ?')){
       try{ await FriDB.deleteMembre(_sid); console.log("[Comite] Supprimé Supabase ✓"); }
       catch(e){ console.warn("[Comite] Delete erreur:",e); }
     }
-    responsabilites=responsabilites.map(function(r){return Object.assign({},r,{titulaireId:String(r.titulaireId)===String(_sid)?null:r.titulaireId,suppleantId:String(r.suppleantId)===String(_sid)?null:r.suppleantId});});
     membres=membres.filter(function(m){return String(m.id)!==String(_sid);});
     closeEdit();render();}}
 async function deleteMemberById(id){if(confirm('Supprimer ce membre ?')){
@@ -843,7 +842,6 @@ async function deleteMemberById(id){if(confirm('Supprimer ce membre ?')){
     try{ await FriDB.deleteMembre(id); console.log("[Comite] Supprimé Supabase ✓ id:",id); }
     catch(e){ console.warn("[Comite] Delete erreur:",e); }
   }
-  responsabilites=responsabilites.map(function(r){return Object.assign({},r,{titulaireId:String(r.titulaireId)===String(id)?null:r.titulaireId,suppleantId:String(r.suppleantId)===String(id)?null:r.suppleantId});});
   membres=membres.filter(function(m){return String(m.id)!==String(id);});
   closeDetail();render();}}
 
