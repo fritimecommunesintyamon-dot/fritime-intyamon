@@ -394,12 +394,19 @@ function updatePreview(){
     <em style="color:#888;font-size:12px">Fri-Time — Votre avis nous aide à améliorer nos activités.</em>`;
 }
 
+function aeuLieu(a){
+  if(!a)return false;
+  if(a.statut==='annule'||a.statut==='meteo')return false;
+  if(a.statut==='realise')return true;
+  var d=new Date(),auj=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
+  return !!a.date&&String(a.date).slice(0,10)<=auj;
+}
 function openSend(){
   // Populate activites select dynamically
   var sel=document.getElementById("s-activite");
-  // seulement les activités dont le sondage n'a pas encore été envoyé (et qui n'ont pas été annulées)
+  // seulement les activités déjà réalisées, non annulées, dont le sondage n'a pas encore été envoyé
   var dispo=activites.filter(function(a){
-    if(a.statut==='annule'||a.statut==='meteo')return false;
+    if(!aeuLieu(a))return false;
     return !sondages.some(function(x){
       return (x.activite_id!=null&&String(x.activite_id)===String(a.id))||(x.activite===a.nom&&String(x.dateActivite||x.date_activite||'')===String(a.date||''));
     });
@@ -414,7 +421,7 @@ function openSend(){
     updateParticipants();
     updatePreview();
   } else {
-    document.getElementById("email-preview").innerHTML="Aucune activité en attente de sondage : tous les sondages ont déjà été envoyés.";
+    document.getElementById("email-preview").innerHTML="Aucune activité à sonder pour le moment : il faut qu'une activité ait eu lieu (date passée ou statut Réalisée), qu'elle n'ait pas été annulée, et que son sondage n'ait pas déjà été envoyé.";
   }
   document.getElementById("mSend").style.display="flex";
 }
@@ -428,6 +435,7 @@ async function saveSend(){
   const actId=actEl.value;
   if(!confirm('Envoyer ce sondage aux familles cochées ?\n\nUn email va partir à chacune, il ne pourra pas être rappelé.'))return;
   const act=activites.find(function(a){return String(a.id)===String(actId);});
+  if(!aeuLieu(act)){alert("Cette activité n'a pas encore eu lieu : le sondage ne peut être envoyé qu'après sa réalisation.");return;}
   const actNom=act?act.nom:"Activité #"+actId;
   const actDate=act?act.date:null;
   
