@@ -505,7 +505,7 @@ function tachesOf(m){
   var ordreModeles=[];
   modelesDB.forEach(function(mod){if(mod.role===roleNorm)ordreModeles.push(mod.titre);});
   modelesDB.forEach(function(mod){if(mod.role==='Tous')ordreModeles.push(mod.titre);});
-  var taches=tachesDB.filter(function(t){return t.assignee===nom && t.statut!=='archivee';});
+  var taches=tachesDB.filter(function(t){return t.assignee===nom && t.statut!=='archivee' && t.type!=='modele';});
   return taches.sort(function(a,b){
     var ia=ordreModeles.indexOf(a.titre);
     var ib=ordreModeles.indexOf(b.titre);
@@ -636,7 +636,6 @@ function saveCreate(){
     } else { newM.id=nid++; }
     membres.push(newM);
     closeCreate();render();
-    if(newM.role) await assignerTachesModeles(newM, newM.role);
   })();
 }
 
@@ -825,7 +824,6 @@ function saveEdit(){
     }catch(e){ console.warn('Rôle du compte non mis à jour:',e); }
     closeEdit();render();
     if(window.FTBadges)FTBadges.refresh();
-    if(upd.role && upd.role !== ancienRole) await assignerTachesModeles(upd, upd.role);
   })();
 }
 async function deleteMember(){if(confirm('Supprimer ce membre ?')){

@@ -293,7 +293,7 @@
       var chefs=u.droits==='president';
       // Tâches : mes tâches pas encore terminées
       try{
-        var t=await compter('taches','?assignee=eq.'+esc(u.nom)+'&statut=not.in.(terminee,archivee,done)&select=id');
+        var t=(await compter('taches','?assignee=eq.'+esc(u.nom)+'&statut=not.in.(terminee,archivee,done)&select=id,type')).filter(function(x){return x.type!=='modele';});
         mettre('taches',t.length,t.length+' tâche(s) à faire pour toi');
       }catch(e){}
       if(!chefs){

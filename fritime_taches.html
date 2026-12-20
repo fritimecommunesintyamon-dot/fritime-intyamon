@@ -846,7 +846,7 @@ async function loadTachesDB(){
   if(typeof FriDB==='undefined') return;
   try{
     var results = await Promise.all([FriDB.getTaches(), chargerMembresModele()]);
-    var db_taches = results[0];
+    var db_taches = (results[0]||[]).filter(function(t){return t.type!=='modele';}); // les missions par rôle ne sont pas des tâches à faire
     if(db_taches && db_taches.length) {
       taches = db_taches.map(function(item){
         Object.keys(item).forEach(function(k){

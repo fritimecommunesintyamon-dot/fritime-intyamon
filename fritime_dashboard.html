@@ -620,7 +620,7 @@ async function loadDashboardDB(){
     dbPrestataires=(await FriDB.getPrestataires().catch(function(){return[];}));
     dbBudgetE=(await FriDB.getEntrees().catch(function(){return[];}));
     dbBudgetD=(await FriDB.getDepenses().catch(function(){return[];}));
-    dbTaches=(await FriDB.getTaches().catch(function(){return[];}));
+    dbTaches=(await FriDB.getTaches().catch(function(){return[];})).filter(function(t){return t.type!=="modele";});
     dbEnfants=(await FriDB.getEnfants().catch(function(){return[];}));
     loadPeriodes(await FriDB.getCampagnes().catch(function(){return[];}));
     console.log("[Dashboard] activites:",dbActivites.length,"inscriptions:",dbInscriptions.length,"budget entrees:",dbBudgetE.length,"depenses:",dbBudgetD.length);
