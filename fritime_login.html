@@ -147,7 +147,25 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
         </div>
         <div class="fg">
           <label class="fl">Commune / village *</label>
-          <input class="fi" id="r-commune" placeholder="Ex. Albeuve" />
+          <select class="fi" id="r-commune" onchange="toggleAutreCommune()">
+            <option value="">— Choisir —</option>
+            <optgroup label="Commune de Haut-Intyamon">
+              <option value="Albeuve">Albeuve</option>
+              <option value="Lessoc">Lessoc</option>
+              <option value="Montbovon">Montbovon</option>
+              <option value="Neirivue">Neirivue</option>
+              <option value="Sciernes">Sciernes</option>
+            </optgroup>
+            <optgroup label="Commune de Bas-Intyamon">
+              <option value="Enney">Enney</option>
+              <option value="Villars-sous-Mont">Villars-sous-Mont</option>
+            </optgroup>
+            <optgroup label="Commune de Grandvillard">
+              <option value="Grandvillard">Grandvillard</option>
+            </optgroup>
+            <option value="__autre__">Autre...</option>
+          </select>
+          <input class="fi" id="r-commune-autre" placeholder="Préciser la commune" style="display:none;margin-top:6px" />
           <div class="err" id="err-r-commune">Obligatoire</div>
         </div>
       </div>
@@ -331,6 +349,11 @@ async function doLogin(){
   setTimeout(function(){window.location.href="fritime_dashboard.html";},800);
 }
 
+function toggleAutreCommune(){
+  const sel=document.getElementById("r-commune"),inp=document.getElementById("r-commune-autre");
+  inp.style.display=sel.value==="__autre__"?"block":"none";
+  if(sel.value!=="__autre__")inp.value="";
+}
 async function doRegister(){
   let ok=true;
   ok=chkField("r-prenom","err-r-prenom",v=>!!v)&&ok;
@@ -339,6 +362,12 @@ async function doRegister(){
   ok=chkField("r-role","err-r-role",v=>!!v)&&ok;
   ok=chkField("r-tel","err-r-tel",v=>v.replace(/\D/g,"").length>=9)&&ok;
   ok=chkField("r-commune","err-r-commune",v=>!!v)&&ok;
+  if(document.getElementById("r-commune").value==="__autre__"){
+    const a=document.getElementById("r-commune-autre");
+    const okA=!!a.value.trim();
+    a.classList.toggle("error",!okA);
+    if(!okA){document.getElementById("err-r-commune").classList.add("on");ok=false;}
+  }
   const pwd=document.getElementById("r-pwd").value;
   const pwd2=document.getElementById("r-pwd2").value;
   const pwdOk=pwd.length>=8&&/[A-Z]/.test(pwd)&&/[0-9]/.test(pwd);
@@ -356,7 +385,8 @@ async function doRegister(){
   const email=document.getElementById("r-email").value.trim().toLowerCase();
   const role=document.getElementById("r-role").value;
   const tel=document.getElementById("r-tel").value.trim();
-  const commune=document.getElementById("r-commune").value.trim();
+  const communeSel=document.getElementById("r-commune").value.trim();
+  const commune=communeSel==="__autre__"?document.getElementById("r-commune-autre").value.trim():communeSel;
   const errBox=document.getElementById("reg-err");
   const btn=document.querySelector("#reg-form .btn-submit");
   errBox.classList.remove("on");
