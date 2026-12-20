@@ -395,6 +395,7 @@ function doLogout(){
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Source de l'idée</label><input class="fi" id="f-source" placeholder="Ex: Membre du comité, parent, internet..." /></div>
+    <div class="fg"><label class="fl">Prestataire suggéré</label><input class="fi" id="f-prest" list="dl-prest" placeholder="Choisis dans la liste ou écris un nom" autocomplete="off" /><datalist id="dl-prest"></datalist></div>
     <div class="fg"><label class="fl">Statut</label>
       <select class="fi" id="f-statut">
         <option value="idee">Idée</option>
@@ -721,7 +722,7 @@ function openCreate(){
   editId=null;
   document.getElementById("create-title").textContent="Nouvelle idée";
   document.getElementById("f-del-btn").style.display="none";
-  ["f-titre","f-souscat","f-source","f-notes"].forEach(id=>document.getElementById(id).value="");
+  ["f-titre","f-souscat","f-source","f-prest","f-notes"].forEach(id=>document.getElementById(id).value="");
   ["f-agemin","f-agemax","f-cout"].forEach(id=>document.getElementById(id).value="");
   document.getElementById("f-desc").value="";
   document.getElementById("f-statut").value="idee";
@@ -745,6 +746,7 @@ function openEdit(id){
   document.getElementById("f-agemax").value=i.ageMax||"";
   document.getElementById("f-cout").value=i.cout||"";
   document.getElementById("f-source").value=i.source||"";
+  document.getElementById("f-prest").value=i.prestataire_suggere||i.prestataireSuggere||"";
   document.getElementById("f-statut").value=i.statut;
   document.getElementById("f-utilise").checked=i.utilise||false;
   document.getElementById("f-notes").value=i.notes||"";
@@ -768,7 +770,8 @@ async function saveIdee(){
     ageMin:parseInt(document.getElementById('f-agemin').value)||null,
     ageMax:parseInt(document.getElementById('f-agemax').value)||null,
     coutEstime:parseFloat(document.getElementById('f-cout').value)||null,
-    prestataireSuggere:document.getElementById('f-source').value.trim(),
+    source:document.getElementById('f-source').value.trim(),
+    prestataireSuggere:document.getElementById('f-prest').value.trim(),
     statut:document.getElementById('f-statut').value,
     notes:document.getElementById('f-notes').value.trim(),
     votes:[],
@@ -825,6 +828,7 @@ function renderDet(){
       <div><div class="dl">Tranche d'âge</div><div class="dv">${i.ageMin||"?"}–${i.ageMax||"?"} ans</div></div>
       <div><div class="dl">Coût estimé</div><div class="dv">${i.cout?`~${i.cout} CHF`:"Gratuit"}</div></div>
       <div><div class="dl">Source</div><div class="dv">${i.source||"—"}</div></div>
+      <div><div class="dl">Prestataire suggéré</div><div class="dv">${i.prestataire_suggere||i.prestataireSuggere||"—"}</div></div>
       <div><div class="dl">Ajoutée le</div><div class="dv">${fmtDate(i.date)}</div></div>
     </div>
     <div class="vote-det">
@@ -906,11 +910,7 @@ function switchMainTab(name, btn){
   document.getElementById("panel-prest").style.display=name==="prest"?"block":"none";
 }
 
-let prestSugg=[
-  {id:1,nom:"Cirque Romandie",cat:"Arts",activite:"Jonglage, acrobaties",contact:"info@cirquerom.ch",url:"https://cirquerom.ch",cout:300,suggesteur:"Sophie Remy",notes:"Vu lors du festival de Bulle, très adapté aux enfants.",statut:"acontacter"},
-  {id:2,nom:"Ferme du Moléson",cat:"Nature",activite:"Visite ferme, traite des vaches",contact:"ferme@moleson.ch",url:"",cout:0,suggesteur:"Jean Martin",notes:"Gratuit pour les groupes scolaires et associatifs.",statut:"contacte"},
-];
-let nPrestSugg=3;
+let prestSugg=[];
 let editPrestId=null;
 
 const PREST_STATUT={suggere:{lbl:"Suggéré",bg:"#f1efea",col:"#444"},acontacter:{lbl:"À contacter",bg:"#faeeda",col:"#633806"},contacte:{lbl:"Contacté",bg:"#e6f1fb",col:"#0c447c"},integre:{lbl:"Intégré",bg:"#eaf3de",col:"#275a0a"}};
@@ -968,24 +968,68 @@ function openEditPrest(id){
   document.getElementById("mPrestCreate").style.display="flex";
 }
 function closePrestCreate(){document.getElementById("mPrestCreate").style.display="none";}
-function savePrestSugg(){
+var PREST_SQL="create table if not exists prestataires_suggeres (id bigserial primary key, nom text, cat text, activite text, contact text, url text, cout numeric, suggesteur text, notes text, statut text default 'suggere', prestataire_id bigint, created_at timestamptz default now());\nalter table prestataires_suggeres disable row level security;\nnotify pgrst, 'reload schema';";
+function prestErreur(e){alert("L'enregistrement n'a pas abouti : "+((e&&e.message)||e)+"\n\nSi le message parle d'une table inconnue, exécute ceci dans Supabase (SQL Editor) :\n\n"+PREST_SQL);}
+async function loadPrestSuggDB(){
+  try{
+    var r=await FriDB.query('prestataires_suggeres','GET',null,'?order=id');
+    prestSugg=(r||[]).map(function(x){return {id:x.id,nom:x.nom||'',cat:x.cat||'',activite:x.activite||'',contact:x.contact||'',url:x.url||'',cout:Number(x.cout)||0,suggesteur:x.suggesteur||'',notes:x.notes||'',statut:x.statut||'suggere',prestataire_id:x.prestataire_id||null};});
+  }catch(e){console.warn('prestataires_suggeres:',e);prestSugg=[];var g=document.getElementById('grid-prest');if(g)g.setAttribute('data-erreur','1');}
+  renderPrest();remplirListesPrest();
+}
+async function remplirListesPrest(){
+  var noms=[];
+  try{var off=await FriDB.getPrestataires();(off||[]).forEach(function(x){if(x.nom&&noms.indexOf(x.nom)<0)noms.push(x.nom);});}catch(e){}
+  prestSugg.forEach(function(x){if(x.nom&&noms.indexOf(x.nom)<0)noms.push(x.nom);});
+  var dl=document.getElementById('dl-prest');if(dl)dl.innerHTML=noms.sort().map(function(n){return '<option value="'+n.replace(/"/g,'&quot;')+'">';}).join('');
+  try{var m=await FriDB.getMembres();var sel=document.getElementById('ps-suggesteur');
+    if(sel&&m&&m.length){var cur=sel.value;sel.innerHTML='<option value="">— Membre —</option>'+m.map(function(x){var n=((x.prenom||'')+' '+(x.nom||'')).trim();return '<option>'+n+'</option>';}).join('');sel.value=cur;}}catch(e){}
+}
+async function savePrestSugg(){
   const nom=document.getElementById("ps-nom").value.trim();
   if(!nom){alert("Le nom est obligatoire");return;}
   const data={nom,cat:document.getElementById("ps-cat").value,activite:document.getElementById("ps-activite").value.trim(),contact:document.getElementById("ps-contact").value.trim(),url:document.getElementById("ps-url").value.trim(),cout:parseFloat(document.getElementById("ps-cout").value)||0,suggesteur:document.getElementById("ps-suggesteur").value,notes:document.getElementById("ps-notes").value.trim(),statut:document.getElementById("ps-statut").value};
-  if(editPrestId){prestSugg=prestSugg.map(p=>p.id===editPrestId?{...p,...data}:p);}
-  else{prestSugg.push({id:nPrestSugg++,...data});}
-  closePrestCreate();renderPrest();
+  try{
+    if(editPrestId){
+      var r=await FriDB.query('prestataires_suggeres','PATCH',data,'?id=eq.'+editPrestId);
+      if(!r||!r.length)throw new Error("la base n'a modifié aucune ligne (droit d'écriture manquant ?)");
+      prestSugg=prestSugg.map(p=>p.id===editPrestId?{...p,...data}:p);
+    }else{
+      var r2=await FriDB.query('prestataires_suggeres','POST',data,'');
+      if(!r2||!r2[0])throw new Error("la base n'a rien enregistré");
+      prestSugg.push({id:r2[0].id,...data});
+    }
+  }catch(e){prestErreur(e);return;}
+  closePrestCreate();renderPrest();remplirListesPrest();
 }
-function deletePrestSugg(){
-  if(confirm("Supprimer ce prestataire suggéré ?")){prestSugg=prestSugg.filter(p=>p.id!==editPrestId);closePrestCreate();renderPrest();}
+async function deletePrestSugg(){
+  if(!confirm("Supprimer ce prestataire suggéré ?"))return;
+  try{await FriDB.query('prestataires_suggeres','DELETE',null,'?id=eq.'+editPrestId);}catch(e){prestErreur(e);return;}
+  prestSugg=prestSugg.filter(p=>p.id!==editPrestId);closePrestCreate();renderPrest();remplirListesPrest();
 }
 
-function integrerPrestataire(id){
+async function integrerPrestataire(id){
   const p=prestSugg.find(x=>x.id===id);if(!p)return;
-  if(!confirm("Intégrer \""+p.nom+"\" dans la liste officielle des prestataires ?"))return;
-  prestSugg=prestSugg.map(x=>x.id===id?{...x,statut:"integre"}:x);
-  renderPrest();
-  alert(p.nom+" a été marqué comme intégré. Il apparaîtra dans Contacts, onglet Prestataires.");
+  if(!confirm("Intégrer \""+p.nom+"\" dans la liste officielle des prestataires (page Contacts) ?"))return;
+  try{
+    var off=await FriDB.getPrestataires();
+    var ex=(off||[]).find(function(x){return String(x.nom||'').trim().toLowerCase()===p.nom.trim().toLowerCase();});
+    var pid=ex?ex.id:null;
+    if(!ex){
+      var contact=p.contact||'';
+      var notes=[p.activite?'Activité proposée : '+p.activite:'',p.cout>0?'Coût estimé : '+p.cout+' CHF':'',p.suggesteur?'Suggéré par '+p.suggesteur:'',p.notes||''].filter(Boolean).join('\n');
+      var obj={nom:p.nom,type:p.cat||null,cat:p.cat||null,url:p.url||null,gratuit:p.cout===0,notes:notes||null};
+      if(contact.indexOf('@')>=0)obj.email=contact;else if(contact)obj.cn=contact;
+      var cr=await FriDB.savePrestataire(obj);
+      if(!cr||!cr[0])throw new Error("le prestataire n'a pas été créé dans la liste officielle");
+      pid=cr[0].id;
+    }
+    var up=await FriDB.query('prestataires_suggeres','PATCH',{statut:'integre',prestataire_id:pid},'?id=eq.'+id);
+    if(!up||!up.length)throw new Error("la suggestion n'a pas pu être marquée comme intégrée");
+    prestSugg=prestSugg.map(x=>x.id===id?{...x,statut:'integre',prestataire_id:pid}:x);
+    renderPrest();remplirListesPrest();
+    alert(ex?p.nom+" existait déjà dans la liste officielle : la suggestion y est simplement rattachée.":p.nom+" a été ajouté à la liste officielle des prestataires (page Contacts).");
+  }catch(e){alert("L'intégration n'a pas abouti : "+((e&&e.message)||e));}
 }
 
 function openImport(){
@@ -1205,6 +1249,7 @@ async function loadIdeesDB(){
       });
     }
     render();
+    await loadPrestSuggDB();
   }catch(e){console.warn('DB:',e);}
 }
 loadIdeesDB();
