@@ -1,4 +1,5 @@
 const { habillerEntete } = require('./_habillage');
+const { rappelsActivites } = require('./_rappel_activites');
 /**
  * FRI-TIME INTYAMON : Cron : sondage de satisfaction envoyé automatiquement
  * Tourne chaque matin via Vercel Cron (voir vercel.json).
@@ -151,6 +152,9 @@ module.exports = async function handler(req, res) {
         l.envoye = true;
       } catch (e) { l.erreur = e.message; }
     }
+    // rappel aux familles 7 jours avant l'activité (une erreur ici ne bloque pas les sondages)
+    try { rapport.rappels = await rappelsActivites({ sb, sendEmail, jour7: jourZurich(7), simuler }); }
+    catch (e) { rapport.rappels = { erreur: e.message }; }
     return res.status(200).json(rapport);
   } catch (e) {
     console.error('cron-sondages:', e);
