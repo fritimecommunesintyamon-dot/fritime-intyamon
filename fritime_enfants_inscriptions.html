@@ -1407,13 +1407,21 @@ function activitesPretesSelection(){
 // pour les activités suivantes du même lot (donc il ne passe pas prioritaire partout à la fois).
 function calculerSelection(actIds){
   var partic={},retenuDans={};
-  inscriptions.forEach(function(i){if(i.statut==="confirme"){var k=String(i.enfantId);partic[k]=(partic[k]||0)+1;}});
+  // une participation = une place obtenue (confirmée, ou déjà passée en « présent »)
+  inscriptions.forEach(function(i){if(i.statut==="confirme"||i.statut==="present"||i.statut==="selectionne"){var k=String(i.enfantId);partic[k]=(partic[k]||0)+1;}});
   return actIds.map(function(actId){
     var activite=activites.find(function(a){return String(a.id)===String(actId);});
     var places=activite.places||0;
-    var confirmes=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="confirme";}).length;
+    var pris=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&(i.statut==="confirme"||i.statut==="selectionne"||i.statut==="present"||i.statut==="absent");});
+    var confirmes=pris.length;
+    var dejaPlace={};pris.forEach(function(i){dejaPlace[String(i.enfantId)]=true;});
     var dispo=Math.max(0,places-confirmes);
-    var enAttente=inscriptions.filter(function(i){return String(i.activiteId)===String(actId)&&i.statut==="attente";});
+    var vus={};
+    // un enfant n'est candidat qu'une fois, et pas s'il a déjà une place dans cette activité
+    var enAttente=inscriptions.filter(function(i){
+      if(String(i.activiteId)!==String(actId)||i.statut!=="attente")return false;
+      var k=String(i.enfantId);if(dejaPlace[k]||vus[k])return false;vus[k]=true;return true;
+    });
     var candidats=enAttente.map(function(insc){
       var enfant=enfants.find(function(e){return String(e.id)===String(insc.enfantId);});
       var k=String(insc.enfantId);
