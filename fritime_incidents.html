@@ -25,6 +25,9 @@ h1{font-size:20px;font-weight:600}
 .toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap;align-items:center}
 .search{flex:1;min-width:160px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit}
 .filter-btn{padding:4px 12px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:12px;color:#666}
+.cnt-tab{display:inline-block;min-width:22px;padding:1px 8px;border-radius:12px;background:rgba(0,0,0,.1);font-size:13px;font-weight:700;text-align:center;margin-left:4px}
+.filter-btn.active .cnt-tab{background:rgba(255,255,255,.25)}
+#metrics{display:none}
 .filter-btn.active{background:#275a0a;color:#fff;border-color:#275a0a}
 .table-wrap{background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -286,11 +289,11 @@ function doLogout(){
 <div class="metrics" id="metrics"></div>
 
 <div class="ft-tabbar">
-  <button class="filter-btn active" onclick="setFilter('tous',this)">Tous</button>
-  <button class="filter-btn" onclick="setFilter('ouvert',this)">Ouverts</button>
-  <button class="filter-btn" onclick="setFilter('traitement',this)">En traitement</button>
-  <button class="filter-btn" onclick="setFilter('cloture',this)">Clôturés</button>
-  <button class="filter-btn" onclick="setFilter('critique',this)">🔴 Critiques</button>
+  <button class="filter-btn active" onclick="setFilter('tous',this)">Tous <span class="cnt-tab" id="cnt-tous"></span></button>
+  <button class="filter-btn" onclick="setFilter('ouvert',this)">Ouverts <span class="cnt-tab" id="cnt-ouvert"></span></button>
+  <button class="filter-btn" onclick="setFilter('traitement',this)">En traitement <span class="cnt-tab" id="cnt-traitement"></span></button>
+  <button class="filter-btn" onclick="setFilter('cloture',this)">Clôturés <span class="cnt-tab" id="cnt-cloture"></span></button>
+  <button class="filter-btn" onclick="setFilter('critique',this)">🔴 Critiques <span class="cnt-tab" id="cnt-critique"></span></button>
 </div>
 <div class="toolbar">
   <input class="search" id="search" placeholder="Rechercher un incident..." oninput="render()" />
@@ -423,13 +426,7 @@ function renderMetrics(){
   const enCours=rapports.filter(r=>r.statut==="traitement").length;
   const clos=rapports.filter(r=>r.statut==="cloture").length;
   const critiques=rapports.filter(r=>r.gravite==="critique").length;
-  document.getElementById("metrics").innerHTML=[
-    {val:rapports.length,lbl:"Total"},
-    {val:ouverts,lbl:"Ouverts",color:ouverts?"#791f1f":"inherit"},
-    {val:enCours,lbl:"En traitement",color:enCours?"#633806":"inherit"},
-    {val:clos,lbl:"Clôturés"},
-    {val:critiques,lbl:"Critiques",color:critiques?"#791f1f":"inherit"},
-  ].map(x=>`<div class="metric"><div class="metric-val" style="color:${x.color||"inherit"}">${x.val}</div><div class="metric-lbl">${x.lbl}</div></div>`).join("");
+  [["tous",rapports.length],["ouvert",ouverts],["traitement",enCours],["cloture",clos],["critique",critiques]].forEach(function(x){var el=document.getElementById("cnt-"+x[0]);if(el)el.textContent=x[1];});
 
   // Alerte critiques
   const crits=rapports.filter(r=>r.gravite==="critique"&&r.statut!=="cloture");
