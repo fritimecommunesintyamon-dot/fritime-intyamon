@@ -3274,7 +3274,7 @@ function campBudgetHtml(acts,mail){
       +'<td style="'+F+'padding:12px 8px;border-bottom:1px solid #e8e5dc;vertical-align:top;font-size:'+fp+';color:#444">'+det+'</td>'
       +'<td style="'+F+'padding:12px 0 12px 4px;border-bottom:1px solid #e8e5dc;vertical-align:top;text-align:right;white-space:nowrap;font-size:'+fs+';font-weight:700;color:'+(x.total>0?'#222':'#bbb')+'">'+(x.total>0?chf(x.total)+' CHF':'—')+'</td></tr>';
   }).join('');
-  var head='<tr><td style="'+F+'padding:0 4px 6px 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #1a1a1a">Activité</td><td style="'+F+'padding:0 8px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #1a1a1a">Frais du comité</td><td style="'+F+'padding:0 0 6px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #1a1a1a;text-align:right">Total</td></tr>';
+  var head='<tr><td style="'+F+'padding:0 4px 6px 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a">Activité</td><td style="'+F+'padding:0 8px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a">Frais du comité</td><td style="'+F+'padding:0 0 6px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a;text-align:right">Total</td></tr>';
   var tot='<table role="presentation" style="border-collapse:collapse;width:100%;margin-top:14px"><tr><td style="'+F+'background:#fdf3e1;border:2px solid #EF9F27;border-radius:10px;padding:14px 16px;font-size:'+fs+';font-weight:700;color:#5a3b00">Total à la charge du comité</td><td style="'+F+'background:#fdf3e1;border:2px solid #EF9F27;border-left:0;border-radius:10px;padding:14px 16px;text-align:right;white-space:nowrap;font-size:'+(mail?'22px':'16pt')+';font-weight:800;color:#5a3b00">'+chf(d.total)+' CHF</td></tr></table>';
   var note=d.autres>0?'<div style="'+F+'font-size:'+fp+';color:#888;margin-top:8px">Non compté : '+chf(d.autres)+' CHF de frais pris en charge par le prestataire ou par d\'autres.</div>':'';
   return '<table role="presentation" class="budtab" style="border-collapse:collapse;width:100%">'+head+rows+'</table>'+tot+note;
@@ -3286,7 +3286,7 @@ function campMailCorps(r,msgTexte){
   var lignes=r.acts.map(function(a){
     var x=a.date?new Date(String(a.date).slice(0,10)+'T12:00:00'):null;if(x&&isNaN(x))x=null;
     var hor=hh(a.heureDebut)&&hh(a.heureFin)?hh(a.heureDebut)+' à '+hh(a.heureFin):hh(a.heureDebut);
-    return '<tr><td style="'+F+'width:64px;padding:12px 12px 12px 0;border-bottom:1px solid #e8e5dc;vertical-align:top"><table role="presentation" style="border-collapse:collapse;width:56px"><tr><td style="'+F+'background:#1a1a1a;color:#fff;text-align:center;border-radius:8px;padding:6px 0"><div style="font-size:20px;font-weight:800;line-height:1.1">'+(x?x.getDate():'?')+'</div><div style="font-size:10px;letter-spacing:.08em;color:#EF9F27;font-weight:700">'+(x?MOIS[x.getMonth()]:'')+'</div></td></tr></table></td>'
+    return '<tr><td style="'+F+'width:64px;padding:12px 12px 12px 0;border-bottom:1px solid #e8e5dc;vertical-align:top"><table role="presentation" style="border-collapse:collapse;width:56px"><tr><td style="'+F+'background:#275a0a;color:#fff;text-align:center;border-radius:8px;padding:6px 0"><div style="font-size:20px;font-weight:800;line-height:1.1">'+(x?x.getDate():'?')+'</div><div style="font-size:10px;letter-spacing:.08em;color:#f6c25b;font-weight:700">'+(x?MOIS[x.getMonth()]:'')+'</div></td></tr></table></td>'
       +'<td style="'+F+'padding:12px 0;border-bottom:1px solid #e8e5dc;vertical-align:top;font-size:14px;color:#222"><div style="font-weight:700;font-size:15px">'+esc(a.nom)+'</div>'
       +'<div style="color:#791f1f;font-weight:700;font-size:13px;margin-top:2px">'+esc((x?JOURS[x.getDay()]+' '+fd(a.date):'')+(hor?' · '+hor:''))+'</div>'
       +(a.lieu?'<div style="color:#666;font-size:13px;margin-top:2px">📍 '+esc(a.lieu)+'</div>':'')+'</td></tr>';
@@ -3295,7 +3295,7 @@ function campMailCorps(r,msgTexte){
   var dl=c.deadline?String(c.deadline).slice(0,10):'';
   var titreSec=function(t){return '<div style="'+F+'font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#EF9F27;margin:26px 0 8px">'+t+'</div>';};
   return '<div style="background:#f5f5f3;padding:20px 8px"><table role="presentation" style="border-collapse:collapse;width:100%;max-width:640px;margin:0 auto;background:#fff;border-radius:12px">'
-    +'<tr><td style="'+F+'background:#1a1a1a;color:#fff;padding:22px 26px;border-radius:12px 12px 0 0"><div style="font-size:11px;letter-spacing:.2em;opacity:.7;font-weight:700">FRI-TIME INTYAMON</div>'
+    +'<tr><td style="'+F+'background:#275a0a;color:#fff;padding:22px 26px;border-radius:12px 12px 0 0"><div style="font-size:11px;letter-spacing:.2em;opacity:.7;font-weight:700">FRI-TIME INTYAMON</div>'
     +'<div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:6px">'+esc(c.titre||'Calendrier des activités')+'</div>'
     +(c.theme?'<div style="margin-top:8px"><span style="background:#EF9F27;color:#1a1a1a;font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px">Thème : '+esc(c.theme)+'</span></div>':'')
     +(c.periode?'<div style="font-size:14px;opacity:.85;margin-top:8px">'+esc(c.periode)+'</div>':'')+'</td></tr>'
@@ -3344,6 +3344,7 @@ function campConstruire(id,pourMail){
    +'.cover:after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#EF9F27;opacity:.9}'
    +'.cover:before{content:"";position:absolute;right:60px;top:60px;width:70px;height:70px;border-radius:50%;background:#275a0a;opacity:.95}'
    +'.brand{font-size:10pt;letter-spacing:.2em;opacity:.75;font-weight:700}.cover h1{margin:6px 0 0;font-size:26pt;line-height:1.1;max-width:75%;position:relative;z-index:2}.per{font-size:12pt;opacity:.85;margin-top:4px;position:relative;z-index:2}'
+   +'.cover.vert{background:#275a0a}.cover.vert:before{background:#fff;opacity:.18}'
    +'.intro{margin:10px 2px 8px;font-size:10.5pt;color:#333}'
    +'.dl{display:flex;align-items:center;gap:12px;background:#fcebeb;border:2px solid #791f1f;color:#791f1f;border-radius:12px;padding:8px 16px;margin:0 0 12px;font-size:14pt;font-weight:800}.dl small{font-size:9.5pt;font-weight:600;color:#5a1616;display:block}'
    +'.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{border:1px solid #d9d5c8;border-radius:12px;overflow:hidden;break-inside:avoid;background:#fff}'
@@ -3355,10 +3356,11 @@ function campConstruire(id,pourMail){
    +'.bs{break-inside:avoid;border-left:5px solid #EF9F27;padding:2px 0 2px 12px;margin-top:6px}.bs h2{font-size:11.5pt;margin:0 0 4px}.bs ul{margin:0 0 0 16px;padding:0;font-size:9.5pt}.bs li{margin-bottom:2px}'
    +'.ft{margin-top:10px;text-align:center;font-size:9pt;color:#666}'
    +'.budpage{break-before:page;page-break-before:always;margin-top:18px}.budtab{-webkit-print-color-adjust:exact;print-color-adjust:exact}.budpage h2{font-size:20pt;margin:6px 0 2px}'
-   +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px;z-index:9}.pad{height:36px}@media print{.bar,.pad{display:none}}';
+   +'@media screen{html{background:#e9e8e3}body{max-width:794px;margin:0 auto;padding:12px 22px 34px;background:#fff;box-shadow:0 2px 16px rgba(0,0,0,.18);min-height:100vh}}@media screen and (max-width:640px){body{padding:10px 10px 24px}.grid{grid-template-columns:1fr}.cover h1{max-width:100%}}'
+   +'.bar{position:fixed;top:0;left:0;right:0;background:#fffbe6;border-bottom:1px solid #e0c200;padding:8px;text-align:center;font-size:12px;z-index:9}.pad{height:36px}@media print{.bar,.pad{display:none}html{background:#fff}body{box-shadow:none;max-width:none;padding:0}}';
   var html='<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>'+esc(c.titre||'Calendrier Fri-Time')+'</title><style>'+css+'</style></head><body>'
    +'<div class="bar">Aperçu avant impression : <button onclick="window.print()">🖨️ Imprimer</button> (choisis « Enregistrer en PDF » pour obtenir un fichier)</div><div class="pad"></div>'
-   +'<div class="cover"><div class="brand">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.theme?'<div class="per" style="font-weight:700">Thème : '+esc(c.theme)+'</div>':'')+(c.periode?'<div class="per">'+esc(c.periode)+'</div>':'')+'</div>'
+   +'<div class="cover'+(pourMail?' vert':'')+'"><div class="brand">FRI-TIME INTYAMON</div><h1>'+esc(c.titre||'Calendrier des activités')+'</h1>'+(c.theme?'<div class="per" style="font-weight:700">Thème : '+esc(c.theme)+'</div>':'')+(c.periode?'<div class="per">'+esc(c.periode)+'</div>':'')+'</div>'
    +(pourMail?'':('<div class="intro">Des activités extra-scolaires pour les enfants de la vallée de l\'Intyamon. Chaque activité a lieu une seule fois, les places sont limitées et l\'inscription est obligatoire.</div>'
    +(dl?'<div class="dl"><span>⏰</span><div><small>Pensez à vous inscrire à temps</small>Inscriptions jusqu\'au '+fd(dl)+'</div></div>':'')))
    +'<div class="grid">'+cartes+'</div>'
