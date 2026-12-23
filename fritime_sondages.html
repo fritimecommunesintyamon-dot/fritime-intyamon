@@ -253,10 +253,16 @@ function doLogout(){
 
 <div class="header">
   <div><h1>Sondages de satisfaction</h1><div class="subtitle">Savoir ce que les familles ont pensé des activités</div></div>
-  <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn" onclick="toggleHelp('help-sondages')" style="background:#fff;color:#275a0a;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">&#x2753; Aide</button><button class="btn btn-primary" title="Envoie le sondage de satisfaction aux parents d'une activité déjà réalisée" onclick="openSend()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage aux parents</button><button class="btn" id="btn-sond-prest" title="Envoie le sondage de satisfaction au prestataire d'une activité déjà réalisée" onclick="openSendP()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage au prestataire</button></div>
+  <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn" onclick="toggleHelp('help-sondages')" style="background:#fff;color:#275a0a;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">&#x2753; Aide</button><button class="btn btn-primary" id="btn-sond-parents" title="Envoie le sondage de satisfaction aux parents d'une activité déjà réalisée" onclick="openSend()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage aux parents</button><button class="btn" id="btn-sond-prest" title="Envoie le sondage de satisfaction au prestataire d'une activité déjà réalisée" onclick="openSendP()" style="display:none;background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage au prestataire</button></div>
 </div>
 <div class="ft-intro"><span class="ico">😊</span><div><strong>Ici tu demandes l'avis des familles après une activité.</strong><ul><li>Clique sur <strong>+ Sondage aux parents</strong>, choisis l'activité : un e-mail avec un petit questionnaire part vers les parents des enfants inscrits.</li><li><strong>Envoi automatique :</strong> le lendemain d'une activité réalisée, le sondage part tout seul vers les familles des enfants qui y ont participé. Les activités annulées (ou annulées pour cause de météo), les enfants absents, suspendus ou en liste d'attente sont exclus. Le bouton ci-dessus reste utile pour un envoi manuel.</li><li>Les réponses arrivent dans le tableau. Clique sur une ligne pour lire les notes et les commentaires.</li><li>Utilise les résultats pour améliorer les prochaines activités.</li></ul></div></div>
 <div id="help-sondages" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x2B50; Module Sondages &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : recueillir les retours des parents apr&egrave;s chaque activit&eacute;.</div><div style="padding:2px 0">&#x1F4E7; <strong>Envoyer</strong> : <em>+ Sondage aux parents</em> &rarr; choisissez activit&eacute; et destinataires. Email envoy&eacute; automatiquement.</div><div style="padding:2px 0">&#x1F4CA; <strong>R&eacute;sultats</strong> : cliquez sur un sondage &rarr; taux de r&eacute;ponse, notes, commentaires.</div><div style="padding:2px 0">&#x1F4C8; <strong>Am&eacute;lioration</strong> : utilisez les r&eacute;sultats pour identifier les points forts et axes d'am&eacute;lioration.</div></div></div>
+<div class="ft-tabbar">
+  <button class="filter-btn active" id="stab-fam" onclick="switchSondTab('fam',this)">👨‍👩‍👧 Sondages des familles</button>
+  <button class="filter-btn" id="stab-prest" onclick="switchSondTab('prest',this)">🤝 Sondages des prestataires</button>
+</div>
+
+<div id="sond-fam">
 <div class="metrics" id="metrics"></div>
 
 <div class="section">
@@ -271,8 +277,10 @@ function doLogout(){
     <tbody id="tbody"></tbody>
   </table>
 </div>
+</div><!-- /sond-fam -->
 
-<div class="section" style="margin-top:1.5rem">
+<div id="sond-prest" style="display:none">
+<div class="section">
   <div class="section-header">
     <span class="section-title">Sondages des prestataires</span>
   </div>
@@ -282,6 +290,7 @@ function doLogout(){
     <tbody id="tbody-p"><tr><td colspan="6" style="color:#aaa;padding:14px">Chargement…</td></tr></tbody>
   </table>
 </div>
+</div><!-- /sond-prest -->
 
 </div>
 
@@ -427,6 +436,15 @@ function aeuLieu(a){
   if(a.statut==='realise')return true;
   var d=new Date(),auj=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);
   return !!a.date&&String(a.date).slice(0,10)<=auj;
+}
+function switchSondTab(n,btn){
+  document.getElementById("sond-fam").style.display=n==="fam"?"":"none";
+  document.getElementById("sond-prest").style.display=n==="prest"?"":"none";
+  document.getElementById("stab-fam").classList.toggle("active",n==="fam");
+  document.getElementById("stab-prest").classList.toggle("active",n==="prest");
+  var bp=document.getElementById("btn-sond-parents"),bq=document.getElementById("btn-sond-prest");
+  if(bp)bp.style.display=n==="fam"?"":"none";
+  if(bq)bq.style.display=n==="prest"?"":"none";
 }
 function openSend(){
   // Populate activites select dynamically
