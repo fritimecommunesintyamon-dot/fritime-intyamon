@@ -65,7 +65,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
     <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
 
     <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Pour votre enfant</div>
-    <div class="question">Comment s'est passée la journée pour votre enfant ?</div>
+    <div class="question" id="q-enfant">Comment s'est passée la journée pour votre enfant ?</div>
 
     <div class="smileys-wrap" id="smileys">
       <div class="smiley-item">
@@ -91,7 +91,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
     </div>
 
     <div id="refaire-section" style="display:none;margin-top:1.5rem;text-align:left">
-      <div style="font-size:14px;font-weight:500;margin-bottom:10px;text-align:center">Votre enfant aimerait-il refaire cette activité ?</div>
+      <div id="q-refaire" style="font-size:14px;font-weight:500;margin-bottom:10px;text-align:center">Votre enfant aimerait-il refaire cette activité ?</div>
       <div class="refaire-group">
         <button class="refaire-btn" id="r-oui" onclick="selectRefaire('oui')">👍<span>Oui !</span></button>
         <button class="refaire-btn" id="r-peutetre" onclick="selectRefaire('peutetre')">🤔<span>Peut-être</span></button>
@@ -101,20 +101,20 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
 
     <div id="parent-section" style="display:none;margin-top:1.75rem;text-align:left;border-top:1px solid #eee;padding-top:1.25rem">
       <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;text-align:center">Pour vous <span style="font-weight:400;text-transform:none;letter-spacing:0">(facultatif)</span></div>
-      <div style="font-size:14px;font-weight:500;margin:12px 0 6px;text-align:center">Les informations reçues avant l'activité étaient-elles claires ?</div>
+      <div id="qt-info" style="font-size:14px;font-weight:500;margin:12px 0 6px;text-align:center">Les informations reçues avant l'activité étaient-elles claires ?</div>
       <div class="mini-sm" id="mini-info"></div>
-      <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">Comment était l'organisation le jour J (accueil, arrivée, départ) ?</div>
+      <div id="qt-orga" style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">Comment était l'organisation le jour J (accueil, arrivée, départ) ?</div>
       <div class="mini-sm" id="mini-orga"></div>
-      <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">L'inscription (formulaire, confirmation) était-elle simple ?</div>
+      <div id="qt-insc" style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">L'inscription (formulaire, confirmation) était-elle simple ?</div>
       <div class="mini-sm" id="mini-insc"></div>
       <div id="q-prix" style="display:none">
-        <div style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">La participation financière demandée vous a-t-elle semblé correcte ?</div>
+        <div id="qt-prix" style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">La participation financière demandée vous a-t-elle semblé correcte ?</div>
         <div class="mini-sm" id="mini-prix"></div>
       </div>
     </div>
 
     <div class="comment-section" id="comment-section" style="display:none;margin-top:1rem;text-align:left">
-      <label class="comment-label">Un mot pour nous ? <span style="color:#bbb">(optionnel)</span></label>
+      <label class="comment-label"><span id="q-comment">Un mot pour nous ?</span> <span style="color:#bbb">(optionnel)</span></label>
       <textarea class="comment-input" id="comment" rows="3" placeholder="L'activité, l'inscription, l'organisation : qu'avez-vous aimé, que pouvons-nous améliorer ?"></textarea>
     </div>
 
@@ -178,6 +178,27 @@ function montrer(id){document.querySelectorAll(".state").forEach(function(x){x.c
       if(Array.isArray(dej)&&dej.length)montrer("state-already");
     }
   }catch(e){console.warn("Sondage:",e);}
+})();
+
+
+// textes modifiables par le comité (module Sondages > Modifier les questions) ; si rien n'est lu, les textes d'origine restent
+(async function(){
+  try{
+    var r=await fetch(SB_URL+"/rest/v1/parametres?cle=eq.sondage_textes&select=valeur&limit=1",{headers:SB_HDR});
+    var j=await r.json();
+    if(!Array.isArray(j)||!j[0]||!j[0].valeur)return;
+    var v=typeof j[0].valeur==="string"?JSON.parse(j[0].valeur):j[0].valeur;
+    var c=(v&&v.parent)||{};
+    function poser(cle,id){if(c[cle]==null)return;var el=document.getElementById(id);if(!el)return;var t=String(c[cle]).trim();el.textContent=t;}
+    ["q_enfant","q_refaire"].forEach(function(k){var t=c[k];if(t&&String(t).trim())poser(k,k==="q_enfant"?"q-enfant":"q-refaire");});
+    [["q_info","info"],["q_orga","orga"],["q_insc","insc"],["q_prix","prix"]].forEach(function(x){
+      if(c[x[0]]==null)return;var t=String(c[x[0]]).trim();
+      var q=document.getElementById("qt-"+x[1]),m=document.getElementById("mini-"+x[1]);
+      if(!t){if(q)q.style.display="none";if(m)m.style.display="none";}else if(q)q.textContent=t;
+    });
+    if(c.q_comment!=null){var t=String(c.q_comment).trim(),cs=document.getElementById("comment-section");
+      if(!t){var cm=document.getElementById("comment");if(cm)cm.style.display="none";var lb=document.querySelector(".comment-label");if(lb)lb.style.display="none";}else document.getElementById("q-comment").textContent=t;}
+  }catch(e){console.warn("Textes sondage:",e);}
 })();
 
 function selectNote(n){

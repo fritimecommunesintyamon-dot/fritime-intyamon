@@ -67,9 +67,21 @@ function fdate(d){var p=String(d||'').slice(0,10).split('-');return p.length===3
 function maj(){document.getElementById('envoyer').disabled=!(QUESTIONS.every(function(q){return notes[q.k];})&&refaire);}
 function note(k,n){notes[k]=n;document.querySelectorAll('[data-k="'+k+'"] .sm').forEach(function(b,i){b.classList.toggle('on',i+1===n);});maj();}
 function choisirRefaire(v){refaire=v;document.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});maj();}
-document.getElementById('questions').innerHTML=QUESTIONS.map(function(q){
+function rendreQuestions(){document.getElementById('questions').innerHTML=QUESTIONS.map(function(q){
   return '<div data-k="'+q.k+'"><div class="q">'+q.l+'</div><div class="row">'+SM.map(function(s,i){return '<button class="sm" onclick="note(\''+q.k+'\','+(i+1)+')">'+s+'</button>';}).join('')+'</div><div class="lab"><span>Décevant</span><span>Excellent</span></div></div>';
-}).join('');
+}).join('');}
+rendreQuestions();
+(async function(){
+  try{ // textes modifiables par le comité (module Sondages > Modifier les questions)
+    var rc=await fetch(SB_URL+'/rest/v1/parametres?cle=eq.sondage_textes&select=valeur&limit=1',{headers:SB_HDR});
+    var jc=await rc.json();
+    if(Array.isArray(jc)&&jc[0]&&jc[0].valeur){
+      var vc=typeof jc[0].valeur==='string'?JSON.parse(jc[0].valeur):jc[0].valeur;var cp=(vc&&vc.prest)||{};
+      QUESTIONS.forEach(function(q){if(cp[q.k]&&String(cp[q.k]).trim())q.l=String(cp[q.k]).trim();});
+      rendreQuestions();
+    }
+  }catch(e){console.warn('Textes sondage:',e);}
+})();
 (async function(){
   if(!id){montrer('etat-err');return;}
   try{
