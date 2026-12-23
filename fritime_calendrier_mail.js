@@ -49,13 +49,13 @@ function campMailCorps(r,msgTexte){
   return '<div style="background:#f5f5f3;padding:20px 8px"><table role="presentation" style="border-collapse:collapse;width:100%;max-width:640px;margin:0 auto;background:#fff;border-radius:12px">'
     +'<tr><td style="'+F+'background:#1a1a1a;padding:24px 28px;text-align:center;border-radius:12px 12px 0 0"><div style="font-size:20px;font-weight:700;color:#fff"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div></td></tr>'
     +'<tr><td style="'+F+'background:#fff;padding:8px 26px 26px;font-size:14px;line-height:1.6;color:#222">'
-    +(c.theme?'<div style="margin-top:16px"><span style="background:#EF9F27;color:#1a1a1a;font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px">Thème : '+esc(c.theme)+'</span></div>':'')
+    +(c.theme?'<div style="margin-top:16px"><span style="background:#EF9F27;color:#1a1a1a;font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px">'+FriBrevo.T('fritime_cal.theme','Thème : {theme}',{theme:c.theme})+'</span></div>':'')
     +(c.periode?'<div style="font-size:14px;color:#555;margin-top:8px">'+esc(c.periode)+'</div>':'')
     +(msg?'<p style="margin:16px 0 0">'+msg+'</p>':'')
-    +(dl?'<div style="margin-top:16px;background:#fcebeb;border-left:4px solid #791f1f;color:#791f1f;font-weight:700;padding:10px 14px;border-radius:6px">Inscriptions des familles jusqu\'au '+fd(dl)+'</div>':'')
-    +titreSec('Activités du calendrier')+'<table role="presentation" style="border-collapse:collapse;width:100%">'+lignes+'</table>'
-    +titreSec('Budget : frais à la charge du comité')+campBudgetHtml(r.acts,true)
-    +'<div style="font-size:12px;color:#888;margin-top:22px;padding-top:12px;border-top:1px solid #e8e5dc">La version imprimable est jointe à ce mail, avec le budget en dernière page. Ouvre le fichier dans ton navigateur, puis « Imprimer » ou « Enregistrer en PDF ».</div>'
+    +(dl?'<div style="margin-top:16px;background:#fcebeb;border-left:4px solid #791f1f;color:#791f1f;font-weight:700;padding:10px 14px;border-radius:6px">'+FriBrevo.T('fritime_cal.deadline','Inscriptions des familles jusqu\'au {date}',{date:fd(dl)})+'</div>':'')
+    +titreSec(FriBrevo.T('fritime_cal.titre_activites','Activités du calendrier',{}))+'<table role="presentation" style="border-collapse:collapse;width:100%">'+lignes+'</table>'
+    +titreSec(FriBrevo.T('fritime_cal.titre_budget','Budget : frais à la charge du comité',{}))+campBudgetHtml(r.acts,true)
+    +'<div style="font-size:12px;color:#888;margin-top:22px;padding-top:12px;border-top:1px solid #e8e5dc">'+FriBrevo.T('fritime_cal.pied','La version imprimable est jointe à ce mail, avec le budget en dernière page. Ouvre le fichier dans ton navigateur, puis « Imprimer » ou « Enregistrer en PDF ».',{})+'</div>'
     +'</td></tr></table></div>';
 }
 
