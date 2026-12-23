@@ -562,7 +562,7 @@ const FriBrevo = {
       + '<p>Nous nous excusons sincèrement pour ce contretemps. La météo est malheureusement une contrainte sur laquelle nous n\'avons aucun contrôle. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
       + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
       + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
-    return await this.sendEmail(enf.pe, 'Activité annulée – mauvais temps : ' + a.nom, html, undefined, 'Activité annulée pour cause de mauvais temps');
+    return await this.sendEmail(enf.pe, 'Activité annulée – mauvais temps : ' + a.nom, html, undefined, 'Activité annulée\npour cause de mauvais temps');
   },
 
   async sendNouvelleDate(enf, a, insc, o) {
