@@ -323,6 +323,7 @@ function doLogout(){
   <button class="filter-btn" onclick="setFilter('assignee',this)">Assignées</button>
   <button class="filter-btn" onclick="setFilter('ouverte',this)">Non-assignées</button>
   <button class="filter-btn" onclick="setFilter('terminee',this)">Terminées</button>
+  <button class="filter-btn" id="btn-mes-taches" onclick="basculerMesTaches()" style="display:none;margin-left:6px;border-color:#EF9F27;color:#3d2600;font-weight:600" title="Affiche uniquement les tâches qui te sont assignées">👤 Mes tâches</button>
   <button class="filter-btn" id="btn-suppr-terminees" onclick="supprimerTerminees()" style="display:none;color:#a32d2d;border-color:#a32d2d" title="Supprime définitivement les tâches terminées affichées">🗑 Supprimer les tâches terminées</button>
 </div>
 
@@ -515,6 +516,24 @@ function renderMetrics(){
   document.getElementById('metrics').innerHTML=STATUTS.map(s=>`<div class="metric"><div class="metric-val">${counts[s]||0}</div><div class="metric-lbl">${STATUT_LABELS[s]}</div></div>`).join('');
 }
 
+var seulementMoi=false;
+function _norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function monNom(){try{var u=JSON.parse(sessionStorage.getItem('ft_user')||'null');return u&&u.nom?String(u.nom):'';}catch(e){return '';}}
+function estMoi(assignee){
+  var a=_norm(assignee),m=_norm(monNom());
+  if(!a||!m)return false;
+  if(a===m)return true;
+  // « Prénom Nom » ou « Nom Prénom » : mêmes mots, quel que soit l'ordre
+  var wa=a.split(' ').sort().join(' '),wm=m.split(' ').sort().join(' ');
+  return wa===wm;
+}
+function basculerMesTaches(){
+  seulementMoi=!seulementMoi;
+  var b=document.getElementById('btn-mes-taches');
+  if(b){b.style.background=seulementMoi?'#EF9F27':'';b.style.color='#3d2600';b.textContent=seulementMoi?'👤 Mes tâches ✓':'👤 Mes tâches';}
+  render();
+}
+(function(){var b=document.getElementById('btn-mes-taches');if(b&&monNom())b.style.display='';})();
 function getFiltered(){
   const q=(document.getElementById('search')||{value:''}).value.toLowerCase();
   return taches.filter(t=>{
@@ -527,6 +546,7 @@ function getFiltered(){
     else if(filtre==='encours')  mf = t.statut==='encours' && !estTerminee;
     else                         mf = false;
     const ms=!q||t.titre.toLowerCase().includes(q)||(t.assignee||'').toLowerCase().includes(q);
+    if(seulementMoi&&!estMoi(t.assignee))return false;
     return mf&&ms;
   });
 }
@@ -595,7 +615,7 @@ function renderKanban(){
   const colColors={ouverte:'#f1efea',assignee:'#e6f1fb',terminee:'#eaf3de'};
   kb.innerHTML=STATUTS.map(s=>{
     // Regrouper 'encours' dans 'assignee' pour le kanban
-    const cards=taches.filter(t=>(t.statut===s||(s==='assignee'&&t.statut==='encours'))&&t.statut!=='archivee');
+    const cards=taches.filter(t=>(t.statut===s||(s==='assignee'&&t.statut==='encours'))&&t.statut!=='archivee'&&(!seulementMoi||estMoi(t.assignee)));
     return`<div class="kanban-col">
       <div class="kanban-header" style="background:${colColors[s]}">
         <span>${STATUT_LABELS[s]}</span><span style="font-size:12px;color:#888">${cards.length}</span>
