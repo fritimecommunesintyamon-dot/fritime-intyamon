@@ -388,7 +388,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 <!-- Boutons actions inscriptions : juste sous le choix de l'activité -->
 <div style="display:flex;gap:10px;margin:0 0 1rem;flex-wrap:wrap;align-items:center">
   <button class="btn btn-primary" onclick="openAddInscription()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Inscrire un enfant</button>
-  <button class="btn" onclick="ouvrirSelectionModal()" style="background:#EF9F27;color:#3d2600;border:2px solid #EF9F27;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">🎯 Lancer la sélection</button>
+  <button class="btn" id="btn-lancer-selection" onclick="ouvrirSelectionModal()" style="background:#EF9F27;color:#3d2600;border:2px solid #EF9F27;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">🎯 Lancer la sélection</button>
 </div>
 
 <!-- Métriques -->
@@ -1017,14 +1017,27 @@ async function saveEnfEdit(){
 }
 
 // ---- INSCRIPTIONS ----
-function etatSelection(a,inscs){
-  // Avant la sélection, tous les inscrits sont "en attente" ; après, les retenus passent à inscrit/sélectionné/confirmé/présent/absent.
-  if(!inscs.length)return '';
-  var retenus=inscs.filter(function(i){return i.statut!=="attente";}).length;
-  var st='display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;margin-top:6px;';
-  if(retenus)return '<div style="'+st+'background:#eaf3de;color:#275a0a">✅ Sélection faite</div>';
-  if(limitePassee(a))return '<div style="'+st+'background:#fff4e0;color:#8a5a00;border:1px solid #EF9F27">🎯 Sélection à lancer</div>';
-  return '<div style="'+st+'background:#f1f1ee;color:#666">⏳ Sélection pas encore possible</div>';
+function etatSelectionAct(a){
+  // "fait" : au moins un inscrit n'est plus "en attente" ; "possible" : date limite passée et personne de retenu ; sinon "indisponible"
+  var inscs=getInscForAct(a.id);
+  if(!inscs.length)return null;
+  if(inscs.some(function(i){return i.statut!=="attente";}))return "fait";
+  return limitePassee(a)?"possible":"indispo";
+}
+function majBoutonSelection(){
+  var b=document.getElementById("btn-lancer-selection");if(!b)return;
+  var etats,sel=activites.find(function(a){return a.id===selectedActId;});
+  etats=(sel?[sel]:activites).map(etatSelectionAct).filter(Boolean);
+  var etat,txt;
+  if(etats.indexOf("possible")>=0){etat="possible";txt=sel?"La date limite est passée : tu peux lancer la sélection.":"Au moins une activité est prête pour la sélection.";}
+  else if(etats.indexOf("indispo")>=0){etat="indispo";txt=sel?"Pas encore possible : la date limite d'inscription n'est pas passée (ou pas renseignée).":"Pas encore possible : aucune activité n'a sa date limite d'inscription passée.";}
+  else if(etats.length){etat="fait";txt=sel?"La sélection de cette activité a déjà été faite.":"La sélection est déjà faite pour toutes les activités qui ont des inscrits.";}
+  else{etat="indispo";txt="Aucune inscription pour l'instant.";}
+  var C={possible:["#275a0a","#fff","#275a0a"],indispo:["#EF9F27","#3d2600","#EF9F27"],fait:["#d9d9d4","#777","#c8c8c2"]}[etat];
+  b.style.background=C[0];b.style.color=C[1];b.style.borderColor=C[2];
+  b.disabled=(etat==="fait");b.style.cursor=etat==="fait"?"not-allowed":"pointer";b.style.opacity=etat==="fait"?".85":"1";
+  b.title=txt;
+  b.textContent=etat==="fait"?"✅ Sélection déjà faite":"🎯 Lancer la sélection";
 }
 
 function renderActSelector(){
@@ -1036,12 +1049,12 @@ function renderActSelector(){
       '<div class="act-title">'+a.nom+'</div>'+
       '<div class="act-sub">'+fmtDate(a.date)+' · '+a.places+' places</div>'+
       (limiteAct(a)?'<div class="act-sub" style="color:'+(limitePassee(a)?'#275a0a':'#8a5a00')+';font-weight:600">⏰ Inscriptions jusqu\'au '+fmtDate(limiteAct(a))+(limitePassee(a)?' · terminées':'')+'</div>':'<div class="act-sub" style="color:#a32d2d;font-weight:600">⚠️ Pas de date limite</div>')+
-      etatSelection(a,inscs)+
       '<div class="prog-wrap"><div class="prog-bar" style="width:'+Math.min(100,pct)+'%"></div></div>'+
       '<div class="prog-label">'+confirms+' confirmé(s) / '+a.places+'</div>'+
       renderBoutonEmail(a.id)+
       '</div>';
   }).join("");
+  majBoutonSelection();
 }
 
 function renderInscMetrics(){
