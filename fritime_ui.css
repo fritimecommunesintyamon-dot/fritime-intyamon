@@ -70,3 +70,6 @@ body .ft-topbar .ft-menu-btn{display:flex!important}
 .ft-tabbar .cat-count{font-size:12px;margin-left:0}
 .ft-tabbar .cat-edit-btn{color:inherit;opacity:.55;font-size:14px}
 .ft-tabbar .cat-item.active .cat-edit-btn{color:#fff}
+
+/* Les fenêtres (modales) passent au-dessus de la barre de menu */
+.overlay{z-index:1500!important}
