@@ -95,6 +95,20 @@ details.ed>summary .fl{margin-left:auto;font-size:18px;color:#275a0a}
 
   var editeurPour=-1,segs={},courant=0,saved={},minuteur=null;
   function dedoublonne(reg){var vu={},out=[];(reg||[]).forEach(function(s){if(!vu[s.cle]){vu[s.cle]=1;out.push(s);}});return out;}
+  // Classe les phrases dans l'ordre où elles apparaissent dans le mail : objet, titre de la bande, puis le corps de haut en bas
+  function ordonne(L,got){
+    var html=String(got.html||''),prev=0;
+    var r=L.map(function(s,k){
+      var pos=null;
+      if(s.out!=null&&String(s.out)===String(got.subject)&&s.type==='plain')pos=-2;
+      else if(s.type==='plain'&&/\.(titre|titre_payant)$/.test(s.cle)&&s.out&&String(s.out)===String(got.titre||s.out))pos=-1;
+      else if(s.out){var q=html.indexOf(s.out);if(q<0&&s.type==='plain')q=html.indexOf(String(s.out).replace(/\n/g,'<br>'));if(q>=0)pos=q;}
+      if(pos===null)pos=prev;else prev=pos;
+      return {s:s,pos:pos,k:k};
+    });
+    r.sort(function(a,b){return a.pos-b.pos||a.k-b.k;});
+    return r.map(function(x){return x.s;});
+  }
   function joli(cle){var p=cle.split('.');return p.slice(1).join(' ').replace(/_/g,' ')||cle;}
   function valeurSeg(s){var t=FriBrevo.textes[s.cle];return (typeof t==='string'&&t!=='')?t:s.defaut;}
   function nettoyes(){var o={};Object.keys(FriBrevo.textes).forEach(function(k){if(typeof FriBrevo.textes[k]==='string'&&FriBrevo.textes[k].trim()!=='')o[k]=FriBrevo.textes[k];});return o;}
@@ -147,10 +161,10 @@ details.ed>summary .fl{margin-left:auto;font-size:18px;color:#275a0a}
     var got=null;
     FriBrevo._reg=[];
     if(T.a&&T.a[0]&&T.a[0]._messageEcole!==undefined)T.a[0]._messageEcole=FriBrevo.messageEcole(T.a[0],T.a[0]._inscriptionLink);
-    FriBrevo.sendEmail=async function(to,subject,html,att,titre){got={subject:subject,html:habillerEntete(html,subject,titre)};return {};};
+    FriBrevo.sendEmail=async function(to,subject,html,att,titre){got={subject:subject,titre:titre,html:habillerEntete(html,subject,titre)};return {};};
     (T.build?Promise.resolve().then(function(){got=T.build();got.html=habillerEntete(got.html,got.subject,got.titre);}):FriBrevo[T.s].apply(FriBrevo,T.a)).then(function(){
       FriBrevo.sendEmail=orig;
-      segs[i]=dedoublonne(FriBrevo._reg);FriBrevo._reg=null;
+      segs[i]=ordonne(dedoublonne(FriBrevo._reg),got);FriBrevo._reg=null;
       cache[i]='<div style="font:12px system-ui;color:#666;padding:8px 12px;background:#f5f5f3;border-bottom:1px solid #eee">Objet : '+String(got.subject).replace(/</g,'&lt;')+'</div>'+got.html;
       render(i);
     }).catch(function(e){FriBrevo.sendEmail=orig;FriBrevo._reg=null;fr.srcdoc='<p style="font-family:system-ui;padding:20px;color:#c0392b">Aperçu indisponible : '+String(e.message).replace(/</g,'&lt;')+'</p>';});

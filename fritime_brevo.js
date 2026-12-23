@@ -84,13 +84,15 @@ const FriBrevo = {
   },
   // Texte HTML : **gras** et retours à la ligne autorisés, tout le reste est protégé
   T(cle, defaut, vars) {
-    if (this._reg) this._reg.push({cle: cle, defaut: defaut, vars: Object.keys(vars || {}), type: 'html'});
-    return this._subst(this._valeur(cle, defaut), vars, true).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\r?\n/g, '<br>');
+    var out = this._subst(this._valeur(cle, defaut), vars, true).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\r?\n/g, '<br>');
+    if (this._reg) this._reg.push({cle: cle, defaut: defaut, vars: Object.keys(vars || {}), type: 'html', out: out});
+    return out;
   },
   // Texte brut (objet du mail, titre de la bande verte)
   S(cle, defaut, vars) {
-    if (this._reg) this._reg.push({cle: cle, defaut: defaut, vars: Object.keys(vars || {}), type: 'plain'});
-    return this._subst(this._valeur(cle, defaut), vars, false);
+    var out = this._subst(this._valeur(cle, defaut), vars, false);
+    if (this._reg) this._reg.push({cle: cle, defaut: defaut, vars: Object.keys(vars || {}), type: 'plain', out: out});
+    return out;
   },
 
   async sendEmail(to, subject, htmlContent, attachments, titre) {
