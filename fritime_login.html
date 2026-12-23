@@ -391,10 +391,7 @@ async function doRegister(){
     }
     // Prévenir la présidence par email (n'empêche pas la demande si l'envoi échoue)
     try{
-      await FriBrevo.sendEmail("fritimecommunesintyamon@gmail.com","Fri-Time : nouvelle demande d'accès",
-        '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">'+
-        '<p><strong>'+prenom.replace(/</g,"&lt;")+' '+nom.replace(/</g,"&lt;")+'</strong> ('+email.replace(/</g,"&lt;")+') demande un accès à l\'application Fri-Time Intyamon.</p>'+
-        '<p>Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p></div>');
+      await FriBrevo.sendDemandeAcces(prenom,nom,email);
     }catch(e){console.warn("Email de notification non envoyé:",e);}
     document.getElementById("reg-email-confirm").textContent=email;
     document.getElementById("reg-form").style.display="none";

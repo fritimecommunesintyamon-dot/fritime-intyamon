@@ -1229,11 +1229,7 @@ async function validerCompte(id){
   }
   var msg="✓ Accès de "+compte.prenom+" "+compte.nom+" validé.";
   try{
-    await FriBrevo.sendEmail(compte.email,"Fri-Time Intyamon : ton accès est activé",
-      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">'+
-      '<p>Bonjour '+_esc(compte.prenom)+',</p>'+
-      '<p>Ton accès à l\'application Fri-Time Intyamon est activé. Tu peux te connecter avec l\'email et le mot de passe que tu as choisis :</p>'+
-      '<p><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html">Ouvrir la page de connexion</a></p></div>');
+    await FriBrevo.sendAccesActive(compte);
     msg+=" Un email de confirmation lui a été envoyé.";
   }catch(e){ console.warn('Email non envoyé:',e); msg+=" L'email de confirmation n'a pas pu être envoyé : préviens la personne toi-même."; }
   alert(msg);

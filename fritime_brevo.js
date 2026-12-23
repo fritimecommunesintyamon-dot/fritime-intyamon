@@ -481,6 +481,78 @@ const FriBrevo = {
   },
 
 
+
+  // ── Mails dont le texte était auparavant écrit dans les pages (déplacé ici pour pouvoir les prévisualiser dans « Exemples de mails ») ──
+  async sendAnnulationActivite(enf, a, cause) {
+    const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    const dateStr = a.date ? String(a.date).split('-').reverse().join('.') : '';
+    const html = '<p>Bonjour ' + (enf.pp||'') + (enf.pn ? ' ' + enf.pn : '') + '</p>'
+      + '<p>Nous vous contactons au sujet de l\'activité <strong>' + e(a.nom) + '</strong>'
+      + (dateStr ? ' prévue le ' + dateStr : '')
+      + '. Nous sommes dans le regret de vous informer qu\'elle est <strong>annulée</strong>.</p>'
+      + '<p><strong>Raison de l\'annulation :</strong><br>'
+      + String(cause||'').replace(/\n/g,'<br>') + '</p>'
+      + '<p>Nous nous excusons sincèrement pour ce contretemps. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
+      + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
+      + '<p>Cordialement,<br>L\'équipe Fri-Time Intyamon</p>';
+    return await this.sendEmail(enf.pe, 'Activité annulée : ' + a.nom, html);
+  },
+
+
+  async sendMeteoActivite(enf, a) {
+    const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    const dateStr = a.date ? String(a.date).split('-').reverse().join('.') : '';
+    const html = '<p>Bonjour ' + (enf.pp||'') + (enf.pn ? ' ' + enf.pn : '') + '</p>'
+      + '<p>Nous vous contactons au sujet de l\'activité <strong>' + e(a.nom) + '</strong>'
+      + (dateStr ? ' prévue le ' + dateStr : '')
+      + '. En raison des <strong>conditions météorologiques défavorables</strong>, nous sommes dans le regret de vous informer qu\'elle est <strong>annulée</strong>.</p>'
+      + '<p>Nous nous excusons sincèrement pour ce contretemps. La météo est malheureusement une contrainte sur laquelle nous n\'avons aucun contrôle. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
+      + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
+      + '<p>Cordialement,<br>L\'équipe Fri-Time Intyamon</p>';
+    return await this.sendEmail(enf.pe, 'Activité annulée – mauvais temps : ' + a.nom, html);
+  },
+
+  async sendNouvelleDate(enf, a, insc, o) {
+    // o : {newDateStr, oldDateStr, horaire, message, origin}
+    const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    const origin = o.origin || window.location.origin;
+    const repOui = origin + '/fritime_reponse_date.html?act=' + a.id + '&insc=' + insc.id + '&rep=oui';
+    const repNon = origin + '/fritime_reponse_date.html?act=' + a.id + '&insc=' + insc.id + '&rep=non';
+    const html = '<p>Bonjour ' + (enf.pp||'') + (enf.pn ? ' ' + enf.pn : '') + '</p>'
+      + '<p>Suite à l\'annulation de l\'activité <strong>' + e(a.nom) + '</strong>'
+      + (o.oldDateStr ? ' du ' + o.oldDateStr : '')
+      + ', nous avons le plaisir de vous proposer une <strong>nouvelle date</strong>.</p>'
+      + '<p><strong>Nouvelle date :</strong> le ' + o.newDateStr + (o.horaire ? ' ' + o.horaire : '') + '</p>'
+      + (a.lieu ? '<p><strong>Lieu :</strong> ' + e(a.lieu) + '</p>' : '')
+      + (o.message ? '<p>' + String(o.message).replace(/\n/g,'<br>') + '</p>' : '')
+      + '<p>Merci de nous indiquer si vous pouvez participer à cette nouvelle date :</p>'
+      + '<table style="margin:1.25rem 0"><tr>'
+      + '<td style="padding-right:12px"><a href="' + repOui + '" style="display:inline-block;background:#22c55e;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px">✅ Oui, je participe</a></td>'
+      + '<td><a href="' + repNon + '" style="display:inline-block;background:#ef4444;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px">❌ Je ne peux pas</a></td>'
+      + '</tr></table>'
+      + '<p style="font-size:13px;color:#888">Si les boutons ne fonctionnent pas, copiez ce lien dans votre navigateur :<br>Oui : ' + repOui + '<br>Non : ' + repNon + '</p>'
+      + '<p>Nous vous remercions de votre fidélité et espérons vous voir nombreux à cette nouvelle date.</p>'
+      + '<p>Cordialement,<br>L\'équipe Fri-Time Intyamon</p>';
+    return await this.sendEmail(enf.pe, 'Nouvelle date – ' + a.nom + ' : ' + o.newDateStr, html);
+  },
+
+  async sendAccesActive(compte) {
+    const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    return await this.sendEmail(compte.email, 'Fri-Time Intyamon : ton accès est activé',
+      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">' +
+      '<p>Bonjour ' + e(compte.prenom) + ',</p>' +
+      '<p>Ton accès à l\'application Fri-Time Intyamon est activé. Tu peux te connecter avec l\'email et le mot de passe que tu as choisis :</p>' +
+      '<p><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html">Ouvrir la page de connexion</a></p></div>');
+  },
+
+  async sendDemandeAcces(prenom, nom, email) {
+    const e = function(x){ return String(x == null ? '' : x).replace(/</g,'&lt;'); };
+    return await this.sendEmail('fritimecommunesintyamon@gmail.com', "Fri-Time : nouvelle demande d'accès",
+      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">' +
+      '<p><strong>' + e(prenom) + ' ' + e(nom) + '</strong> (' + e(email) + ') demande un accès à l\'application Fri-Time Intyamon.</p>' +
+      '<p>Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p></div>');
+  },
+
   async sendChangementResponsable(enfant, parent, activite, messageCompl) {
     var prenom = enfant.prenom || '';
     var prenomParent = parent.prenom || '';
