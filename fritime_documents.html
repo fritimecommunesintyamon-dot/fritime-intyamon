@@ -444,6 +444,16 @@ function selectCat(id){
   renderDocs();
 }
 
+async function sauverCategories(){
+  var json=JSON.stringify({categories:categories,nCat:nCat});
+  try{
+    var ex=await FriDB.query("parametres","GET",null,"?cle=eq.documents_categories&select=id&limit=1");
+    if(ex&&ex[0]&&ex[0].id)await FriDB.query("parametres","PATCH",{valeur:json,updated_at:new Date().toISOString()},"?cle=eq.documents_categories");
+    else await FriDB.query("parametres","POST",{cle:"documents_categories",valeur:json},"");
+    return true;
+  }catch(e){console.warn("Catégories non enregistrées:",e);alert("⚠️ Les catégories n'ont pas pu être enregistrées (connexion ?). Réessaie dans un instant.");return false;}
+}
+
 function addCatInline(){
   const v=document.getElementById("new-cat-input").value.trim();
   if(!v)return;
@@ -451,6 +461,7 @@ function addCatInline(){
   document.getElementById("new-cat-input").value="";
   renderCats();
   updateCatSelects();
+  sauverCategories();
 }
 
 function editCatInline(id){
@@ -461,6 +472,7 @@ function editCatInline(id){
     renderCats();
     renderDocs();
     updateCatSelects();
+    sauverCategories();
   }
 }
 
@@ -629,7 +641,21 @@ function openManageCats(){
   document.getElementById("new-cat-modal").value="";
   document.getElementById("mCats").style.display="flex";
 }
-function closeMCats(){document.getElementById("mCats").style.display="none";renderCats();}
+function closeMCats(){
+  // prend en compte les noms modifiés même si on n'a pas cliqué sur ✓
+  var change=false;
+  categories=categories.map(function(c){
+    var inp=document.getElementById("cat-edit-"+c.id);
+    var v=inp?inp.value.trim():"";
+    if(v&&v!==c.nom){change=true;return Object.assign({},c,{nom:v});}
+    return c;
+  });
+  var nv=document.getElementById("new-cat-modal");
+  if(nv&&nv.value.trim()){categories.push({id:nCat++,nom:nv.value.trim()});nv.value="";change=true;}
+  document.getElementById("mCats").style.display="none";
+  if(change){updateCatSelects();sauverCategories();}
+  renderCats();renderDocs();
+}
 function renderCatsEdit(){
   document.getElementById("cats-edit-list").innerHTML=catsTriees().map(c=>`
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
@@ -644,6 +670,7 @@ function saveCatEdit(id){
   categories=categories.map(c=>c.id===id?{...c,nom:v}:c);
   renderCatsEdit();
   updateCatSelects();
+  sauverCategories();
 }
 function addCatModal(){
   const v=document.getElementById("new-cat-modal").value.trim();
@@ -652,17 +679,21 @@ function addCatModal(){
   document.getElementById("new-cat-modal").value="";
   renderCatsEdit();
   updateCatSelects();
+  sauverCategories();
 }
 function deleteCat(id){
   const count=docs.filter(d=>d.cat===id).length;
   if(count>0){
     if(!confirm(`Cette catégorie contient ${count} document(s). Ils seront sans catégorie. Continuer ?`))return;
+    var touches=docs.filter(d=>d.cat===id);
     docs=docs.map(d=>d.cat===id?{...d,cat:null}:d);
+    if(typeof FriDB!=='undefined')touches.forEach(function(d){try{FriDB.quickSave('documents',{id:d.id,created_at:'edition',cat:null});}catch(e){console.warn(e);}});
   }
   categories=categories.filter(c=>c.id!==id);
   if(selectedCat===id)selectedCat="toutes";
   renderCatsEdit();
   updateCatSelects();
+  sauverCategories();
 }
 
 function renderAll(){renderMetrics();renderCats();renderDocs();}
@@ -701,6 +732,13 @@ async function loadDocsDB(){
     try{var ar=await FriDB.query("parametres","GET",null,"?cle=eq.documents_archives&select=valeur&limit=1");if(ar&&ar[0]&&ar[0].valeur){var v=ar[0].valeur;archivesIds=typeof v==="string"?JSON.parse(v):v;if(!Array.isArray(archivesIds))archivesIds=[];}}catch(e){console.warn("archives:",e);}
     var db_categories = await FriDB.getCategsDocs();
     if(db_categories && db_categories.length) categories = db_categories;
+    try{
+      var pc=await FriDB.query("parametres","GET",null,"?cle=eq.documents_categories&select=valeur&limit=1");
+      if(pc&&pc[0]&&pc[0].valeur){
+        var pv=typeof pc[0].valeur==="string"?JSON.parse(pc[0].valeur):pc[0].valeur;
+        if(pv&&Array.isArray(pv.categories)&&pv.categories.length){categories=pv.categories;nCat=Math.max(pv.nCat||0,Math.max.apply(null,categories.map(function(c){return +c.id||0;}))+1);}
+      }
+    }catch(e){console.warn("Catégories enregistrées:",e);}
     renderAll();
   }catch(e){console.warn('DB:',e);}
 }
