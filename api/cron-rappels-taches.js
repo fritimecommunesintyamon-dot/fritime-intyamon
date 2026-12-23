@@ -1,3 +1,4 @@
+const { habillerEntete } = require('./_habillage');
 /**
  * FRI-TIME INTYAMON — Cron : rappels de date limite de tâches
  * Tourne chaque matin à 08h00 (Europe/Zurich) via Vercel Cron.
@@ -26,6 +27,7 @@ async function supabaseGet(table, filter) {
 }
 
 async function sendEmail(to, subject, htmlContent) {
+  htmlContent = habillerEntete(htmlContent, subject);
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: {

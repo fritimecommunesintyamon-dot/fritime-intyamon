@@ -1,3 +1,4 @@
+const { habillerEntete } = require('./_habillage');
 /**
  * FRI-TIME INTYAMON : Cron : sondage de satisfaction envoyé automatiquement
  * Tourne chaque matin via Vercel Cron (voir vercel.json).
@@ -35,6 +36,7 @@ async function sb(method, table, filter, body) {
 }
 
 async function sendEmail(to, subject, html) {
+  html = habillerEntete(html, subject);
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'api-key': BREVO_API_KEY },

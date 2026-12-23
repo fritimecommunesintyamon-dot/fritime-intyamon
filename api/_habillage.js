@@ -1,0 +1,26 @@
+function habillerEntete(html, subject) {
+  // En-tête des mails : fond vert clair du logo, et le titre remplacé par le sujet du mail (le logo disait déjà « Fri-Time Intyamon »)
+  try {
+    html = String(html || '');
+    var titre = String(subject || '').replace(/^\[TEST\]\s*/i, '').replace(/^Fri-Time Intyamon\s*[—:\-–]\s*/i, '').replace(/\s*[:\-–—]\s*Fri-Time Intyamon\s*$/i, '').trim();
+    if (!titre) return html;
+    var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+    var i = html.indexOf('background:#1a1a1a');
+    if (i < 0) return html;
+    var fin = html.indexOf('background:#fff', i);
+    if (fin < 0) return html;
+    var tete = html.slice(i, fin);
+    if (tete.indexOf('logo-fritime-small.png') < 0 || tete.indexOf('Fri-Time Intyamon') < 0) return html;   // pas un en-tête de marque : on ne touche à rien
+    tete = tete
+      .replace('background:#1a1a1a', 'background:#a8c89a')
+      .replace(/color:#fff/g, 'color:#1e4708')
+      .replace(/color:rgba\(255,255,255,\.5\)/g, 'color:#3d6b2a')
+      .replace(/color:#aaa/g, 'color:#3d6b2a')
+      .replace(/opacity:\.6/g, 'opacity:.85')
+      .replace('logo-fritime-small.png', 'logo-fritime-bar.png')
+      .replace('>Fri-Time Intyamon<', '>' + esc(titre) + '<');
+    return html.slice(0, i) + tete + html.slice(fin);
+  } catch (e) { return html; }
+}
+
+module.exports = { habillerEntete };
