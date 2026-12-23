@@ -3388,7 +3388,7 @@ async function campMailSend(){
   var contenu=btoa(unescape(encodeURIComponent(r.html)));
   var btn=document.getElementById('cm-btn');btn.disabled=true;btn.textContent='Envoi…';
   try{
-    await FriBrevo.sendEmail(adr,'Fri-Time Intyamon : '+(c.titre||'Calendrier des activités'),html,[{name:nomFichier,content:contenu}]);
+    await FriBrevo.sendEmail(adr,'Fri-Time Intyamon : '+(c.titre||'Calendrier des activités'),html,[{name:nomFichier,content:contenu}],"Calendrier d'activités Fri-Time");
     try{localStorage.setItem('ft_mail_calendrier',adr.join(', '));}catch(e){}
     document.getElementById('mCampMail').style.display='none';
     alert('✓ Calendrier envoyé à '+adr.join(', '));

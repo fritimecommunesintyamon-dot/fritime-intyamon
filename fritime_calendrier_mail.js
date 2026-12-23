@@ -47,10 +47,10 @@ function campMailCorps(r,msgTexte){
   var dl=c.deadline?String(c.deadline).slice(0,10):'';
   var titreSec=function(t){return '<div style="'+F+'font-size:12px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:#EF9F27;margin:26px 0 8px">'+t+'</div>';};
   return '<div style="background:#f5f5f3;padding:20px 8px"><table role="presentation" style="border-collapse:collapse;width:100%;max-width:640px;margin:0 auto;background:#fff;border-radius:12px">'
-    +'<tr><td style="'+F+'background:#275a0a;color:#fff;padding:22px 26px;border-radius:12px 12px 0 0"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime.png" width="144" height="144" alt="Fri-Time Intyamon" style="float:right;border-radius:50%;margin:0 0 0 14px"><div style="font-size:24px;font-weight:800;line-height:1.2;margin-top:6px">'+esc(c.titre||'Calendrier des activités')+'</div>'
-    +(c.theme?'<div style="margin-top:8px"><span style="background:#EF9F27;color:#1a1a1a;font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px">Thème : '+esc(c.theme)+'</span></div>':'')
-    +(c.periode?'<div style="font-size:14px;opacity:.85;margin-top:8px">'+esc(c.periode)+'</div>':'')+'</td></tr>'
-    +'<tr><td style="'+F+'padding:8px 26px 26px;font-size:14px;line-height:1.6;color:#222">'
+    +'<tr><td style="'+F+'background:#1a1a1a;padding:24px 28px;text-align:center;border-radius:12px 12px 0 0"><div style="font-size:20px;font-weight:700;color:#fff"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div></td></tr>'
+    +'<tr><td style="'+F+'background:#fff;padding:8px 26px 26px;font-size:14px;line-height:1.6;color:#222">'
+    +(c.theme?'<div style="margin-top:16px"><span style="background:#EF9F27;color:#1a1a1a;font-size:12px;font-weight:700;border-radius:20px;padding:3px 12px">Thème : '+esc(c.theme)+'</span></div>':'')
+    +(c.periode?'<div style="font-size:14px;color:#555;margin-top:8px">'+esc(c.periode)+'</div>':'')
     +(msg?'<p style="margin:16px 0 0">'+msg+'</p>':'')
     +(dl?'<div style="margin-top:16px;background:#fcebeb;border-left:4px solid #791f1f;color:#791f1f;font-weight:700;padding:10px 14px;border-radius:6px">Inscriptions des familles jusqu\'au '+fd(dl)+'</div>':'')
     +titreSec('Activités du calendrier')+'<table role="presentation" style="border-collapse:collapse;width:100%">'+lignes+'</table>'
