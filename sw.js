@@ -1,6 +1,6 @@
 /* Fri-Time : service worker (accès aux pages sans connexion).
    Réseau d'abord (toujours la dernière version quand on est en ligne), copie locale en secours. */
-const VERSION = 'ft-v69';
+const VERSION = 'ft-v70';
 const PAGES = [
   './', 'logo-fritime.png', 'logo-fritime-small.png','logo-fritime-bar.png', 'index.html', 'fritime_login.html', 'fritime_dashboard.html', 'fritime_activites_planning.html',
   'fritime_enfants_inscriptions.html', 'fritime_taches.html', 'fritime_comite.html', 'fritime_sondages.html',
