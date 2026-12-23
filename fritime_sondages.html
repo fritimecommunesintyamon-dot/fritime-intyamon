@@ -62,6 +62,7 @@ tr:hover td{background:#fafaf8;cursor:pointer}
 }
 </style>
   <script src="fritime_data.js"></script>
+<script src="fritime_sondage_form.js"></script>
 <script>function toggleHelp(id){var el=document.getElementById(id);if(el)el.style.display=el.style.display==='none'?'block':'none';}</script>
   <script src="fritime_sync.js"></script>
   <script src="fritime_auth.js"></script>
@@ -253,7 +254,7 @@ function doLogout(){
 
 <div class="header">
   <div><h1>Sondages de satisfaction</h1><div class="subtitle">Savoir ce que les familles ont pensé des activités</div></div>
-  <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn" onclick="toggleHelp('help-sondages')" style="background:#fff;color:#275a0a;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">&#x2753; Aide</button><button class="btn" onclick="openTextes()" title="Modifier le texte des questions des formulaires (familles et prestataires)" style="background:#fff;color:#275a0a;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">&#x270F;&#xFE0F; Modifier les questions</button><button class="btn btn-primary" id="btn-sond-parents" title="Envoie le sondage de satisfaction aux parents d'une activité déjà réalisée" onclick="openSend()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage aux parents</button><button class="btn" id="btn-sond-prest" title="Envoie le sondage de satisfaction au prestataire d'une activité déjà réalisée" onclick="openSendP()" style="display:none;background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage au prestataire</button></div>
+  <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn" onclick="toggleHelp('help-sondages')" style="background:#fff;color:#275a0a;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">&#x2753; Aide</button><button class="btn" onclick="openTextes()" title="Ajouter, supprimer ou modifier les questions des formulaires (familles et prestataires)" style="background:#fff;color:#275a0a;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">&#x270F;&#xFE0F; Modifier les formulaires</button><button class="btn btn-primary" id="btn-sond-parents" title="Envoie le sondage de satisfaction aux parents d'une activité déjà réalisée" onclick="openSend()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage aux parents</button><button class="btn" id="btn-sond-prest" title="Envoie le sondage de satisfaction au prestataire d'une activité déjà réalisée" onclick="openSendP()" style="display:none;background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Sondage au prestataire</button></div>
 </div>
 <div class="ft-intro"><span class="ico">😊</span><div><strong>Ici tu demandes l'avis des familles après une activité.</strong><ul><li>Clique sur <strong>+ Sondage aux parents</strong>, choisis l'activité : un e-mail avec un petit questionnaire part vers les parents des enfants inscrits.</li><li><strong>Envoi automatique :</strong> le lendemain d'une activité réalisée, le sondage part tout seul vers les familles des enfants qui y ont participé. Les activités annulées (ou annulées pour cause de météo), les enfants absents, suspendus ou en liste d'attente sont exclus. Le bouton ci-dessus reste utile pour un envoi manuel.</li><li>Les réponses arrivent dans le tableau. Clique sur une ligne pour lire les notes et les commentaires.</li><li>Utilise les résultats pour améliorer les prochaines activités.</li></ul></div></div>
 <div id="help-sondages" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x2B50; Module Sondages &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : recueillir les retours des parents apr&egrave;s chaque activit&eacute;.</div><div style="padding:2px 0">&#x1F4E7; <strong>Envoyer</strong> : <em>+ Sondage aux parents</em> &rarr; choisissez activit&eacute; et destinataires. Email envoy&eacute; automatiquement.</div><div style="padding:2px 0">&#x1F4CA; <strong>R&eacute;sultats</strong> : cliquez sur un sondage &rarr; taux de r&eacute;ponse, notes, commentaires.</div><div style="padding:2px 0">&#x1F4C8; <strong>Am&eacute;lioration</strong> : utilisez les r&eacute;sultats pour identifier les points forts et axes d'am&eacute;lioration.</div></div></div>
@@ -317,16 +318,20 @@ function doLogout(){
 </div>
 </div>
 
-<!-- Modal modifier les questions -->
+<!-- Modal modifier les formulaires -->
 <div id="mTextes" class="overlay" onclick="if(event.target.id==='mTextes')closeTextes()">
-<div class="modal" onclick="event.stopPropagation()" style="max-width:640px">
-  <div class="modal-title">✏️ Modifier les questions des formulaires</div>
-  <div style="font-size:13px;color:#555;line-height:1.5;margin-bottom:.75rem">Change le texte des questions comme tu veux. Les changements s'appliquent tout de suite aux formulaires déjà envoyés, aussi pour ceux qui n'ont pas encore répondu. Les notes (smileys) et les réponses déjà reçues ne changent pas. Vide le champ d'une question facultative pour la masquer. Le bouton « Rétablir » remet le texte d'origine.</div>
+<div class="modal" onclick="event.stopPropagation()" style="max-width:720px">
+  <div class="modal-title">✏️ Modifier les formulaires de sondage</div>
+  <div style="font-size:13px;color:#555;line-height:1.5;margin-bottom:.75rem">Ajoute, supprime ou réordonne les questions, et choisis comment on y répond (smileys, étoiles, choix, texte…). Les changements s'appliquent aussi aux liens déjà envoyés pour ceux qui n'ont pas encore répondu. Les réponses déjà reçues ne changent pas.</div>
   <div class="ft-tabbar" style="margin-bottom:1rem!important">
     <button class="filter-btn active" id="tx-tab-parent" onclick="txTab('parent')">👨‍👩‍👧 Formulaire des familles</button>
     <button class="filter-btn" id="tx-tab-prest" onclick="txTab('prest')">🤝 Formulaire des prestataires</button>
   </div>
   <div id="tx-champs"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:.75rem 0">
+    <button type="button" class="btn btn-primary" onclick="txAjouter()">+ Ajouter une question</button>
+    <button type="button" class="btn" onclick="txRetablir()">↺ Rétablir le formulaire d'origine</button>
+  </div>
   <div class="mf">
     <button class="btn" onclick="closeTextes()">Annuler</button>
     <button class="btn btn-primary" onclick="saveTextes()">💾 Enregistrer</button>
@@ -608,6 +613,7 @@ function openResults(id){
         <span style="font-size:20px">${SMILEYS[(p.note||1)-1]}</span>
       </div>
       ${(p.noteInfo||p.noteOrga||p.noteInsc||p.notePrix)?`<div style="font-size:12px;color:#777;margin-bottom:4px">${[["noteInfo","Informations"],["noteOrga","Organisation"],["noteInsc","Inscription"],["notePrix","Participation"]].filter(q=>p[q[0]]).map(q=>q[1]+" : "+SMILEYS[p[q[0]]-1]).join(" · ")}</div>`:""}
+      ${p.extra&&Object.keys(p.extra).length?`<div style="font-size:12px;color:#555;margin-bottom:4px">${Object.keys(p.extra).map(k=>`<div style="margin-bottom:2px"><strong>${esc(p.extra[k].q)}</strong> : ${esc(SondageForm.afficher(p.extra[k]))}</div>`).join("")}</div>`:""}
       ${p.comment?`<div class="reponse-comment">"${p.comment}"</div>`:`<div style="font-size:12px;color:#bbb;font-style:italic">Aucun commentaire</div>`}
     </div>`).join(""):`<div class="ft-vide"><span class="ico">⏳</span><strong>Aucune réponse pour l'instant</strong>Les familles ont un peu de temps pour répondre. Les réponses apparaîtront ici.</div>`}
     ${(s.participants||[]).filter(p=>!p.repondu).length?`
@@ -620,79 +626,107 @@ function openResults(id){
 function closeMResults(){document.getElementById("mResults").style.display="none";}
 
 
-// ---- Textes modifiables des formulaires (parametres : sondage_textes) ----
-var TX_DEF={
-  parent:[
-    {k:'q_enfant',l:'Question principale (note de la journée)',d:"Comment s'est passée la journée pour votre enfant ?",req:true},
-    {k:'q_refaire',l:'Question « refaire l\'activité »',d:"Votre enfant aimerait-il refaire cette activité ?",req:true},
-    {k:'q_info',l:'Pour les parents : informations avant l\'activité',d:"Les informations reçues avant l'activité étaient-elles claires ?"},
-    {k:'q_orga',l:'Pour les parents : organisation le jour J',d:"Comment était l'organisation le jour J (accueil, arrivée, départ) ?"},
-    {k:'q_insc',l:'Pour les parents : inscription',d:"L'inscription (formulaire, confirmation) était-elle simple ?"},
-    {k:'q_prix',l:'Pour les parents : participation financière (seulement si activité payante)',d:"La participation financière demandée vous a-t-elle semblé correcte ?"},
-    {k:'q_comment',l:'Zone de commentaire libre',d:"Un mot pour nous ?"}
-  ],
-  prest:[
-    {k:'organisation',l:'Question 1',d:"Organisation et préparation avec le comité",req:true},
-    {k:'lieu',l:'Question 2',d:"Lieu et matériel mis à disposition",req:true},
-    {k:'enfants',l:'Question 3',d:"Accueil et comportement des enfants",req:true},
-    {k:'communication',l:'Question 4',d:"Communication avec le comité Fri-Time",req:true},
-    {k:'global',l:'Question 5',d:"Appréciation générale de l'expérience",req:true}
-  ]
-};
-var txCfg={parent:{},prest:{}},txOnglet='parent';
-function txLire(){
-  var o={parent:{},prest:{}};
-  ['parent','prest'].forEach(function(g){TX_DEF[g].forEach(function(q){var el=document.getElementById('tx-'+g+'-'+q.k);if(el)o[g][q.k]=el.value;});});
-  return o;
+// ---- Formulaires modifiables (parametres : sondage_formulaires), moteur dans fritime_sondage_form.js ----
+var txForm={parent:[],prest:[]},txOnglet='parent';
+function txEsc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function txLire(){ // reporte les champs de l'écran dans txForm
+  txForm[txOnglet].forEach(function(q,i){
+    var t=document.getElementById('tx-t-'+i),ty=document.getElementById('tx-ty-'+i),rq=document.getElementById('tx-rq-'+i),op=document.getElementById('tx-op-'+i);
+    if(t)q.texte=t.value;
+    if(ty&&!q.cle)q.type=ty.value;
+    if(rq)q.requis=rq.checked;
+    if(op&&!q.cle)q.options=op.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+  });
 }
 function txTab(n){
-  txCfg=txLire();txOnglet=n;
+  txLire();txOnglet=n;
   document.getElementById('tx-tab-parent').classList.toggle('active',n==='parent');
   document.getElementById('tx-tab-prest').classList.toggle('active',n==='prest');
   txRendre();
 }
 function txRendre(){
-  var g=txOnglet;
-  document.getElementById('tx-champs').innerHTML=TX_DEF[g].map(function(q){
-    var v=txCfg[g]&&txCfg[g][q.k]!=null?txCfg[g][q.k]:q.d;
-    return '<div class="fg"><label class="fl">'+q.l+(q.req?'':' <span style="font-weight:400;color:#888">(facultative : vide = masquée)</span>')+'</label>'+
-      '<div style="display:flex;gap:6px"><input class="fi" id="tx-'+g+'-'+q.k+'" value="'+String(v).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" style="flex:1" />'+
-      '<button type="button" class="btn btn-sm" onclick="document.getElementById(\'tx-'+g+'-'+q.k+'\').value=TX_DEF.'+g+'.find(function(x){return x.k===\''+q.k+'\'}).d" title="Remettre le texte d\'origine" style="white-space:nowrap">↺ Rétablir</button></div></div>';
+  var qs=txForm[txOnglet];
+  document.getElementById('tx-champs').innerHTML=qs.map(function(q,i){
+    var verrou=!!q.cle;
+    var aOpt=q.type==='choix'||q.type==='cases'||q.type==='liste';
+    var typeHtml=verrou
+      ?'<span style="font-size:12px;color:#777">'+txEsc((SondageForm.TYPES.filter(function(t){return t.k===q.type;})[0]||{}).l)+' <em>(question d\'origine : le type est fixe)</em></span>'
+      :'<select class="fi" id="tx-ty-'+i+'" onchange="txLire();txRendre()" style="max-width:300px">'+SondageForm.TYPES.map(function(t){return '<option value="'+t.k+'"'+(t.k===q.type?' selected':'')+'>'+t.l+'</option>';}).join('')+'</select>';
+    return '<div style="border:2px solid #a8c89a;border-left:6px solid #275a0a;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff">'+
+      '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">'+typeHtml+
+        '<span style="margin-left:auto;display:flex;gap:4px">'+
+        '<button type="button" class="btn btn-sm" onclick="txBouger('+i+',-1)" title="Monter"'+(i===0?' disabled':'')+'>↑</button>'+
+        '<button type="button" class="btn btn-sm" onclick="txBouger('+i+',1)" title="Descendre"'+(i===qs.length-1?' disabled':'')+'>↓</button>'+
+        '<button type="button" class="btn btn-sm btn-danger" onclick="txSupprimer('+i+')" title="Supprimer cette question">🗑</button></span></div>'+
+      '<input class="fi" id="tx-t-'+i+'" value="'+txEsc(q.texte)+'" placeholder="'+(q.type==='titre'?'Titre de la section':'Texte de la question')+'" />'+
+      (aOpt&&!verrou?'<textarea class="fi" id="tx-op-'+i+'" rows="3" placeholder="Une réponse possible par ligne" style="margin-top:6px">'+txEsc(q.options.join('\n'))+'</textarea>':'')+
+      (q.type!=='titre'?'<label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px"><input type="checkbox" id="tx-rq-'+i+'"'+(q.requis?' checked':'')+'> Réponse obligatoire</label>':'')+
+      (q.siPayante?'<div style="font-size:11px;color:#888;margin-top:4px">Cette question n\'apparaît que si l\'activité est payante.</div>':'')+
+    '</div>';
   }).join('');
+}
+function txBouger(i,d){txLire();var qs=txForm[txOnglet],j=i+d;if(j<0||j>=qs.length)return;var t=qs[i];qs[i]=qs[j];qs[j]=t;txRendre();}
+function txSupprimer(i){
+  txLire();var q=txForm[txOnglet][i];
+  if(txOnglet==='parent'&&q.cle==='note'){alert("La question principale sur la journée de l'enfant ne peut pas être supprimée : les résultats en dépendent. Tu peux changer son texte.");return;}
+  if(!confirm('Supprimer cette question ?\n\nLes réponses déjà reçues restent enregistrées.'))return;
+  txForm[txOnglet].splice(i,1);txRendre();
+}
+function txAjouter(){
+  txLire();
+  txForm[txOnglet].push({id:'q_'+Date.now(),type:'smileys',texte:'',requis:false,cle:'',options:[],siPayante:false});
+  txRendre();
+  var el=document.getElementById('tx-t-'+(txForm[txOnglet].length-1));if(el)el.focus();
+}
+function txRetablir(){
+  if(!confirm("Remettre le formulaire d'origine pour cet onglet ?\n\nTes questions ajoutées ou modifiées seront perdues (après enregistrement)."))return;
+  txForm[txOnglet]=SondageForm.defaut(txOnglet);txRendre();
 }
 async function openTextes(){
   txOnglet='parent';
   document.getElementById('tx-tab-parent').classList.add('active');document.getElementById('tx-tab-prest').classList.remove('active');
-  txCfg={parent:{},prest:{}};
+  txForm={parent:SondageForm.defaut('parent'),prest:SondageForm.defaut('prest')};
   try{
-    var r=await FriDB.query('parametres','GET',null,'?cle=eq.sondage_textes&select=valeur&limit=1');
-    if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(v&&typeof v==='object'){txCfg={parent:v.parent||{},prest:v.prest||{}};}}
+    var r=await FriDB.query('parametres','GET',null,'?cle=in.(sondage_formulaires,sondage_textes)&select=cle,valeur');
+    var forms=null,textes=null;
+    (r||[]).forEach(function(x){var v=x.valeur;try{if(typeof v==='string')v=JSON.parse(v);}catch(e){v=null;}if(x.cle==='sondage_formulaires')forms=v;if(x.cle==='sondage_textes')textes=v;});
+    ['parent','prest'].forEach(function(g){
+      var n=forms&&Array.isArray(forms[g])?SondageForm.nettoyer(forms[g]):null;
+      if(n&&n.length)txForm[g]=n;
+      else if(textes&&textes[g]){ // anciens textes modifiés : on les reprend
+        txForm[g]=SondageForm.anciens(txForm[g],g,textes[g]);
+      }
+    });
   }catch(e){console.warn('openTextes:',e);}
   txRendre();
   document.getElementById('mTextes').style.display='flex';
 }
 function closeTextes(){document.getElementById('mTextes').style.display='none';}
 async function saveTextes(){
-  var cur=txLire();
-  var out={parent:{},prest:{}};
-  ['parent','prest'].forEach(function(g){TX_DEF[g].forEach(function(q){
-    var v=(cur[g][q.k]||'').trim();
-    if(!v&&q.req)v=q.d;                 // les questions obligatoires ne peuvent pas être vides
-    if(v!==q.d)out[g][q.k]=v;           // on ne stocke que ce qui diffère du texte d'origine
-  });});
+  txLire();
+  var out={};
+  for(var g of ['parent','prest']){
+    var qs=txForm[g];
+    if(!qs.some(function(q){return q.type!=='titre';})){alert('Il faut au moins une question dans le formulaire '+(g==='parent'?'des familles':'des prestataires')+'.');return;}
+    for(var i=0;i<qs.length;i++){
+      var q=qs[i];
+      if(!String(q.texte||'').trim()){alert('Une question n\'a pas de texte (formulaire '+(g==='parent'?'des familles':'des prestataires')+', question '+(i+1)+').');return;}
+      if((q.type==='choix'||q.type==='cases'||q.type==='liste')&&q.options.length<2){alert('« '+q.texte+' » : ajoute au moins 2 réponses possibles (une par ligne).');return;}
+    }
+    out[g]=qs;
+  }
   var json=JSON.stringify(out);
   try{
-    var r=await FriDB.query('parametres','GET',null,'?cle=eq.sondage_textes&select=id&limit=1');
-    if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.sondage_textes');
-    else await FriDB.query('parametres','POST',{cle:'sondage_textes',valeur:json},'');
+    var r=await FriDB.query('parametres','GET',null,'?cle=eq.sondage_formulaires&select=id&limit=1');
+    if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.sondage_formulaires');
+    else await FriDB.query('parametres','POST',{cle:'sondage_formulaires',valeur:json},'');
     closeTextes();
-    alert('✓ Questions enregistrées. Les formulaires utilisent maintenant ces textes.');
+    alert('✓ Formulaires enregistrés. Les familles et les prestataires verront ces questions.');
   }catch(e){
     console.warn('saveTextes:',e);
-    alert("Les questions n'ont pas pu être enregistrées. Réessaie dans un instant.");
+    alert("Les formulaires n'ont pas pu être enregistrés. Réessaie dans un instant.");
   }
 }
-
 function renderAll(){renderMetrics();renderTable();renderTableP();}
 
 // ===== Sondages des prestataires =====
@@ -717,6 +751,8 @@ function openResultsP(id){
   document.getElementById('results-content').innerHTML='<div class="modal-title">'+esc(x.activite)+'</div>'+
     '<div style="font-size:13px;color:#888;margin-bottom:12px">Retour de '+esc(x.prestataire||x.email)+' · '+fmtDate(String(r.created_at||'').slice(0,10))+'</div>'+
     QP.map(function(q){return '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #f0ede6;font-size:13px"><span>'+q[1]+'</span><span style="font-size:20px">'+(r[q[0]]?SMILEYS[r[q[0]]-1]:'—')+'</span></div>';}).join('')+
+    (function(){var ex=null;try{ex=r.reponses_extra?(typeof r.reponses_extra==='string'?JSON.parse(r.reponses_extra):r.reponses_extra):null;}catch(e){}
+      return ex&&Object.keys(ex).length?'<div style="margin-top:10px">'+Object.keys(ex).map(function(k){return '<div style="padding:5px 0;border-bottom:1px solid #f0ede6;font-size:13px"><strong>'+esc(ex[k].q)+'</strong> : '+esc(SondageForm.afficher(ex[k]))+'</div>';}).join('')+'</div>':'';})()+
     '<div style="margin-top:12px;font-size:13px"><strong>Renouveler la collaboration :</strong> '+(lab[r.refaire]||'—')+'</div>'+
     (r.comment?'<div class="reponse-comment" style="margin-top:10px">"'+esc(r.comment)+'"</div>':'<div style="font-size:12px;color:#bbb;font-style:italic;margin-top:10px">Aucun commentaire</div>')+
     '<div class="mf" style="margin-top:14px"><button class="btn" onclick="closeMResults()">Fermer</button></div>';
@@ -806,7 +842,7 @@ async function loadSondagesDB(){
         var em=String(r.email||'').trim().toLowerCase();
         var p=em?parts.find(function(x){return String(x.email||'').trim().toLowerCase()===em;}):null;
         if(!p){ p={nom:r.nom||em||'Famille',email:em}; parts.push(p); }
-        p.repondu=true; p.note=r.note; p.noteInfo=r.note_info!=null?r.note_info:(r.noteInfo!=null?r.noteInfo:null); p.noteOrga=r.note_orga!=null?r.note_orga:(r.noteOrga!=null?r.noteOrga:null); p.noteInsc=r.note_inscription!=null?r.note_inscription:(r.noteInscription!=null?r.noteInscription:null); p.notePrix=r.note_prix!=null?r.note_prix:(r.notePrix!=null?r.notePrix:null); p.refaire=r.refaire; p.comment=r.comment||''; p.dateRep=String(r.created_at||'').slice(0,10)||null;
+        p.repondu=true; try{p.extra=r.reponses_extra?(typeof r.reponses_extra==='string'?JSON.parse(r.reponses_extra):r.reponses_extra):null;}catch(e){p.extra=null;} p.note=r.note; p.noteInfo=r.note_info!=null?r.note_info:(r.noteInfo!=null?r.noteInfo:null); p.noteOrga=r.note_orga!=null?r.note_orga:(r.noteOrga!=null?r.noteOrga:null); p.noteInsc=r.note_inscription!=null?r.note_inscription:(r.noteInscription!=null?r.noteInscription:null); p.notePrix=r.note_prix!=null?r.note_prix:(r.notePrix!=null?r.notePrix:null); p.refaire=r.refaire; p.comment=r.comment||''; p.dateRep=String(r.created_at||'').slice(0,10)||null;
       });
       return Object.assign({},s,{dateActivite:s.dateActivite||s.date_activite,dateEnvoi:s.dateEnvoi||s.date_envoi,participants:parts});
     });

@@ -64,59 +64,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
 
     <div class="progress-bar"><div class="progress-fill" id="progress" style="width:0%"></div></div>
 
-    <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Pour votre enfant</div>
-    <div class="question" id="q-enfant">Comment s'est passée la journée pour votre enfant ?</div>
-
-    <div class="smileys-wrap" id="smileys">
-      <div class="smiley-item">
-        <button class="smiley-btn" onclick="selectNote(1)" id="s1">😞</button>
-        <span class="smiley-label">Décevant</span>
-      </div>
-      <div class="smiley-item">
-        <button class="smiley-btn" onclick="selectNote(2)" id="s2">😕</button>
-        <span class="smiley-label">Moyen</span>
-      </div>
-      <div class="smiley-item">
-        <button class="smiley-btn" onclick="selectNote(3)" id="s3">😐</button>
-        <span class="smiley-label">Correct</span>
-      </div>
-      <div class="smiley-item">
-        <button class="smiley-btn" onclick="selectNote(4)" id="s4">🙂</button>
-        <span class="smiley-label">Bien</span>
-      </div>
-      <div class="smiley-item">
-        <button class="smiley-btn" onclick="selectNote(5)" id="s5">😄</button>
-        <span class="smiley-label">Excellent !</span>
-      </div>
-    </div>
-
-    <div id="refaire-section" style="display:none;margin-top:1.5rem;text-align:left">
-      <div id="q-refaire" style="font-size:14px;font-weight:500;margin-bottom:10px;text-align:center">Votre enfant aimerait-il refaire cette activité ?</div>
-      <div class="refaire-group">
-        <button class="refaire-btn" id="r-oui" onclick="selectRefaire('oui')">👍<span>Oui !</span></button>
-        <button class="refaire-btn" id="r-peutetre" onclick="selectRefaire('peutetre')">🤔<span>Peut-être</span></button>
-        <button class="refaire-btn" id="r-non" onclick="selectRefaire('non')">👎<span>Non</span></button>
-      </div>
-    </div>
-
-    <div id="parent-section" style="display:none;margin-top:1.75rem;text-align:left;border-top:1px solid #eee;padding-top:1.25rem">
-      <div style="font-size:12px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;text-align:center">Pour vous <span style="font-weight:400;text-transform:none;letter-spacing:0">(facultatif)</span></div>
-      <div id="qt-info" style="font-size:14px;font-weight:500;margin:12px 0 6px;text-align:center">Les informations reçues avant l'activité étaient-elles claires ?</div>
-      <div class="mini-sm" id="mini-info"></div>
-      <div id="qt-orga" style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">Comment était l'organisation le jour J (accueil, arrivée, départ) ?</div>
-      <div class="mini-sm" id="mini-orga"></div>
-      <div id="qt-insc" style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">L'inscription (formulaire, confirmation) était-elle simple ?</div>
-      <div class="mini-sm" id="mini-insc"></div>
-      <div id="q-prix" style="display:none">
-        <div id="qt-prix" style="font-size:14px;font-weight:500;margin:14px 0 6px;text-align:center">La participation financière demandée vous a-t-elle semblé correcte ?</div>
-        <div class="mini-sm" id="mini-prix"></div>
-      </div>
-    </div>
-
-    <div class="comment-section" id="comment-section" style="display:none;margin-top:1rem;text-align:left">
-      <label class="comment-label"><span id="q-comment">Un mot pour nous ?</span> <span style="color:#bbb">(optionnel)</span></label>
-      <textarea class="comment-input" id="comment" rows="3" placeholder="L'activité, l'inscription, l'organisation : qu'avez-vous aimé, que pouvons-nous améliorer ?"></textarea>
-    </div>
+    <div id="sf-box"></div>
 
     <button class="submit-btn" id="submit-btn" onclick="submitForm()" disabled>Envoyer mon avis</button>
     <div style="font-size:11px;color:#bbb;margin-top:12px">Votre réponse est confidentielle et visible uniquement par le comité Fri-Time.</div>
@@ -139,9 +87,8 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;min-heigh
 
 </div>
 
+<script src="fritime_sondage_form.js"></script>
 <script>
-let selectedNote=null;
-
 var SB_URL='https://pixktldfpjtnimngvgqz.supabase.co';
 var SB_KEY='sb_publishable_ZV04eYw85SDFQi43SwZJTg_igofPU8X';
 var SB_HDR={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
@@ -149,12 +96,22 @@ const params=new URLSearchParams(window.location.search);
 const sondageId=params.get("id")||"";
 const emailFam=(params.get("e")||"").trim().toLowerCase();
 const prenomEnfant=params.get("n")||"";
+var formu=null;
 
 function fdate(d){var p=String(d||"").slice(0,10).split("-");return p.length===3?p[2]+"."+p[1]+"."+p[0]:"";}
 function montrer(id){document.querySelectorAll(".state").forEach(function(x){x.classList.remove("active");});document.getElementById(id).classList.add("active");}
+function maj(){
+  if(!formu)return;
+  document.getElementById("progress").style.width=formu.avance()+"%";
+  var b=document.getElementById("submit-btn");b.disabled=!formu.pret();
+  b.textContent=formu.pret()?"Envoyer mon avis →":"Envoyer mon avis";
+}
 
 (async function init(){
-  if(!sondageId){document.getElementById("activity-name").textContent="Lien invalide";document.getElementById("activity-date").textContent="Ce lien de sondage est incomplet. Utilise le bouton du mail reçu.";document.getElementById("smileys").style.display="none";document.getElementById("submit-btn").style.display="none";document.querySelector(".question").style.display="none";return;}
+  var bx=document.getElementById("sf-box");
+  if(!sondageId){document.getElementById("activity-name").textContent="Lien invalide";document.getElementById("activity-date").textContent="Ce lien de sondage est incomplet. Utilise le bouton du mail reçu.";bx.style.display="none";document.getElementById("submit-btn").style.display="none";return;}
+  var qs=await SondageForm.charger("parent",SB_URL,SB_HDR);
+  var payante=true;
   try{
     var r=await fetch(SB_URL+"/rest/v1/sondages?id=eq."+encodeURIComponent(sondageId)+"&select=activite,date_activite,activite_id",{headers:SB_HDR});
     var rows=await r.json();
@@ -162,7 +119,6 @@ function montrer(id){document.querySelectorAll(".state").forEach(function(x){x.c
       document.getElementById("activity-name").textContent=rows[0].activite||"";
       document.getElementById("activity-date").textContent=fdate(rows[0].date_activite);
       // question sur la participation financière : seulement si l'activité était payante
-      var payante=true;
       try{
         if(rows[0].activite_id){
           var ra=await fetch(SB_URL+"/rest/v1/activites?id=eq."+encodeURIComponent(rows[0].activite_id)+"&select=cout_type",{headers:SB_HDR});
@@ -170,7 +126,6 @@ function montrer(id){document.querySelectorAll(".state").forEach(function(x){x.c
           if(Array.isArray(ja)&&ja[0]&&!(Number(ja[0].cout_type)>0))payante=false;
         }
       }catch(e){}
-      if(payante)document.getElementById("q-prix").style.display="block";
     }
     if(emailFam){
       var r2=await fetch(SB_URL+"/rest/v1/reponses_sondage?sondage_id=eq."+encodeURIComponent(sondageId)+"&email=eq."+encodeURIComponent(emailFam)+"&select=id",{headers:SB_HDR});
@@ -178,89 +133,29 @@ function montrer(id){document.querySelectorAll(".state").forEach(function(x){x.c
       if(Array.isArray(dej)&&dej.length)montrer("state-already");
     }
   }catch(e){console.warn("Sondage:",e);}
+  formu=SondageForm.creer(bx,qs,{payante:payante,onChange:maj});
+  maj();
 })();
-
-
-// textes modifiables par le comité (module Sondages > Modifier les questions) ; si rien n'est lu, les textes d'origine restent
-(async function(){
-  try{
-    var r=await fetch(SB_URL+"/rest/v1/parametres?cle=eq.sondage_textes&select=valeur&limit=1",{headers:SB_HDR});
-    var j=await r.json();
-    if(!Array.isArray(j)||!j[0]||!j[0].valeur)return;
-    var v=typeof j[0].valeur==="string"?JSON.parse(j[0].valeur):j[0].valeur;
-    var c=(v&&v.parent)||{};
-    function poser(cle,id){if(c[cle]==null)return;var el=document.getElementById(id);if(!el)return;var t=String(c[cle]).trim();el.textContent=t;}
-    ["q_enfant","q_refaire"].forEach(function(k){var t=c[k];if(t&&String(t).trim())poser(k,k==="q_enfant"?"q-enfant":"q-refaire");});
-    [["q_info","info"],["q_orga","orga"],["q_insc","insc"],["q_prix","prix"]].forEach(function(x){
-      if(c[x[0]]==null)return;var t=String(c[x[0]]).trim();
-      var q=document.getElementById("qt-"+x[1]),m=document.getElementById("mini-"+x[1]);
-      if(!t){if(q)q.style.display="none";if(m)m.style.display="none";}else if(q)q.textContent=t;
-    });
-    if(c.q_comment!=null){var t=String(c.q_comment).trim(),cs=document.getElementById("comment-section");
-      if(!t){var cm=document.getElementById("comment");if(cm)cm.style.display="none";var lb=document.querySelector(".comment-label");if(lb)lb.style.display="none";}else document.getElementById("q-comment").textContent=t;}
-  }catch(e){console.warn("Textes sondage:",e);}
-})();
-
-function selectNote(n){
-  selectedNote=n;
-  for(let i=1;i<=5;i++){
-    const btn=document.getElementById("s"+i);
-    btn.classList.toggle("selected",i===n);
-  }
-  // Show refaire section
-  document.getElementById("refaire-section").style.display="block";
-  document.getElementById("parent-section").style.display="block";
-  // Update progress
-  document.getElementById("progress").style.width="40%";
-  // Enable submit
-  document.getElementById("submit-btn").disabled=false;
-  document.getElementById("submit-btn").textContent="Envoyer mon avis →";
-}
-
-let selectedRefaire=null;
-var notesParent={info:null,orga:null,insc:null,prix:null};
-(function(){
-  var E=["😞","😕","😐","🙂","😄"],L=["Décevant","Moyen","Correct","Bien","Excellent"];
-  ["info","orga","insc","prix"].forEach(function(k){
-    var box=document.getElementById("mini-"+k);if(!box)return;
-    box.innerHTML=E.map(function(e,i){return '<button type="button" class="mini-b" title="'+L[i]+'" data-k="'+k+'" data-n="'+(i+1)+'">'+e+'</button>';}).join("");
-    box.addEventListener("click",function(ev){
-      var b=ev.target.closest(".mini-b");if(!b)return;
-      var n=parseInt(b.getAttribute("data-n"),10);
-      notesParent[k]=notesParent[k]===n?null:n;
-      [].forEach.call(box.querySelectorAll(".mini-b"),function(x){x.classList.toggle("sel",notesParent[k]===parseInt(x.getAttribute("data-n"),10));});
-    });
-  });
-})();
-
-function selectRefaire(val){
-  selectedRefaire=val;
-  ["oui","peutetre","non"].forEach(v=>{
-    const btn=document.getElementById("r-"+v);
-    btn.className="refaire-btn"+(v===val?" selected-"+v:"");
-    if(v===val){const spans=btn.querySelectorAll("span");spans.forEach(s=>s.style.color="");}
-  });
-  document.getElementById("comment-section").style.display="block";
-  document.getElementById("progress").style.width="75%";
-}
-
-document.getElementById("comment").addEventListener("input",function(){
-  if(selectedNote){
-    document.getElementById("progress").style.width=this.value?"95%":"75%";
-  }
-});
 
 async function submitForm(){
-  if(!selectedNote)return;
+  if(!formu||!formu.pret())return;
   var btn=document.getElementById("submit-btn");
   btn.textContent="Envoi en cours...";
   btn.disabled=true;
   try{
-    var corps={sondage_id:parseInt(sondageId,10)||sondageId,nom:prenomEnfant,email:emailFam,note:selectedNote,refaire:selectedRefaire||"",comment:document.getElementById("comment").value.trim()};
-    var avecParent=Object.assign({note_info:notesParent.info,note_orga:notesParent.orga,note_inscription:notesParent.insc,note_prix:notesParent.prix},corps);
+    var c=formu.corps();
+    var base={sondage_id:parseInt(sondageId,10)||sondageId,nom:prenomEnfant,email:emailFam};
+    // colonnes d'origine : note (enfant), refaire, commentaire ; les avis des parents ont leurs colonnes à part
+    var cols=c.cols;
+    var corps=Object.assign({},base,{note:cols.note!=null?cols.note:null,refaire:cols.refaire||"",comment:cols.comment||""});
+    var parent={};["note_info","note_orga","note_inscription","note_prix"].forEach(function(k){if(cols[k]!=null)parent[k]=cols[k];});
+    var aExtra=Object.keys(c.extra).length>0;
+    var complet=Object.assign({},parent,corps);
+    if(aExtra)complet.reponses_extra=JSON.stringify(c.extra);
     var opts=function(b){return {method:"POST",headers:Object.assign({"Prefer":"return=minimal"},SB_HDR),body:JSON.stringify(b)};};
-    var r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(avecParent));
-    // si les colonnes de l'avis des parents n'existent pas encore en base, on enregistre au moins l'avis sur l'enfant
+    var r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(complet));
+    // colonnes pas encore créées en base : on enregistre sans les réponses supplémentaires, puis au minimum l'avis de base
+    if(!r.ok&&r.status===400&&aExtra){delete complet.reponses_extra;r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(complet));}
     if(!r.ok&&r.status===400)r=await fetch(SB_URL+"/rest/v1/reponses_sondage",opts(corps));
     if(!r.ok)throw new Error("HTTP "+r.status);
     document.getElementById("progress").style.width="100%";

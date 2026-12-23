@@ -32,15 +32,7 @@ textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:10px;font:i
   <div id="etat-form">
     <h1 id="titre">Votre avis sur l'activité</h1>
     <div class="sub" id="sous-titre"></div>
-    <div id="questions"></div>
-    <div class="q">Souhaiteriez-vous renouveler la collaboration ?</div>
-    <div class="row">
-      <button class="opt" data-v="oui" onclick="choisirRefaire('oui')">👍 Oui</button>
-      <button class="opt" data-v="peutetre" onclick="choisirRefaire('peutetre')">🤔 Peut-être</button>
-      <button class="opt" data-v="non" onclick="choisirRefaire('non')">👎 Non</button>
-    </div>
-    <div class="q">Un commentaire ou une suggestion ? <span style="color:#bbb;font-weight:400">(facultatif)</span></div>
-    <textarea id="comment" rows="4" placeholder="Ce qui a bien fonctionné, ce que nous pourrions améliorer…"></textarea>
+    <div id="sf-box"></div>
     <button class="btn" id="envoyer" onclick="envoyer()" disabled>Envoyer mon retour</button>
     <div style="font-size:11px;color:#bbb;margin-top:12px;text-align:center">Votre réponse est visible uniquement par le comité Fri-Time.</div>
   </div>
@@ -48,42 +40,21 @@ textarea{width:100%;border:1px solid #ddd;border-radius:10px;padding:10px;font:i
   <div id="etat-deja" class="msg hide"><div class="ico">✅</div><h1>Déjà répondu</h1><div class="sub">Vous avez déjà répondu à ce sondage. Merci !</div></div>
   <div id="etat-err" class="msg hide"><div class="ico">⚠️</div><h1>Lien invalide</h1><div class="sub">Ce lien de sondage est incomplet. Utilisez le bouton du mail reçu.</div></div>
 </div>
+<script src="fritime_sondage_form.js"></script>
 <script>
 var SB_URL='https://pixktldfpjtnimngvgqz.supabase.co';
 var SB_KEY='sb_publishable_ZV04eYw85SDFQi43SwZJTg_igofPU8X';
 var SB_HDR={'Content-Type':'application/json','apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY};
-var QUESTIONS=[
-  {k:'organisation',l:"Organisation et préparation avec le comité"},
-  {k:'lieu',l:"Lieu et matériel mis à disposition"},
-  {k:'enfants',l:"Accueil et comportement des enfants"},
-  {k:'communication',l:"Communication avec le comité Fri-Time"},
-  {k:'global',l:"Appréciation générale de l'expérience"}
-];
-var SM=['😞','😕','😐','🙂','😄'];
-var notes={},refaire='';
 var id=new URLSearchParams(location.search).get('id')||'';
+var formu=null;
 function montrer(x){['etat-form','etat-ok','etat-deja','etat-err'].forEach(function(e){document.getElementById(e).classList.toggle('hide',e!==x);});}
 function fdate(d){var p=String(d||'').slice(0,10).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:'';}
-function maj(){document.getElementById('envoyer').disabled=!(QUESTIONS.every(function(q){return notes[q.k];})&&refaire);}
-function note(k,n){notes[k]=n;document.querySelectorAll('[data-k="'+k+'"] .sm').forEach(function(b,i){b.classList.toggle('on',i+1===n);});maj();}
-function choisirRefaire(v){refaire=v;document.querySelectorAll('.opt').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});maj();}
-function rendreQuestions(){document.getElementById('questions').innerHTML=QUESTIONS.map(function(q){
-  return '<div data-k="'+q.k+'"><div class="q">'+q.l+'</div><div class="row">'+SM.map(function(s,i){return '<button class="sm" onclick="note(\''+q.k+'\','+(i+1)+')">'+s+'</button>';}).join('')+'</div><div class="lab"><span>Décevant</span><span>Excellent</span></div></div>';
-}).join('');}
-rendreQuestions();
-(async function(){
-  try{ // textes modifiables par le comité (module Sondages > Modifier les questions)
-    var rc=await fetch(SB_URL+'/rest/v1/parametres?cle=eq.sondage_textes&select=valeur&limit=1',{headers:SB_HDR});
-    var jc=await rc.json();
-    if(Array.isArray(jc)&&jc[0]&&jc[0].valeur){
-      var vc=typeof jc[0].valeur==='string'?JSON.parse(jc[0].valeur):jc[0].valeur;var cp=(vc&&vc.prest)||{};
-      QUESTIONS.forEach(function(q){if(cp[q.k]&&String(cp[q.k]).trim())q.l=String(cp[q.k]).trim();});
-      rendreQuestions();
-    }
-  }catch(e){console.warn('Textes sondage:',e);}
-})();
+function maj(){if(formu)document.getElementById('envoyer').disabled=!formu.pret();}
 (async function(){
   if(!id){montrer('etat-err');return;}
+  var qs=await SondageForm.charger('prest',SB_URL,SB_HDR);
+  formu=SondageForm.creer(document.getElementById('sf-box'),qs,{onChange:maj});
+  maj();
   try{
     var r=await fetch(SB_URL+'/rest/v1/sondages_prestataires?id=eq.'+encodeURIComponent(id)+'&select=activite,date_activite',{headers:SB_HDR});
     var rows=await r.json();
@@ -96,11 +67,17 @@ rendreQuestions();
   }catch(e){console.warn(e);}
 })();
 async function envoyer(){
+  if(!formu||!formu.pret())return;
   var b=document.getElementById('envoyer');b.disabled=true;b.textContent='Envoi en cours...';
   try{
-    var body={sondage_id:parseInt(id,10)||id,refaire:refaire,comment:document.getElementById('comment').value.trim()};
-    QUESTIONS.forEach(function(q){body[q.k]=notes[q.k];});
-    var r=await fetch(SB_URL+'/rest/v1/reponses_prestataires',{method:'POST',headers:Object.assign({'Prefer':'return=minimal'},SB_HDR),body:JSON.stringify(body)});
+    var c=formu.corps();
+    var body=Object.assign({sondage_id:parseInt(id,10)||id,refaire:'',comment:''},c.cols);
+    var aExtra=Object.keys(c.extra).length>0;
+    var complet=Object.assign({},body);
+    if(aExtra)complet.reponses_extra=JSON.stringify(c.extra);
+    var opts=function(x){return {method:'POST',headers:Object.assign({'Prefer':'return=minimal'},SB_HDR),body:JSON.stringify(x)};};
+    var r=await fetch(SB_URL+'/rest/v1/reponses_prestataires',opts(complet));
+    if(!r.ok&&r.status===400&&aExtra)r=await fetch(SB_URL+'/rest/v1/reponses_prestataires',opts(body));
     if(!r.ok)throw new Error('HTTP '+r.status);
     montrer('etat-ok');
   }catch(e){
