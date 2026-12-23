@@ -73,3 +73,9 @@ body .ft-topbar .ft-menu-btn{display:flex!important}
 
 /* Les fenêtres (modales) passent au-dessus de la barre de menu */
 .overlay{z-index:1500!important}
+
+/* Fenêtres et ancres : jamais cachées sous la barre du haut (124 px) ni coupées en haut ou en bas de l'écran */
+html{scroll-padding-top:140px}
+.overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.overlay>.modal{margin:auto;max-width:100%}
+.overlay>.modal:not([style*="max-height"]){max-height:none}

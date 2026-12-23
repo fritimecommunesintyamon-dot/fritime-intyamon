@@ -434,7 +434,7 @@ function copierLienPrest(){
   if(!o){
     o=document.createElement('div');o.id='mLienPrest';
     o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:9999;padding:1rem';
-    o.innerHTML='<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;padding:1.25rem">'
+    o.innerHTML='<div style="background:#fff;border-radius:12px;max-width:520px;width:100%;padding:1.25rem;max-height:92vh;overflow:auto">'
       +'<div style="font-size:16px;font-weight:700;margin-bottom:6px">🔗 Lien pour les prestataires</div>'
       +'<div style="font-size:13px;color:#666;margin-bottom:10px">Page publique avec les informations, la charte et le contrat. Colle ce lien dans un mail ou un message.</div>'
       +'<input id="lienPrestVal" readonly style="width:100%;padding:9px 10px;border:1px solid #ccc;border-radius:8px;font-size:13px;font-family:inherit" onclick="this.select()">'
