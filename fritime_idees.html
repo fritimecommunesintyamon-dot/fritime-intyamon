@@ -1082,8 +1082,89 @@ async function integrerPrestataire(id){
   }catch(e){alert("L'intégration n'a pas abouti : "+((e&&e.message)||e));}
 }
 
+// ═══ Import depuis un fichier Excel / CSV ═══
+var _xlsxPromesse=null;
+function chargerXLSX(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(_xlsxPromesse)return _xlsxPromesse;
+  _xlsxPromesse=new Promise(function(ok,ko){
+    var sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    sc.onload=function(){window.XLSX?ok(window.XLSX):ko(new Error("lib"));};
+    sc.onerror=function(){_xlsxPromesse=null;ko(new Error("Impossible de charger le lecteur Excel (connexion ?)"));};
+    document.head.appendChild(sc);
+  });
+  return _xlsxPromesse;
+}
+function _norm(t){return String(t==null?"":t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+var IMPORT_CHAMPS=[
+  ["titre",["titre","nom","idee","activite","intitule","nom de l idee","nom de l activite"]],
+  ["cat",["categorie","categories","theme","type","domaine"]],
+  ["agemin",["age min","agemin","age minimum","age mini","a partir de","age de"]],
+  ["agemax",["age max","agemax","age maximum","age maxi","jusqu a","age a"]],
+  ["cout",["cout","cout chf","cout estime","prix","tarif","budget","chf"]],
+  ["desc",["description","details","detail","commentaire","remarque","notes","note"]]
+];
+// rows = tableau de lignes (tableaux de cellules). Retourne des lignes au format "Titre | Catégorie | Âge min | Âge max | Coût | Description"
+function lignesDepuisTableau(rows){
+  rows=rows.filter(function(r){return r&&r.some(function(c){return String(c==null?"":c).trim()!=="";});});
+  if(!rows.length)return {lignes:[],entete:false};
+  var map={},trouves=0;
+  rows[0].forEach(function(c,idx){
+    var n=_norm(c);if(!n)return;
+    for(var k=0;k<IMPORT_CHAMPS.length;k++){
+      if(map[IMPORT_CHAMPS[k][0]]===undefined&&IMPORT_CHAMPS[k][1].indexOf(n)>=0){map[IMPORT_CHAMPS[k][0]]=idx;trouves++;break;}
+    }
+  });
+  var entete=map.titre!==undefined&&trouves>=2||(map.titre!==undefined&&rows[0].length===1&&_norm(rows[0][0])!=="" && IMPORT_CHAMPS[0][1].indexOf(_norm(rows[0][0]))>=0);
+  var ordre=["titre","cat","agemin","agemax","cout","desc"];
+  if(!entete){map={};ordre.forEach(function(n,i){map[n]=i;});}
+  var data=entete?rows.slice(1):rows;
+  var lignes=data.map(function(r){
+    var v=ordre.map(function(n){var c=r[map[n]];return c==null?"":String(c).replace(/\|/g,"/").replace(/\s+/g," ").trim();});
+    return v[0]?v.join(" | "):"";
+  }).filter(Boolean);
+  return {lignes:lignes,entete:entete};
+}
+async function importerFichier(inp){
+  var info=document.getElementById("import-file-info");
+  var f=inp.files&&inp.files[0];if(!f)return;
+  info.style.color="#555";info.textContent="Lecture du fichier…";
+  try{
+    var X=await chargerXLSX();
+    var buf=await f.arrayBuffer();
+    var wb=X.read(buf,{type:"array"});
+    var feuille=wb.Sheets[wb.SheetNames[0]];
+    var rows=X.utils.sheet_to_json(feuille,{header:1,defval:"",raw:false});
+    var r=lignesDepuisTableau(rows);
+    if(!r.lignes.length){info.style.color="#a32d2d";info.textContent="Aucune idée trouvée dans ce fichier. Vérifie qu'il y a au moins une colonne avec les titres.";return;}
+    var ta=document.getElementById("import-text");
+    ta.value=(ta.value.trim()?ta.value.trim()+"\n":"")+r.lignes.join("\n");
+    previewImport();
+    info.style.color="#275a0a";
+    info.textContent="✓ "+r.lignes.length+" idée(s) lue(s) dans « "+f.name+" »"+(wb.SheetNames.length>1?" (première feuille : "+wb.SheetNames[0]+")":"")+(r.entete?" · colonnes reconnues par leur nom":" · pas d'en-tête reconnu : ordre standard utilisé")+". Contrôle l'aperçu puis clique sur Importer.";
+  }catch(e){
+    info.style.color="#a32d2d";info.textContent="Lecture impossible : "+(e&&e.message?e.message:e);
+  }
+  inp.value="";
+}
+async function telechargerModeleIdees(){
+  try{
+    var X=await chargerXLSX();
+    var ws=X.utils.aoa_to_sheet([
+      ["Titre","Catégorie","Âge min","Âge max","Coût CHF","Description"],
+      ["Escalade indoor","Sport",7,14,25,"Journée dans une salle d'escalade"],
+      ["Atelier pain","Cuisine",6,10,15,"Faire son pain comme un boulanger"]
+    ]);
+    ws["!cols"]=[{wch:28},{wch:16},{wch:9},{wch:9},{wch:10},{wch:44}];
+    var wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,"Idées");
+    X.writeFile(wb,"Modele import idees Fri-Time.xlsx");
+  }catch(e){alert("Impossible de créer le modèle : "+(e&&e.message?e.message:e));}
+}
+
 function openImport(){
   document.getElementById("import-text").value="";
+  var _fi=document.getElementById("import-file-info");if(_fi)_fi.textContent="";
   document.getElementById("import-preview").style.display="none";
   document.getElementById("mImport").style.display="flex";
 }
@@ -1091,7 +1172,7 @@ function closeImport(){document.getElementById("mImport").style.display="none";}
 
 function parseImportLine(line){
   if(!line.trim())return null;
-  const parts=line.split("|").map(s=>s.trim());
+  const parts=(line.indexOf("|")>=0?line.split("|"):line.split("\t")).map(s=>s.trim());
   if(!parts[0])return null;
   var catVal=parts[1]||"";
   var ageMinVal=parseInt(parts[2])||null;
@@ -1212,6 +1293,17 @@ renderPrest();
     <strong>Titre | Catégorie | Âge min | Âge max | Coût CHF | Description</strong><br>
     <span style="font-size:11px;opacity:.8">Exemple : Escalade indoor | Sport | 7 | 14 | 25 | Journée dans une salle d'escalade</span><br>
     <span style="font-size:11px;opacity:.8">Seul le titre est obligatoire, les autres colonnes sont optionnelles.</span>
+  </div>
+  <div style="background:#e4efdd;border:2px solid #a8c89a;border-radius:10px;padding:12px 14px;margin-bottom:1rem">
+    <div style="font-size:14px;font-weight:700;color:#1e4708;margin-bottom:6px">📄 Ou importe un fichier Excel ou CSV</div>
+    <input type="file" id="import-file" accept=".xlsx,.xls,.csv,.txt" onchange="importerFichier(this)" style="font-size:13px;max-width:100%">
+    <div style="font-size:12px;color:#3d5a2b;margin-top:8px;line-height:1.5">
+      Le fichier peut avoir une ligne d'en-tête (Titre, Catégorie, Âge min, Âge max, Coût, Description) : les colonnes sont reconnues par leur nom, dans n'importe quel ordre.
+      Sans en-tête, l'ordre attendu est : Titre, Catégorie, Âge min, Âge max, Coût, Description. Les colonnes inconnues sont ignorées.
+      Tu vérifies le résultat dans l'aperçu avant d'importer.
+    </div>
+    <button class="btn btn-sm" type="button" onclick="telechargerModeleIdees()" style="margin-top:8px;background:#fff;color:#275a0a;border:1px solid #275a0a">⬇ Télécharger un modèle Excel</button>
+    <div id="import-file-info" style="font-size:12px;margin-top:6px"></div>
   </div>
   <div class="fg">
     <label class="fl">Liste d'idées (une par ligne)</label>
