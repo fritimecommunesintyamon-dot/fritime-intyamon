@@ -337,3 +337,39 @@
   window.FTBadges={refresh:rafraichir};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',demarrer);else demarrer();
 })();
+
+/* ===== Encadrés bleus d'explication : repliés par défaut, on clique pour lire ===== */
+(function(){
+  function plier(){
+    var st=document.createElement('style');
+    st.textContent='.ft-intro.ft-pliable{cursor:pointer;align-items:center;margin-bottom:.75rem;padding:10px 16px}'
+      +'.ft-intro.ft-pliable .ft-intro-corps{display:none;margin-top:8px;cursor:default}'
+      +'.ft-intro.ft-pliable.ouvert{align-items:flex-start}'
+      +'.ft-intro.ft-pliable.ouvert .ft-intro-corps{display:block}'
+      +'.ft-intro.ft-pliable .ft-intro-fleche{margin-left:auto;flex:none;font-size:12px;font-weight:700;white-space:nowrap;opacity:.8;align-self:center}';
+    document.head.appendChild(st);
+    var boites=document.querySelectorAll('.ft-intro');
+    for(var i=0;i<boites.length;i++){
+      (function(b){
+        if(b.closest('details'))return;                       // déjà dans un bloc repliable
+        var inner=null;for(var k=0;k<b.children.length;k++){if(b.children[k].tagName==='DIV'){inner=b.children[k];break;}}
+        if(!inner)return;
+        var titre=inner.firstElementChild;
+        if(!titre||titre.tagName!=='STRONG')return;
+        // le titre reste visible ; tout le reste va dans un corps caché
+        var corps=document.createElement('div');corps.className='ft-intro-corps';
+        while(titre.nextSibling)corps.appendChild(titre.nextSibling);
+        if(!corps.textContent.trim()&&!corps.children.length)return;
+        inner.appendChild(corps);
+        var fl=document.createElement('span');fl.className='ft-intro-fleche';fl.textContent='Lire ▾';
+        b.appendChild(fl);
+        b.classList.add('ft-pliable');
+        b.setAttribute('role','button');b.setAttribute('tabindex','0');
+        function basculer(){var o=b.classList.toggle('ouvert');fl.textContent=o?'Fermer ▴':'Lire ▾';}
+        b.addEventListener('click',function(e){if(corps.contains(e.target)&&e.target.closest('a,button,input,select'))return;basculer();});
+        b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();basculer();}});
+      })(boites[i]);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',plier);else plier();
+})();
