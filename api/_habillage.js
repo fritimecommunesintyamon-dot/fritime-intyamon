@@ -1,8 +1,9 @@
-function habillerEntete(html, subject) {
+function habillerEntete(html, subject, titreImpose) {
   // En-tête des mails : fond vert clair du logo, et le titre remplacé par le sujet du mail (le logo disait déjà « Fri-Time Intyamon »)
   try {
     html = String(html || '');
     var titre = String(subject || '').replace(/^\[TEST\]\s*/i, '').replace(/^Fri-Time Intyamon\s*[—:\-–]\s*/i, '').replace(/\s*[:\-–—]\s*Fri-Time Intyamon\s*$/i, '').trim();
+    if (titreImpose) titre = String(titreImpose);
     if (!titre) return html;
     var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
     var i = html.indexOf('background:#1a1a1a');
@@ -21,6 +22,7 @@ function habillerEntete(html, subject) {
       .replace('width="40" height="40"', 'width="110" height="110"')
       .replace('margin-right:10px', 'margin-right:16px')
       .replace(/font-size:(17|18|20)px/, 'font-size:22px')
+      .replace(/<div style="[^"]*">(Activités pour enfants|Programme d'activités intercommunal)<\/div>/, '')
       .replace('>Fri-Time Intyamon<', '>' + esc(titre) + '<');
     return html.slice(0, i) + tete + html.slice(fin);
   } catch (e) { return html; }

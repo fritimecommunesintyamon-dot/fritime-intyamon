@@ -6,11 +6,12 @@
 const SENDER = {email: 'fritimecommunesintyamon@gmail.com', name: 'Fri-Time Intyamon'};
 const EMAIL_API = '/api/send-email';
 
-function habillerEntete(html, subject) {
+function habillerEntete(html, subject, titreImpose) {
   // En-tête des mails : fond vert clair du logo, et le titre remplacé par le sujet du mail (le logo disait déjà « Fri-Time Intyamon »)
   try {
     html = String(html || '');
     var titre = String(subject || '').replace(/^\[TEST\]\s*/i, '').replace(/^Fri-Time Intyamon\s*[—:\-–]\s*/i, '').replace(/\s*[:\-–—]\s*Fri-Time Intyamon\s*$/i, '').trim();
+    if (titreImpose) titre = String(titreImpose);
     if (!titre) return html;
     var esc = function (x) { return String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
     var i = html.indexOf('background:#1a1a1a');
@@ -29,6 +30,7 @@ function habillerEntete(html, subject) {
       .replace('width="40" height="40"', 'width="110" height="110"')
       .replace('margin-right:10px', 'margin-right:16px')
       .replace(/font-size:(17|18|20)px/, 'font-size:22px')
+      .replace(/<div style="[^"]*">(Activités pour enfants|Programme d'activités intercommunal)<\/div>/, '')
       .replace('>Fri-Time Intyamon<', '>' + esc(titre) + '<');
     return html.slice(0, i) + tete + html.slice(fin);
   } catch (e) { return html; }
@@ -37,8 +39,8 @@ function habillerEntete(html, subject) {
 
 const FriBrevo = {
 
-  async sendEmail(to, subject, htmlContent, attachments) {
-    htmlContent = habillerEntete(htmlContent, subject);
+  async sendEmail(to, subject, htmlContent, attachments, titre) {
+    htmlContent = habillerEntete(htmlContent, subject, titre);
     const res = await fetch(EMAIL_API, {
       method: 'POST',
       headers: {'Content-Type': 'application/json'},
@@ -129,7 +131,7 @@ const FriBrevo = {
               </div>
             </div>
           </div>`;
-        const r = await FriBrevo.sendEmail(dest.email, (campaign._test?'[TEST] ':'') + 'Fri-Time Intyamon — ' + campaign.titre, html);
+        const r = await FriBrevo.sendEmail(dest.email, (campaign._test?'[TEST] ':'') + 'Fri-Time Intyamon — ' + campaign.titre, html, undefined, "Calendrier d'activités");
         results.push({success: true, email: dest.email, id: r.messageId});
       } catch(e) {
         results.push({success: false, email: dest.email, error: e.message});
@@ -161,7 +163,7 @@ const FriBrevo = {
           </p>
         </div>
       </div>`;
-    const r = await FriBrevo.sendEmail(sondage.email, 'Votre retour sur ' + sondage.activite + ' : Fri-Time Intyamon', html);
+    const r = await FriBrevo.sendEmail(sondage.email, 'Votre retour sur ' + sondage.activite + ' : Fri-Time Intyamon', html, undefined, "Votre retour sur l'activité que vous avez animé");
     return [{success: true, nom: sondage.prestataire, id: r.messageId}];
   },
 
@@ -193,7 +195,7 @@ const FriBrevo = {
               </p>
             </div>
           </div>`;
-        const r = await FriBrevo.sendEmail(p.email, 'Votre avis compte : ' + sondage.activite + ' 🙂', html);
+        const r = await FriBrevo.sendEmail(p.email, 'Votre avis compte : ' + sondage.activite + ' 🙂', html, undefined, 'Votre avis compte');
         results.push({success: true, nom: p.nom, id: r.messageId});
       } catch(e) {
         results.push({success: false, nom: p.nom, error: e.message});
@@ -357,7 +359,8 @@ const FriBrevo = {
 </html>`;
 
     var subject = 'Confirmation de participation — ' + activite.nom;
-    return await this.sendEmail(emailParent, subject, html);
+    var payante = Number(activite.coutType != null ? activite.coutType : activite.cout_type) > 0;
+    return await this.sendEmail(emailParent, subject, html, undefined, payante ? 'Confirmation de participation (à une activité payante)' : "Confirmation de participation à l'activité : " + activite.nom);
   },
 
 
@@ -396,7 +399,8 @@ const FriBrevo = {
 </div>
 </body>
 </html>`;
-    return await this.sendEmail(emailParent, 'Liste d\'attente — ' + activite.nom, html);
+    return await this.sendEmail(emailParent, 'Liste d\'attente — ' + activite.nom, html, undefined,
+      (Number(activite.coutType != null ? activite.coutType : activite.cout_type) > 0) ? "Mise sur une liste d'attente (à une activité payante)" : "Mise en liste d'attente pour l'activité : " + activite.nom);
   },
 
   async sendFinSuspension(enfant, parent) {
@@ -431,7 +435,7 @@ const FriBrevo = {
 </div>
 </body>
 </html>`;
-    return await this.sendEmail(emailParent, 'Fin de la suspension — ' + prenom, html);
+    return await this.sendEmail(emailParent, 'Fin de la suspension — ' + prenom, html, undefined, 'Période de suspension annulée');
   },
 
   async sendNotificationBannissement(enfant, parent, motif, estAbsenceInjustifiee, activitesAnnulees) {
@@ -510,7 +514,7 @@ const FriBrevo = {
       ? 'Suspension de participation — Absence non justifiée — ' + prenom
       : 'Suspension de participation — ' + prenom;
 
-    return await this.sendEmail(emailParent, subject, html);
+    return await this.sendEmail(emailParent, subject, html, undefined, estAbsenceInjustifiee ? 'Suspension de participation pour absence non justifiée' : 'Suspension de participation');
   },
 
 
@@ -538,7 +542,7 @@ const FriBrevo = {
       + '<p>Nous nous excusons sincèrement pour ce contretemps. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
       + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
       + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
-    return await this.sendEmail(enf.pe, 'Activité annulée : ' + a.nom, html);
+    return await this.sendEmail(enf.pe, 'Activité annulée : ' + a.nom, html, undefined, 'Activité annulée');
   },
 
 
@@ -552,7 +556,7 @@ const FriBrevo = {
       + '<p>Nous nous excusons sincèrement pour ce contretemps. La météo est malheureusement une contrainte sur laquelle nous n\'avons aucun contrôle. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
       + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
       + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
-    return await this.sendEmail(enf.pe, 'Activité annulée – mauvais temps : ' + a.nom, html);
+    return await this.sendEmail(enf.pe, 'Activité annulée – mauvais temps : ' + a.nom, html, undefined, 'Activité annulée pour cause de mauvais temps');
   },
 
   async sendNouvelleDate(enf, a, insc, o) {
@@ -576,7 +580,7 @@ const FriBrevo = {
       + '<p style="font-size:13px;color:#888">Si les boutons ne fonctionnent pas, copiez ce lien dans votre navigateur :<br>Oui : ' + repOui + '<br>Non : ' + repNon + '</p>'
       + '<p>Nous vous remercions de votre fidélité et espérons vous voir nombreux à cette nouvelle date.</p>'
       + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
-    return await this.sendEmail(enf.pe, 'Nouvelle date – ' + a.nom + ' : ' + o.newDateStr, html);
+    return await this.sendEmail(enf.pe, 'Nouvelle date – ' + a.nom + ' : ' + o.newDateStr, html, undefined, 'Nouvelle proposition de date pour une activité précédemment reportée');
   },
 
   async sendAccesActive(compte) {
@@ -584,14 +588,14 @@ const FriBrevo = {
     return await this.sendEmail(compte.email, 'Fri-Time Intyamon : ton accès est activé', this.cadre(
       '<p style="margin:0 0 14px">Bonjour ' + e(compte.prenom) + ',</p>' +
       '<p style="margin:0 0 14px">Ton accès à l\'application Fri-Time Intyamon est activé. Tu peux te connecter avec l\'email et le mot de passe que tu as choisis :</p>' +
-      '<p style="text-align:center;margin:22px 0"><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html" style="background:#275a0a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">Ouvrir la page de connexion</a></p>'));
+      '<p style="text-align:center;margin:22px 0"><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html" style="background:#275a0a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">Ouvrir la page de connexion</a></p>'), undefined, "Ton accès à l'App du comité est Activé");
   },
 
   async sendDemandeAcces(prenom, nom, email) {
     const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
     return await this.sendEmail('fritimecommunesintyamon@gmail.com', "Fri-Time : nouvelle demande d'accès", this.cadre(
       '<p style="margin:0 0 14px"><strong>' + e(prenom) + ' ' + e(nom) + '</strong> (' + e(email) + ') demande un accès à l\'application Fri-Time Intyamon.</p>' +
-      '<p style="margin:0 0 14px">Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p>'));
+      '<p style="margin:0 0 14px">Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p>'), undefined, "Nouvelle demande d'accès à l'App du comité");
   },
 
   async sendChangementResponsable(enfant, parent, activite, messageCompl) {
@@ -648,7 +652,7 @@ const FriBrevo = {
 </html>`;
 
     var subject = 'Changement de responsable — ' + activite.nom + ' — ' + date;
-    return await this.sendEmail(emailParent, subject, html);
+    return await this.sendEmail(emailParent, subject, html, undefined, "Changement de responsable pour l'activité : " + activite.nom + (activite.date ? ' du ' + String(activite.date).slice(0,10).split('-').reverse().join('.') : ''));
   },
 
 

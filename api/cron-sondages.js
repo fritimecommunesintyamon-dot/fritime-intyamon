@@ -35,8 +35,8 @@ async function sb(method, table, filter, body) {
   return txt ? JSON.parse(txt) : [];
 }
 
-async function sendEmail(to, subject, html) {
-  html = habillerEntete(html, subject);
+async function sendEmail(to, subject, html, titre) {
+  html = habillerEntete(html, subject, titre);
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'api-key': BREVO_API_KEY },
@@ -112,7 +112,7 @@ module.exports = async function handler(req, res) {
       for (const p of parts) {
         const lien = `${SITE}/fritime_sondage_parent.html?id=${sond.id}&e=${encodeURIComponent(p.email)}&n=${encodeURIComponent(p.prenom)}`;
         try {
-          await sendEmail(p.email, `Votre avis compte : ${a.nom} 🙂`, mailHtml(a.nom, p.prenom, lien));
+          await sendEmail(p.email, `Votre avis compte : ${a.nom} 🙂`, mailHtml(a.nom, p.prenom, lien), 'Votre avis compte');
           ligne.envoyes++;
         } catch (e) { ligne.erreurs = (ligne.erreurs || []).concat(e.message); }
       }
@@ -147,7 +147,7 @@ module.exports = async function handler(req, res) {
     <div style="text-align:center;margin:24px 0"><a href="${lien}" style="background:#1a1a1a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600">Donner mon retour</a></div>
     <p style="font-size:13px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:16px">Fri-Time Intyamon, Commune d'Intyamon</p>
   </div></div>`;
-        await sendEmail(email, `Votre retour sur ${a.nom} : Fri-Time Intyamon`, html);
+        await sendEmail(email, `Votre retour sur ${a.nom} : Fri-Time Intyamon`, html, "Votre retour sur l'activité que vous avez animé");
         l.envoye = true;
       } catch (e) { l.erreur = e.message; }
     }
