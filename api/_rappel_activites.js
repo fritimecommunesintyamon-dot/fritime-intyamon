@@ -21,7 +21,8 @@ function mailHtml(a, prenomsEnfants, resp) {
   const enfants = prenomsEnfants.length > 1 ? prenomsEnfants.slice(0, -1).join(', ') + ' et ' + prenomsEnfants.slice(-1) : prenomsEnfants[0];
   const verbe = prenomsEnfants.length > 1 ? 'sont inscrits' : 'est inscrit(e)';
   return `<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
-  <div style="background:#fff;padding:24px;border:1px solid #eee;border-radius:12px">
+  <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center"><h2 style="margin:0"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</h2></div>
+  <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
     <p style="margin:0 0 14px;font-size:14px;color:#333">Bonjour,</p>
     <p style="margin:0 0 16px;font-size:14px;color:#333;line-height:1.6">Un petit rappel : <strong>${esc(enfants)}</strong> ${verbe} à l'activité <strong>${esc(a.nom)}</strong>, qui a lieu dans une semaine.</p>
     <table role="presentation" style="border-collapse:collapse;margin:0 0 16px">
