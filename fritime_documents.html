@@ -274,6 +274,37 @@ function doLogout(){
 </div>
 <div class="ft-intro"><span class="ico">📁</span><div><strong>Ici tu ranges les documents du comité.</strong><ul><li>Statuts, règlements, modèles de lettres, liens vers des outils : tout est au même endroit.</li><li><strong>Archives</strong> : un document qui ne sert plus se range dans « 🗄️ Archives » (menu de gauche). Il y reste toujours consultable et on peut le remettre à tout moment. Rien n'est effacé.</li><li>Ajoute un document avec <strong>+ Ajouter un document</strong>, puis retrouve-le avec la recherche ou le tri.</li></ul></div></div>
 <div id="help-documents" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x1F4C1; Module Documents &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : biblioth&egrave;que des documents &mdash; r&egrave;glements, formulaires, contrats, guides.</div><div style="padding:2px 0">&#x2795; <strong>Ajouter</strong> : <em>+ Ajouter un document</em> &rarr; titre, cat&eacute;gorie, lien (Google Drive, PDF, etc.).</div><div style="padding:2px 0">&#x1F4C2; <strong>Cat&eacute;gories</strong> : bouton <em>G&eacute;rer les cat&eacute;gories</em> pour organiser les documents.</div><div style="padding:2px 0">&#x1F50D; <strong>Retrouver</strong> : barre de recherche ou filtre par cat&eacute;gorie.</div><div style="padding:2px 0">&#x270F;&#xFE0F; <strong>Modifier/supprimer</strong> : depuis la fiche, mettez &agrave; jour ou supprimez.</div></div></div>
+<!-- Procédure ajout document -->
+<div style="background:#fff;border:2px solid #a8c89a;border-left:6px solid #275a0a;border-radius:12px;margin-bottom:1rem;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 18px;cursor:pointer;user-select:none;background:#e4efdd;color:#1e4708" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+    <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
+      <span>ℹ️</span> <span style="font-size:15px;font-weight:700">Comment ajouter un document ?</span>
+    </div>
+    <span style="font-size:11px;color:#888">(clique pour ouvrir ou fermer)</span>
+  </div>
+  <div style="display:none;padding:0 16px 16px;border-top:1px solid #eee">
+    <p style="font-size:13px;color:#555;margin:12px 0 10px">Tous les documents Fri-Time sont hébergés sur Google Drive avec le compte <strong>fritimecommunesintyamon@gmail.com</strong>. Demande le mot de passe au comité si tu ne l'as pas encore.</p>
+    <div style="display:grid;gap:8px">
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f5f5f3;border-radius:8px">
+        <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">1</span>
+        <div><div style="font-size:13px;font-weight:600">Ouvrir Google Drive</div><div style="font-size:12px;color:#666;margin-top:2px">Va sur <strong>drive.google.com</strong> et connecte-toi avec le compte Fri-Time.</div></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f5f5f3;border-radius:8px">
+        <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">2</span>
+        <div><div style="font-size:13px;font-weight:600">Importer le fichier</div><div style="font-size:12px;color:#666;margin-top:2px">Clique sur <strong>+ Nouveau → Importer un fichier</strong> et sélectionne ton document.</div></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f5f5f3;border-radius:8px">
+        <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">3</span>
+        <div><div style="font-size:13px;font-weight:600">Obtenir le lien de partage</div><div style="font-size:12px;color:#666;margin-top:2px">Clique droit sur le fichier → <strong>Partager</strong> → passe l'accès à <strong>"Toute personne avec le lien"</strong> → <strong>Copier le lien</strong>.</div></div>
+      </div>
+      <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#eaf3de;border-radius:8px">
+        <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">4</span>
+        <div><div style="font-size:13px;font-weight:600">Ajouter dans l'app</div><div style="font-size:12px;color:#666;margin-top:2px">Clique sur <strong>+ Ajouter un document</strong>, remplis le nom et la catégorie, colle le lien dans le champ <strong>"Lien Google Drive"</strong>, puis enregistre.</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="metrics" id="metrics"></div>
 
 <div class="toolbar">
@@ -300,37 +331,6 @@ function doLogout(){
 
   <!-- Zone principale -->
   <div>
-    <!-- Procédure ajout document -->
-    <div style="background:#fff;border:1px solid #eee;border-radius:10px;margin-bottom:1.25rem;overflow:hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;cursor:pointer;user-select:none" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
-        <div style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600">
-          <span>📋</span> Comment ajouter un document
-        </div>
-        <span style="font-size:11px;color:#888">Cliquer pour afficher / masquer</span>
-      </div>
-      <div style="display:none;padding:0 16px 16px;border-top:1px solid #eee">
-        <p style="font-size:13px;color:#555;margin:12px 0 10px">Tous les documents Fri-Time sont hébergés sur Google Drive avec le compte <strong>fritimecommunesintyamon@gmail.com</strong>. Demande le mot de passe au comité si tu ne l'as pas encore.</p>
-        <div style="display:grid;gap:8px">
-          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f5f5f3;border-radius:8px">
-            <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">1</span>
-            <div><div style="font-size:13px;font-weight:600">Ouvrir Google Drive</div><div style="font-size:12px;color:#666;margin-top:2px">Va sur <strong>drive.google.com</strong> et connecte-toi avec le compte Fri-Time.</div></div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f5f5f3;border-radius:8px">
-            <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">2</span>
-            <div><div style="font-size:13px;font-weight:600">Importer le fichier</div><div style="font-size:12px;color:#666;margin-top:2px">Clique sur <strong>+ Nouveau → Importer un fichier</strong> et sélectionne ton document.</div></div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#f5f5f3;border-radius:8px">
-            <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">3</span>
-            <div><div style="font-size:13px;font-weight:600">Obtenir le lien de partage</div><div style="font-size:12px;color:#666;margin-top:2px">Clique droit sur le fichier → <strong>Partager</strong> → passe l'accès à <strong>"Toute personne avec le lien"</strong> → <strong>Copier le lien</strong>.</div></div>
-          </div>
-          <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:#eaf3de;border-radius:8px">
-            <span style="background:#275a0a;color:#fff;width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px">4</span>
-            <div><div style="font-size:13px;font-weight:600">Ajouter dans l'app</div><div style="font-size:12px;color:#666;margin-top:2px">Clique sur <strong>+ Ajouter un document</strong>, remplis le nom et la catégorie, colle le lien dans le champ <strong>"Lien Google Drive"</strong>, puis enregistre.</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-
     <div class="doc-grid" id="doc-grid"></div>
   </div>
 </div>
