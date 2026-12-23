@@ -463,7 +463,7 @@ FriDB.COLUMNS = {
     'date_entree','fin_engagement','notes','suppleant_role'],
   enfants: ['id','prenom','nom','ddn','age','commune','pp','pn','pe','pt',
     'notes','parts','statut','ban_motif','photo_accord','urg_nom','urg_tel','urg_autres'],
-  inscriptions: ['id','enfant_id','activite_id','statut','pref','notes','presence','paye'],
+  inscriptions: ['id','enfant_id','activite_id','statut','pref','notes','presence','paye','remis','remis_a'],
   taches: ['id','titre','description','assignee','priorite','activite_id','date_limite','statut','notes','type'],
   taches_modeles: ['id','titre','role','description','suppleant_id','ordre','categorie'],
   prestataires: ['id','nom','type','statut','cat','cp','cn','email','tel','url',

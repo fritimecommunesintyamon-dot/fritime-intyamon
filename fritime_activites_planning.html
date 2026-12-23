@@ -3128,6 +3128,13 @@ function presRender(){
   var na=list.filter(function(i){return i.presence==='absent';}).length;
   var npay=list.filter(function(i){return i.paye===true;}).length;
   h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:.6rem"><div style="font-size:13px;color:#666">'+list.length+' enfant(s) · '+np+' présent(s) · '+na+' absent(s) · '+(list.length-np-na)+' non coché(s)'+(payant?' · 💳 '+npay+'/'+list.length+' payé(s)':'')+'</div><button class="btn btn-sm" onclick="presTous()">✓ Tous présents</button></div>';
+  var aRemettre=list.filter(function(i){return i.presence==='present'&&i.remis!==true;});
+  var nRemis=list.filter(function(i){return i.remis===true;}).length;
+  if(np>0){
+    h+=aRemettre.length
+      ?'<div style="background:#fff4e0;border:2px solid #e0a020;border-radius:10px;padding:9px 12px;margin-bottom:.75rem;font-size:13px;color:#5a3500"><strong>🏠 '+aRemettre.length+' enfant(s) pas encore remis à leur parent :</strong> '+aRemettre.map(function(i){var e=presEnf(i);return e?esc(e.prenom||''):'';}).filter(Boolean).join(', ')+'<div style="font-size:12px;margin-top:2px">Coche « Remis au parent » à chaque départ. Ne laisse partir personne sans le cocher.</div></div>'
+      :'<div style="background:#eaf3de;border:2px solid #a8c89a;border-radius:10px;padding:9px 12px;margin-bottom:.75rem;font-size:13px;color:#1e4708"><strong>🏠 Tous les enfants présents ont été remis à leur parent ('+nRemis+'/'+np+').</strong></div>';
+  }
   list.forEach(function(i){
     var e=presEnf(i);if(!e)return;
     var nom=((e.prenom||'')+' '+(e.nom||'')).trim();
@@ -3145,6 +3152,9 @@ function presRender(){
       +'<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'
       +'<div style="display:flex;gap:6px"><button class="btn btn-sm" style="'+(i.presence==='present'?'background:#e8f5e0;border-color:#3f7d20;font-weight:700':'')+'" onclick="presSet('+i.id+',\'present\')">✓ Présent</button>'
       +'<button class="btn btn-sm" style="'+(i.presence==='absent'?'background:#fde8e8;border-color:#a32d2d;font-weight:700':'')+'" onclick="presSet('+i.id+',\'absent\')">✗ Absent</button></div>'
+      +(i.presence==='present'
+        ?'<label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;padding:5px 10px;border-radius:8px;border:2px solid '+(i.remis===true?'#3f7d20':'#e0a020')+';background:'+(i.remis===true?'#e8f5e0':'#fff4e0')+';color:'+(i.remis===true?'#1e4708':'#5a3500')+';font-weight:700"><input type="checkbox" '+(i.remis===true?'checked':'')+' onchange="presRemis('+i.id+',this.checked)"> 🏠 Remis au parent'+(i.remis===true&&i.remis_a?' <span style="font-weight:500;font-size:12px">à '+esc(new Date(i.remis_a).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'}))+'</span>':'')+'</label>'
+        :'<div style="font-size:11px;color:#aaa">🏠 Remise au parent : après la présence</div>')
       +(payant?'<label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer;'+(i.paye===true?'color:#3f7d20;font-weight:700':'color:#7a4a00')+'"><input type="checkbox" '+(i.paye===true?'checked':'')+' onchange="presPaye('+i.id+',this.checked)"> 💳 Payé</label>':'')
       +'</div></div></div>';
   });
@@ -3177,6 +3187,13 @@ async function presPaye(inscId,v){
   try{await FriDB.query('inscriptions','PATCH',{paye:v},'?id=eq.'+inscId);}
   catch(e){i.paye=old;presRender();presAlerte(e,true);}
 }
+async function presRemis(inscId,v){
+  var i=inscriptions.find(function(x){return x.id===inscId;});if(!i)return;
+  var oldR=i.remis,oldA=i.remis_a;
+  i.remis=v;i.remis_a=v?new Date().toISOString():null;presRender();
+  try{await FriDB.query('inscriptions','PATCH',{remis:v,remis_a:i.remis_a},'?id=eq.'+inscId);}
+  catch(e){i.remis=oldR;i.remis_a=oldA;presRender();alert("L'enregistrement n'a pas abouti : "+((e&&e.message)||e)+"\n\nSi le message parle d'une colonne inconnue, exécute dans Supabase (SQL Editor) :\nalter table inscriptions add column if not exists remis boolean default false;\nalter table inscriptions add column if not exists remis_a text;\nnotify pgrst, 'reload schema';");}
+}
 async function presTous(){
   var list=presInscs(_presActId).filter(function(i){return i.presence!=='present';});
   if(!list.length)return;
@@ -3195,10 +3212,10 @@ function presImprimer(){
     var age=e.ddn?Math.floor((Date.now()-new Date(e.ddn).getTime())/31557600000):(e.age||'');
     var par=((e.pp||'')+' '+(e.pn||'')).trim();
     var urg=(e.urg_nom||e.urg_tel)?((e.urg_nom||'')+(e.urg_tel?' '+e.urg_tel:'')+(e.urg_autres?' ('+e.urg_autres+')':'')):'';
-    return '<tr><td>'+(n+1)+'</td><td><strong>'+esc((e.prenom||'')+' '+(e.nom||''))+'</strong><br>'+age+' ans'+(e.commune?' · '+esc(e.commune):'')+'</td><td>'+esc(par)+'<br>'+esc(e.pt||'')+'</td><td>'+esc(urg)+'</td><td class="al">'+esc(e.notes||'')+'</td><td class="c">'+(e.photo_accord===true?'oui':e.photo_accord===false?'<strong>NON</strong>':'?')+'</td><td class="c box">'+(i.presence==='present'?'☑':'☐')+'</td>'+(payant?'<td class="c box">'+(i.paye===true?'☑':'☐')+'</td>':'')+'</tr>';
+    return '<tr><td>'+(n+1)+'</td><td><strong>'+esc((e.prenom||'')+' '+(e.nom||''))+'</strong><br>'+age+' ans'+(e.commune?' · '+esc(e.commune):'')+'</td><td>'+esc(par)+'<br>'+esc(e.pt||'')+'</td><td>'+esc(urg)+'</td><td class="al">'+esc(e.notes||'')+'</td><td class="c">'+(e.photo_accord===true?'oui':e.photo_accord===false?'<strong>NON</strong>':'?')+'</td><td class="c box">'+(i.presence==='present'?'☑':'☐')+'</td><td class="c" style="min-width:90px">'+(i.remis===true?'☑'+(i.remis_a?' '+esc(new Date(i.remis_a).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})):''):'☐')+'</td>'+(payant?'<td class="c box">'+(i.paye===true?'☑':'☐')+'</td>':'')+'</tr>';
   }).join('');
   var w=window.open('','_blank');if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Présences '+esc(a.nom)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#222}h1{font-size:17px;margin:0 0 3px}.s{color:#555;margin-bottom:8px}.p{background:#fff4e0;border:1px solid #e0a020;padding:5px 8px;margin-bottom:8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eee}.c{text-align:center}.box{font-size:18px}.al{color:#791f1f}</style></head><body><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime.png" alt="Fri-Time Intyamon" style="float:right;width:22mm;height:22mm;border-radius:50%;margin:0 0 6px 12px"><h1>Feuille de présence : '+esc(a.nom)+'</h1><div class="s">'+(a.date?fd(String(a.date).slice(0,10)):'')+(a.deb?' · '+esc(a.deb)+(a.fin?'–'+esc(a.fin):''):'')+(a.lieu?' · '+esc(a.lieu):'')+' · '+list.length+' enfant(s)</div>'+(payant?'<div class="p"><strong>Activité payante : '+esc(a.coutType)+' CHF par enfant</strong>'+(payResume(a)?' · '+esc(payResume(a)):'')+'</div>':'')+'<table><thead><tr><th>#</th><th>Enfant</th><th>Parent / tél.</th><th>Contact d\'urgence</th><th>Allergies / remarques</th><th>Photo</th><th>Présent</th>'+(payant?'<th>Payé</th>':'')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="8">Aucun enfant confirmé.</td></tr>')+'</tbody></table>'+(payant?'<p style="font-size:13px"><strong>Total à encaisser : '+(Math.round(list.length*Number(a.coutType)*100)/100)+' CHF</strong> ('+list.length+' × '+a.coutType+' CHF) · Encaissé : ____________ CHF</p>':'')+'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Présences '+esc(a.nom)+'</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#222}h1{font-size:17px;margin:0 0 3px}.s{color:#555;margin-bottom:8px}.p{background:#fff4e0;border:1px solid #e0a020;padding:5px 8px;margin-bottom:8px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #999;padding:5px 6px;vertical-align:top;text-align:left}th{background:#eee}.c{text-align:center}.box{font-size:18px}.al{color:#791f1f}</style></head><body><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime.png" alt="Fri-Time Intyamon" style="float:right;width:22mm;height:22mm;border-radius:50%;margin:0 0 6px 12px"><h1>Feuille de présence : '+esc(a.nom)+'</h1><div class="s">'+(a.date?fd(String(a.date).slice(0,10)):'')+(a.deb?' · '+esc(a.deb)+(a.fin?'–'+esc(a.fin):''):'')+(a.lieu?' · '+esc(a.lieu):'')+' · '+list.length+' enfant(s)</div>'+(payant?'<div class="p"><strong>Activité payante : '+esc(a.coutType)+' CHF par enfant</strong>'+(payResume(a)?' · '+esc(payResume(a)):'')+'</div>':'')+'<table><thead><tr><th>#</th><th>Enfant</th><th>Parent / tél.</th><th>Contact d\'urgence</th><th>Allergies / remarques</th><th>Photo</th><th>Présent</th><th>Remis au parent<br>(heure + signature)</th>'+(payant?'<th>Payé</th>':'')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="8">Aucun enfant confirmé.</td></tr>')+'</tbody></table>'+(payant?'<p style="font-size:13px"><strong>Total à encaisser : '+(Math.round(list.length*Number(a.coutType)*100)/100)+' CHF</strong> ('+list.length+' × '+a.coutType+' CHF) · Encaissé : ____________ CHF</p>':'')+'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
   w.document.close();
 }
 
