@@ -2494,7 +2494,7 @@ function campRenderCampaigns(){
       +(c.dateEnvoi?'<span>📧 Envoyé le '+fd(c.dateEnvoi)+'</span>':'')
       +'</div>'
       +'<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;flex-wrap:wrap">'
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campMailOpen('+c.id+')" title="Envoyer la version imprimable par mail (ex. service de coordination)">📧 Envoyer par mail</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campMailOpen('+c.id+')" title="Envoyer le calendrier et le budget par mail à la coordination Fri-Time">📧 Envoyer à Fri-Time</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
       +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
       +(c.statut==='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campCopyFormLink('+c.id+')">🔗 Copier le lien</button>':'')
@@ -3406,7 +3406,7 @@ function campMailOpen(id){
     o=document.createElement('div');o.id='mCampMail';
     o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999;padding:1rem';
     o.innerHTML='<div style="background:#fff;border-radius:12px;max-width:540px;width:100%;padding:1.25rem;max-height:92vh;overflow:auto">'
-     +'<div style="font-size:16px;font-weight:700;margin-bottom:4px">📧 Envoyer le calendrier par mail</div>'
+     +'<div style="font-size:16px;font-weight:700;margin-bottom:4px">📧 Envoyer le calendrier à Fri-Time</div>'
      +'<div id="cm-resume" style="font-size:12px;color:#666;margin-bottom:10px"></div>'
      +'<label style="font-size:12px;color:#666;display:block;margin-bottom:3px">Destinataire(s) *</label>'
      +'<input id="cm-dest" type="text" placeholder="coordination@exemple.ch, autre@exemple.ch" style="width:100%;padding:8px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;margin-bottom:4px">'
