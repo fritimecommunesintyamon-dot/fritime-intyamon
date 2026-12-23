@@ -27,10 +27,10 @@ function habillerEntete(html, subject, titreImpose) {
       .replace(/(<img [^>]*logo-fritime-bar[^>]*>)Fri-Time Intyamon</, function (m, img) {
         // titre coupé volontairement en lignes : on réduit la taille pour que chaque ligne tienne sans passer à la ligne
         var taillePolice = 28;
-        if (titre.indexOf('\n') >= 0) { var maxLen = Math.max.apply(null, titre.split('\n').map(function (l) { return l.length; })); taillePolice = Math.max(15, Math.min(28, Math.floor(395 / (maxLen * 0.55)))); }
+        if (titre.indexOf('\n') >= 0) { var maxLen = Math.max.apply(null, titre.split('\n').map(function (l) { return l.length; })); taillePolice = Math.max(15, Math.min(28, Math.floor(432 / (maxLen * 0.55)))); }
         return '<div style="line-height:0;font-size:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>'
           + '<td width="110" height="130" style="width:110px;height:130px;text-align:left;vertical-align:middle">' + img.replace('vertical-align:middle', 'display:block') + '</td>'
-          + '<td style="text-align:center;vertical-align:middle;padding:0 40px 0 12px;font-size:' + taillePolice + 'px;font-weight:700;line-height:1.15;letter-spacing:0;color:#1e4708">' + esc(titre).replace(/\n/g, '<br>') + '</td>'
+          + '<td style="text-align:center;vertical-align:middle;padding:0 0 0 8px;font-size:' + taillePolice + 'px;font-weight:700;line-height:1.15;letter-spacing:0;color:#1e4708">' + esc(titre).replace(/\n/g, '<br>') + '</td>'
           + '</tr></table></div><';
       });
     // encadrés noirs du corps du mail (boutons, blocs d'information) : vert foncé de la marque, toujours bien visible
