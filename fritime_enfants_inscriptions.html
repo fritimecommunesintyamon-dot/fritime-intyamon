@@ -389,7 +389,8 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 </details>
 
 <!-- Sélection activité -->
-<div class="act-selector" id="act-selector"></div>
+<div style="font-size:14px;font-weight:700;color:#1e4708;margin:0 0 8px">👇 Clique sur une activité : la liste des inscrits et la liste d'attente s'affichent juste en dessous.</div>
+<div class="act-selector" id="act-selector" style="margin-bottom:1rem"></div>
 
 <!-- Boutons actions inscriptions : juste sous le choix de l'activité -->
 <div style="display:flex;gap:10px;margin:0 0 1rem;flex-wrap:wrap;align-items:center">
@@ -398,7 +399,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 </div>
 
 <!-- Métriques -->
-<div class="metrics-5" id="insc-metrics"></div>
+<div class="metrics-5" id="insc-metrics" style="scroll-margin-top:140px"></div>
 
 <!-- Onglets inscriptions -->
 <div class="tabs">
@@ -1147,7 +1148,11 @@ function renderAll(){
   }
 }
 
-function selectAct(id){selectedActId=id;renderAll();}
+function selectAct(id){
+  selectedActId=id;renderAll();
+  // on descend automatiquement vers la liste des inscrits de l'activité choisie
+  setTimeout(function(){var c=document.getElementById("insc-metrics");if(c&&c.scrollIntoView)c.scrollIntoView({behavior:"smooth",block:"start"});},60);
+}
 
 function switchInscTab(name,btn){
   inscCurrentTab=name;
