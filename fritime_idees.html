@@ -311,8 +311,7 @@ function doLogout(){
 </div>
 
 <div id="panel-idees">
-<div class="toolbar">
-  <input class="search" id="search" placeholder="Rechercher une idée..." oninput="render()" />
+<div class="ft-tabbar">
   <button class="filter-btn active" onclick="setFilter('toutes',this)">Toutes</button>
   <button class="filter-btn" onclick="setFilter('idee',this)">Idées</button>
   <button class="filter-btn" onclick="setFilter('discussion',this)">En discussion</button>
@@ -320,6 +319,9 @@ function doLogout(){
   <button class="filter-btn" onclick="setFilter('activite',this)">Transformées</button>
   <button class="filter-btn" onclick="setFilter('utilise',this)">Déjà utilisées</button>
   <button class="filter-btn" onclick="setFilter('votees',this)" style="border-color:#ef9f27;color:#8a5a00">👍 Avec des votes</button>
+</div>
+<div class="toolbar">
+  <input class="search" id="search" placeholder="Rechercher une idée..." oninput="render()" />
   <select class="sort-select" id="sort" onchange="render()">
     <option value="nom">Trier par nom</option>
     <option value="votes">Trier par votes</option>

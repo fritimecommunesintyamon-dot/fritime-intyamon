@@ -285,13 +285,15 @@ function doLogout(){
 
 <div class="metrics" id="metrics"></div>
 
-<div class="toolbar">
-  <input class="search" id="search" placeholder="Rechercher un incident..." oninput="render()" />
+<div class="ft-tabbar">
   <button class="filter-btn active" onclick="setFilter('tous',this)">Tous</button>
   <button class="filter-btn" onclick="setFilter('ouvert',this)">Ouverts</button>
   <button class="filter-btn" onclick="setFilter('traitement',this)">En traitement</button>
   <button class="filter-btn" onclick="setFilter('cloture',this)">Clôturés</button>
   <button class="filter-btn" onclick="setFilter('critique',this)">🔴 Critiques</button>
+</div>
+<div class="toolbar">
+  <input class="search" id="search" placeholder="Rechercher un incident..." oninput="render()" />
 </div>
 
 <div class="table-wrap">

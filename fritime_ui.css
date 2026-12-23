@@ -60,3 +60,13 @@ body .ft-topbar .ft-menu-btn{display:flex!important}
 .tab.active:not(.no-ft-tab),.mod-tab.active{background:#275a0a!important;color:#fff!important;border-bottom-color:#EF9F27!important;box-shadow:0 -2px 6px rgba(0,0,0,.1)}
 .tab.active .tab-count{background:#fff!important;color:#275a0a!important}
 #loginTabs .tab,.login-card .tab{font-size:13px!important}
+
+/* ===== Mêmes onglets visibles pour tous les modules (Inscriptions, Tâches, Contacts, Idées, Documents, Incidents) ===== */
+.ft-tabbar,.module-tabs,.tab-wrap-ft,.filter-tabs.ft-tabbar{display:flex!important;flex-wrap:wrap;gap:6px!important;border:none!important;border-bottom:3px solid #a8c89a!important;border-radius:0!important;padding:6px 0 0!important;margin-bottom:1.25rem!important;background:none!important;overflow:visible!important}
+.ft-tabbar .filter-btn,.ft-tabbar .filter-tab,.ft-tabbar .tab-btn,.module-tab,.ft-tabbar .cat-item,.ft-tabbar .ft-onglet{padding:13px 24px!important;font-size:16px!important;font-weight:700!important;color:#1e4708!important;background:#e4efdd!important;border:none!important;border-bottom:4px solid transparent!important;border-radius:10px 10px 0 0!important;margin:0 0 -3px 0!important;cursor:pointer;font-family:inherit;display:inline-flex!important;align-items:center;gap:8px;white-space:nowrap;opacity:1}
+.ft-tabbar .filter-btn:hover,.ft-tabbar .filter-tab:hover,.ft-tabbar .tab-btn:hover,.module-tab:hover,.ft-tabbar .cat-item:hover,.ft-tabbar .ft-onglet:hover{background:#cfe3c4!important;color:#1e4708!important}
+.ft-tabbar .filter-btn.active,.ft-tabbar .filter-tab.active,.ft-tabbar .tab-btn.active,.module-tab.active,.ft-tabbar .cat-item.active,.ft-tabbar .ft-onglet.active{background:#275a0a!important;color:#fff!important;border-bottom-color:#EF9F27!important;box-shadow:0 -2px 6px rgba(0,0,0,.1)}
+.ft-tabbar .cat-item.active .cat-count{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.ft-tabbar .cat-count{font-size:12px;margin-left:0}
+.ft-tabbar .cat-edit-btn{color:inherit;opacity:.55;font-size:14px}
+.ft-tabbar .cat-item.active .cat-edit-btn{color:#fff}

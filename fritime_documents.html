@@ -26,8 +26,8 @@ h1{font-size:20px;font-weight:600}
 .search{flex:1;min-width:160px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit}
 .sort-select{padding:6px 10px;border:1px solid #ddd;border-radius:8px;font-size:12px;font-family:inherit;background:#fff}
 /* Sidebar + main layout */
-.layout{display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:flex-start}
-.sidebar{background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;position:sticky;top:1rem}
+.layout{display:block}
+.sidebar{background:none;border:none;border-radius:0;overflow:visible;position:static;margin-bottom:1rem}
 .sidebar-header{padding:10px 14px;background:#fafaf8;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between}
 .sidebar-title{font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em}
 .cat-item{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;cursor:pointer;border-bottom:0.5px solid #f5f5f3;font-size:13px;transition:background .1s}
@@ -39,7 +39,7 @@ h1{font-size:20px;font-weight:600}
 .cat-count{font-size:11px;background:#f5f5f3;color:#888;padding:1px 7px;border-radius:20px;margin-left:6px}
 .cat-edit-btn{background:none;border:none;cursor:pointer;color:#aaa;font-size:13px;padding:0 2px;line-height:1}
 .cat-edit-btn:hover{color:#1a1a1a}
-.add-cat-row{padding:10px 14px;border-top:1px solid #eee}
+.add-cat-row{padding:4px 0 0;border:none;max-width:420px}
 /* Doc grid */
 .doc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .doc-card{background:#fff;border:1px solid #eee;border-radius:10px;padding:1rem;cursor:pointer;transition:border-color .15s;display:flex;flex-direction:column;gap:8px}
@@ -289,10 +289,7 @@ function doLogout(){
 <div class="layout">
   <!-- Sidebar catégories -->
   <div class="sidebar">
-    <div class="sidebar-header">
-      <span class="sidebar-title">Catégories</span>
-    </div>
-    <div id="cat-list"></div>
+    <div id="cat-list" class="ft-tabbar"></div>
     <div class="add-cat-row">
       <div style="display:flex;gap:6px">
         <input class="fi" id="new-cat-input" placeholder="Nouvelle catégorie..." style="flex:1;font-size:12px;padding:5px 8px" onkeydown="if(event.key==='Enter')addCatInline()" />
