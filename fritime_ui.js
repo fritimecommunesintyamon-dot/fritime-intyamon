@@ -259,7 +259,8 @@
     var logo=document.querySelector('.ft-topbar .ft-logo');
     if(logo&&!document.getElementById('ft-search-btn')){
       var btn=document.createElement('button');btn.id='ft-search-btn';btn.type='button';btn.title='Rechercher une fonction';btn.setAttribute('aria-label','Rechercher une fonction');
-      btn.innerHTML='🔍';btn.style.cssText='background:rgba(255,255,255,.12);border:none;color:#fff;border-radius:8px;padding:6px 10px;font-size:15px;cursor:pointer;margin-left:6px';
+      btn.innerHTML='🔍 <span class="ft-search-txt">Rechercher une fonction</span>';btn.style.cssText='background:#275a0a;border:2px solid #fff;color:#fff;border-radius:26px;padding:10px 20px;font-size:15px;font-weight:700;cursor:pointer;margin-left:18px;box-shadow:0 2px 8px rgba(0,0,0,.25);font-family:inherit;white-space:nowrap';
+      var st=document.createElement('style');st.textContent='#ft-search-btn:hover{background:#1e4708}@media(max-width:820px){#ft-search-btn .ft-search-txt{display:none}#ft-search-btn{padding:10px 14px;margin-left:8px}}';document.head.appendChild(st);
       btn.onclick=open;logo.parentNode.insertBefore(btn,logo.nextSibling);
     }
     var m=location.search.match(/[?&]ft_go=(\d+)/);
