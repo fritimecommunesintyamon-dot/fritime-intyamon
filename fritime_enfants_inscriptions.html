@@ -287,11 +287,24 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
   <div>
     <h1>Inscriptions</h1>
     <div class="subtitle">Inscriptions et sélection, fichier des enfants, règles et rappels</div>
+    <button class="btn btn-outline btn-sm" onclick="toggleHelp('help-inscriptions')" style="font-size:12px;margin-top:6px">&#x2753; Aide</button>
   </div>
   <div style="display:flex;gap:8px" id="header-actions">
     <button class="btn btn-primary" id="btn-nouvel-enfant" style="display:none" onclick="openEnfCreate()">+ Nouvel enfant</button>
   </div>
 </div>
+
+<div id="help-inscriptions" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">📋 Module Inscriptions : guide</div><div style="display:grid;gap:.3rem">
+<div style="padding:2px 0">👇 <strong>Choisir une activité</strong> : clique sur sa carte, la liste des inscrits et la liste d'attente s'affichent en dessous.</div>
+<div style="padding:2px 0">➕ <strong>Inscrire un enfant</strong> : bouton « + Inscrire un enfant » pour ajouter une inscription à la main.</div>
+<div style="padding:2px 0">🎯 <strong>Lancer la sélection</strong> : après la date limite, priorité aux enfants qui ont le moins participé, puis selon l'ordre de préférence. <strong>✓ Confirmer la sélection</strong> valide ; les autres passent en liste d'attente.</div>
+<div style="padding:2px 0">📧 <strong>Envoyer les confirmations</strong> : chaque parent reçoit le mail de confirmation (ou de liste d'attente). Le mail de confirmation rappelle d'arriver 10 minutes avant et qu'une pièce d'identité peut être demandée avant le début de l'activité.</div>
+<div style="padding:2px 0">⏰ <strong>Rappel automatique</strong> : une semaine avant l'activité, les parents des enfants confirmés reçoivent un rappel (une seule fois, un mail par parent).</div>
+<div style="padding:2px 0">🆘 <strong>Contacts d'urgence</strong> : les numéros sont cliquables pour appeler directement.</div>
+<div style="padding:2px 0">👦 <strong>Tous les enfants</strong> : fichier des enfants, suspensions et bannissements.</div>
+<div style="padding:2px 0">📜 <strong>Règles et rappels</strong> : les rappels ajoutés ici apparaissent dans le mail de confirmation. Pour modifier le texte d'un mail : menu <em>Exemples de mails</em>.</div>
+<div style="padding:2px 0">📝 <strong>Formulaire public</strong> : l'adresse e-mail du parent est obligatoire (elle sert aux confirmations) et le formulaire indique qu'une pièce d'identité peut être demandée.</div>
+</div></div>
 
 <!-- Onglets principaux -->
 <div class="module-tabs">
