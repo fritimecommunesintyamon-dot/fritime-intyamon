@@ -403,6 +403,7 @@ const FriBrevo = {
       <table style="width:100%;border-collapse:collapse;font-size:12px;color:#555">
         ${rappelsRows}
         <tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:20px">🌦️</td><td style="padding:5px 0">${T('confirmation.annulation', "**Annulation :** Fri-Time Intyamon se réserve le droit d'annuler une activité en cas de force majeure (conditions météo, santé, etc.). En cas d'annulation, nous essaierons dans la mesure du possible de proposer une nouvelle date pour l'activité en question.", {})}</td></tr>
+        <tr style="vertical-align:top"><td style="padding:5px 8px 5px 0;width:20px">🪪</td><td style="padding:5px 0">${T('confirmation.identite', "**Pièce d'identité :** une pièce d'identité peut être demandée avant le début de l'activité. Pensez à la prendre avec vous.", {})}</td></tr>
         ${photoLigne}
         ${urgLigne}
       </table>
