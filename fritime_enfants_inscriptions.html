@@ -165,7 +165,7 @@ tr:hover td{background:#fafaf8;cursor:pointer}
 <div class="ft-topbar">
   <div style="display:flex;align-items:center;gap:10px">
     <button class="ft-menu-btn" onclick="toggleSidebar()">☰</button>
-    <a href="fritime_dashboard.html" class="ft-logo">Fri-Time Intyamon</a>
+    <a href="fritime_dashboard.html" class="ft-logo"><img src="logo-fritime-small.png" width="30" height="30" alt="" style="vertical-align:middle;border-radius:50%;margin-right:8px">Fri-Time Intyamon</a>
   </div>
   <div class="ft-topbar-right">
     <span class="ft-user-name" id="ft-user-name">—</span>
@@ -778,7 +778,7 @@ function imprimerPhotosNonAutorisees(){
   };
   var w=window.open('','_blank');
   if(!w){alert("Le navigateur a bloqué la fenêtre d'impression. Autorisez les pop-ups pour ce site.");return;}
-  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Photos non autorisées - Fri-Time Intyamon</title><style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:12px}h2{font-size:13pt;margin:18px 0 6px;padding:5px 10px;background:#f5f5f3;border-left:6px solid #791f1f;break-after:avoid;page-break-after:avoid}.n{font-size:10pt;font-weight:400;color:#555;margin-left:8px}table{width:100%;border-collapse:collapse;font-size:10.5pt}th{text-align:left;font-size:9pt;color:#555;border-bottom:1.5px solid #999;padding:3px 6px}td{padding:4px 6px;border-bottom:1px solid #eee}tr{break-inside:avoid;page-break-inside:avoid}.dt{color:#666;font-size:9pt}</style></head><body><h1>Photos et vidéos : enfants à ne pas publier</h1><div class="sub">Fri-Time Intyamon · Enfants actifs · Imprimé le '+new Date().toLocaleDateString('fr-CH')+'</div>'+bloc('Photos refusées',refuses,'#c0392b')+bloc('Autorisation non renseignée',inconnus,'#b9650e')+'<script>window.onload=function(){window.print();}<\/script></body></html>');
+  w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Photos non autorisées - Fri-Time Intyamon</title><style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:12px}h2{font-size:13pt;margin:18px 0 6px;padding:5px 10px;background:#f5f5f3;border-left:6px solid #791f1f;break-after:avoid;page-break-after:avoid}.n{font-size:10pt;font-weight:400;color:#555;margin-left:8px}table{width:100%;border-collapse:collapse;font-size:10.5pt}th{text-align:left;font-size:9pt;color:#555;border-bottom:1.5px solid #999;padding:3px 6px}td{padding:4px 6px;border-bottom:1px solid #eee}tr{break-inside:avoid;page-break-inside:avoid}.dt{color:#666;font-size:9pt}</style></head><body><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime.png" alt="Fri-Time Intyamon" style="float:right;width:22mm;height:22mm;border-radius:50%;margin:0 0 6px 12px"><h1>Photos et vidéos : enfants à ne pas publier</h1><div class="sub">Fri-Time Intyamon · Enfants actifs · Imprimé le '+new Date().toLocaleDateString('fr-CH')+'</div>'+bloc('Photos refusées',refuses,'#c0392b')+bloc('Autorisation non renseignée',inconnus,'#b9650e')+'<script>window.onload=function(){window.print();}<\/script></body></html>');
   w.document.close();
 }
 async function setPhotoAccord(id,val){
@@ -1727,7 +1727,7 @@ async function reglementEnvoyer(){
     btn.disabled=true;btn.textContent='Envoi…';res.textContent='';
   var html='<div style="font-family:system-ui,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#1a1a1a">'
     +'<div style="background:#275a0a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center">'
-    +'<div style="font-size:18px;font-weight:600">Fri-Time Intyamon</div><div style="opacity:.6;font-size:12px;margin-top:4px">Règlement</div></div>'
+    +'<div style="font-size:18px;font-weight:600"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div><div style="opacity:.6;font-size:12px;margin-top:4px">Règlement</div></div>'
     +'<div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.6;font-size:14px">'
     +(msg?'<p style="margin:0 0 16px;white-space:pre-wrap">'+_escHtml(msg)+'</p>':'')
     +reglementHtml(false)
@@ -1746,7 +1746,7 @@ function reglementImprimer(){
   var d=new Date().toLocaleDateString('fr-CH');
   w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Règlement Fri-Time Intyamon</title>'
     +'<style>@page{size:A4;margin:16mm}body{font-family:Calibri,Arial,sans-serif;color:#111;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}h1{font-size:20pt;margin:0 0 2px}.sub{color:#555;font-size:10pt;margin-bottom:6px}.rg-h{break-after:avoid;page-break-after:avoid}.rg-it,li{break-inside:avoid;page-break-inside:avoid}.rg-h+.rg-it,.rg-h+ul{break-before:avoid}@media print{.rg-h{break-after:avoid}}</style></head><body>'
-    +'<h1>Règlement Fri-Time Intyamon</h1><div class="sub">Mis à jour le '+d+'</div>'
+    +'<img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime.png" alt="Fri-Time Intyamon" style="float:right;width:22mm;height:22mm;border-radius:50%;margin:0 0 6px 12px"><h1>Règlement Fri-Time Intyamon</h1><div class="sub">Mis à jour le '+d+'</div>'
     +reglementHtml(true)
     +'<script>window.onload=function(){window.print();}<\/script></body></html>');
   w.document.close();

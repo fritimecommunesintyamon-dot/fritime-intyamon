@@ -61,7 +61,7 @@ function buildEmailHtml(tache, assigneeNom, joursRestants) {
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
 
   <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:20px 28px">
-    <div style="font-size:17px;font-weight:700;color:#fff;letter-spacing:.05em">Fri-Time Intyamon</div>
+    <div style="font-size:17px;font-weight:700;color:#fff;letter-spacing:.05em"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
     <div style="font-size:12px;color:rgba(255,255,255,.5);margin-top:3px">Programme d'activités intercommunal</div>
   </div>
 

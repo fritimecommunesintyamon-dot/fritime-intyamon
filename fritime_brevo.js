@@ -50,7 +50,7 @@ const FriBrevo = {
         const html = `
           <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#1a1a1a">
             <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center">
-              <div style="font-size:18px;font-weight:600">Fri-Time Intyamon</div>
+              <div style="font-size:18px;font-weight:600"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
               <div style="opacity:.6;font-size:12px;margin-top:4px">Activités pour enfants</div>
             </div>
             <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.75;font-size:14px">
@@ -84,7 +84,7 @@ const FriBrevo = {
     const html = `
       <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
         <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center">
-          <h2 style="margin:0">Fri-Time Intyamon</h2>
+          <h2 style="margin:0"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</h2>
         </div>
         <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
           <p>Bonjour${sondage.prestataire ? ' ' + esc(sondage.prestataire) : ''},</p>
@@ -114,7 +114,7 @@ const FriBrevo = {
         const html = `
           <div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
             <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center">
-              <h2 style="margin:0">Fri-Time Intyamon</h2>
+              <h2 style="margin:0"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</h2>
             </div>
             <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
               <p>Bonjour,</p>
@@ -226,7 +226,7 @@ const FriBrevo = {
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
 
   <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px">
-    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em">Fri-Time Intyamon</div>
+    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
     <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">Programme d'activités intercommunal</div>
   </div>
 
@@ -312,7 +312,7 @@ const FriBrevo = {
 <body style="margin:0;padding:0;background:#f5f5f3;font-family:system-ui,sans-serif">
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
   <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px;text-align:center">
-    <div style="font-size:20px;font-weight:700;color:#fff">Fri-Time Intyamon</div>
+    <div style="font-size:20px;font-weight:700;color:#fff"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
     <div style="font-size:13px;color:#aaa;margin-top:4px">Activités pour enfants</div>
   </div>
   <div style="background:#fff;padding:28px;border:1px solid #eee;border-top:none;line-height:1.7;font-size:14px;color:#333">
@@ -347,7 +347,7 @@ const FriBrevo = {
 <body style="margin:0;padding:0;background:#f5f5f3;font-family:system-ui,sans-serif">
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
   <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px">
-    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em">Fri-Time Intyamon</div>
+    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
     <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">Programme d'activités intercommunal</div>
   </div>
   <div style="background:#fff;padding:28px;border:1px solid #eee;border-top:none">
@@ -412,7 +412,7 @@ const FriBrevo = {
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
 
   <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px">
-    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em">Fri-Time Intyamon</div>
+    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
     <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">Programme d'activités intercommunal</div>
   </div>
 
@@ -470,7 +470,7 @@ const FriBrevo = {
 <div style="max-width:600px;margin:0 auto;padding:24px 16px">
 
   <div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px">
-    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em">Fri-Time Intyamon</div>
+    <div style="font-size:18px;font-weight:700;color:#fff;letter-spacing:.05em"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div>
     <div style="font-size:13px;color:rgba(255,255,255,.5);margin-top:4px">Programme d'activités intercommunal</div>
   </div>
 

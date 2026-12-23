@@ -47,7 +47,7 @@ async function sendEmail(to, subject, html) {
 
 function mailHtml(activite, prenomEnfant, lien) {
   return `<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
-  <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center"><h2 style="margin:0">Fri-Time Intyamon</h2></div>
+  <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center"><h2 style="margin:0"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</h2></div>
   <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
     <p>Bonjour,</p>
     <p>Merci d'avoir participé à l'activité <strong>${esc(activite)}</strong>${prenomEnfant ? ' avec ' + esc(prenomEnfant) : ''}.</p>
@@ -137,7 +137,7 @@ module.exports = async function handler(req, res) {
         }))[0];
         const lien = `${SITE}/fritime_sondage_prestataire.html?id=${sond.id}`;
         const html = `<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
-  <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center"><h2 style="margin:0">Fri-Time Intyamon</h2></div>
+  <div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:8px 8px 0 0;text-align:center"><h2 style="margin:0"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</h2></div>
   <div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 8px 8px">
     <p>Bonjour${nom ? ' ' + esc(nom) : ''},</p>
     <p>Merci d'avoir animé l'activité <strong>${esc(a.nom)}</strong> du ${a.date.split('-').reverse().join('.')} pour Fri-Time Intyamon.</p>
