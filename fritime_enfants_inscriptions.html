@@ -1042,7 +1042,7 @@ function majBoutonSelection(){
   else{etat="indispo";txt="Aucune inscription pour l'instant.";}
   var C={possible:["#275a0a","#fff","#275a0a"],indispo:["#EF9F27","#3d2600","#EF9F27"],fait:["#d9d9d4","#777","#c8c8c2"]}[etat];
   b.style.background=C[0];b.style.color=C[1];b.style.borderColor=C[2];
-  b.disabled=(etat==="fait");b.style.cursor=etat==="fait"?"not-allowed":"pointer";b.style.opacity=etat==="fait"?".85":"1";
+  var bloque=(etat!=="possible");b.disabled=bloque;b.style.cursor=bloque?"not-allowed":"pointer";b.style.opacity=bloque?(etat==="fait"?".85":".7"):"1";
   b.title=txt;
   b.textContent=etat==="fait"?"✅ Sélection déjà faite":"🎯 Lancer la sélection";
 }
