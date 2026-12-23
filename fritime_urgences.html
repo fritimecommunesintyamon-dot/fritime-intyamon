@@ -284,11 +284,20 @@ function doLogout(){
     <div class="ft-intro rouge"><span class="ico">🚨</span><div><strong>Lis cette page avant la première activité.</strong><ul><li>Elle explique, étape par étape, quoi faire si un enfant se blesse ou si un problème survient.</li><li>En cas de danger pour une vie, <strong>appelle d'abord les secours</strong> (144 ambulance, 117 police, 118 pompiers, 112 numéro général), puis suis la procédure.</li><li>Quand tout est calmé, écris un rapport dans « Rapports d'incident ».</li></ul></div></div>
 <div id="help-urgences" style="display:none;background:#f0f7ff;border:1px solid #bfdbfe;border-radius:10px;padding:1rem 1.25rem;margin-bottom:1.25rem;font-size:13px;line-height:1.7"><div style="font-weight:700;margin-bottom:.5rem;font-size:14px">&#x1F6A8; Module Urgences &#x2014; Guide</div><div style="display:grid;gap:.3rem"><div style="padding:2px 0">&#x1F4CC; <strong>A quoi &ccedil;a sert ?</strong> : guide &agrave; consulter en cas d'accident, probl&egrave;me m&eacute;dical ou conflit.</div><div style="padding:2px 0">&#x1F4CB; <strong>Proc&eacute;dures</strong> : chaque urgence a sa proc&eacute;dure pas &agrave; pas. Lisez calmement et suivez dans l'ordre.</div><div style="padding:2px 0">&#x1F4DE; <strong>Num&eacute;ros</strong> : 112 (Europe), 117 (police CH), 144 (ambulance), 1414 (Rega h&eacute;licopt&egrave;re).</div><div style="padding:2px 0">&#x26A0;&#xFE0F; <strong>Rapport</strong> : apr&egrave;s toute urgence, cr&eacute;ez un rapport dans le module <em>Incidents</em>.</div><div style="padding:2px 0">&#x1F516; <strong>Conseil</strong> : lisez ces proc&eacute;dures <u>avant</u> une activit&eacute;, pas pendant.</div></div></div>
   </div>
-  <button class="btn" onclick="window.location.href='fritime_incidents.html'">📋 Rapports d'incident</button>
 </div>
 <div class="info-box rouge" style="margin-bottom:1.25rem;font-size:14px;font-weight:500">
   ⚠️ <strong>Important :</strong> En cas de doute sur la gravité, appelez toujours les secours. Il n'y a pas de "petite" urgence médicale.
 </div>
+  <!-- CTA rapport -->
+  <div class="rapport-cta" style="margin-top:0;margin-bottom:1.25rem">
+    <div>
+      <div class="rapport-cta-text">📋 Un incident s'est produit ?</div>
+      <div class="rapport-cta-sub">Rédige le rapport d'incident dès que la situation est stabilisée — le jour même si possible.</div>
+    </div>
+    <button class="btn" style="background:#EF9F27;color:#3d2600;border:2px solid #EF9F27;font-weight:800;font-size:17px;padding:14px 26px;border-radius:10px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)" onclick="window.location.href='fritime_incidents.html'">
+      📋 Créer un rapport d'incident →
+    </button>
+  </div>
 
 <!-- Encadrés compacts côte à côte -->
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem">
@@ -783,16 +792,6 @@ function doLogout(){
   </div>
 
 
-  <!-- CTA rapport -->
-  <div class="rapport-cta">
-    <div>
-      <div class="rapport-cta-text">📋 Un incident s'est produit ?</div>
-      <div class="rapport-cta-sub">Rédige le rapport d'incident dès que la situation est stabilisée — le jour même si possible.</div>
-    </div>
-    <button class="btn" style="background:#EF9F27;color:#3d2600;border:2px solid #EF9F27;font-weight:800;font-size:17px;padding:14px 26px;border-radius:10px;white-space:nowrap;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.25)" onclick="window.location.href='fritime_incidents.html'">
-      📋 Créer un rapport d'incident →
-    </button>
-  </div>
 </div>
 
 
