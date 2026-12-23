@@ -305,7 +305,6 @@ function doLogout(){
   </div>
 </div>
 
-<div class="metrics" id="metrics"></div>
 
 <div class="toolbar">
   <input class="search" id="search" placeholder="Rechercher un document..." oninput="renderDocs()" />
@@ -411,7 +410,8 @@ const TYPE_LABEL={pdf:"PDF",word:"Word",excel:"Excel",ppt:"PowerPoint",autre:"Fi
 function fmtDate(d){if(!d)return"";const[y,m,j]=d.split("-");return`${j}.${m}.${y}`;}
 
 function renderMetrics(){
-  document.getElementById("metrics").innerHTML=[
+  var _m=document.getElementById("metrics");if(!_m)return;   // résumé supprimé de la page
+  _m.innerHTML=[
     {val:docsActifs().length,lbl:"Documents"},
     {val:categories.length,lbl:"Catégories"},
     {val:docsActifs().filter(d=>d.type==="pdf").length,lbl:"PDF"},
