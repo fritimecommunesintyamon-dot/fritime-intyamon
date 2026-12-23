@@ -2503,6 +2503,8 @@ function campRenderCampaigns(){
     var badgeColor={brouillon:'#f5f5f3',pret:'#faeeda',envoye:'#eaf3de',archive:'#eee'}[c.statut]||'#eee';
     var badgeTxt={brouillon:'Brouillon',pret:'Prêt à envoyer',envoye:'Envoyé',archive:'Archivé'}[c.statut]||c.statut;
     var fini=campEstTermine(c);
+    var BP='padding:9px 16px;font-size:14px;font-weight:700;border-radius:8px;cursor:pointer;font-family:inherit;line-height:1.2;';
+    var BS='background:#e4efdd;color:#1e4708;border:1px solid #a8c89a;font-weight:600;';
     if(fini){badgeColor='#d9d9d4';badgeTxt='✅ Terminé';}
     return'<div style="background:'+(fini?'#f7f7f5':'#fff')+';border:1px solid #eee;border-radius:12px;padding:1.25rem;margin-bottom:10px;cursor:pointer;'+(fini?'opacity:.8;border-left:3px solid #aaa':(c.statut==='envoye'?'border-left:3px solid #275a0a':''))+'" onclick="campOpenDetail('+c.id+')">'
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">'
@@ -2514,12 +2516,22 @@ function campRenderCampaigns(){
       +(c.activites&&c.activites.length?'<span>🎯 '+c.activites.length+' activité(s)</span>':'')
       +(c.dateEnvoi?'<span>📧 Envoyé le '+fd(c.dateEnvoi)+'</span>':'')
       +'</div>'
-      +'<div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid #eee;flex-wrap:wrap">'
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campMailOpen('+c.id+')" title="Envoyer le calendrier et le budget par mail à la coordination Fri-Time">📧 Envoyer à Fri-Time</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
-      +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
-      +'<button class="btn btn-sm" onclick="event.stopPropagation();campBasculerTermine('+c.id+')" title="'+(fini?'Remettre ce calendrier en cours':'Ce calendrier est fini : le tableau de bord passera au calendrier en cours suivant')+'" style="'+(fini?'':'background:#e4efdd;border:1px solid #a8c89a;color:#1e4708;font-weight:600')+'">'+(fini?'↩️ Rouvrir':'✅ Marquer comme terminé')+'</button>'
-      +(c.statut==='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campCopyFormLink('+c.id+')">🔗 Copier le lien</button>':'')
+      +'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee">'
+      // actions principales : grandes et colorées
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
+      +(c.statut==='brouillon'||c.statut==='pret'
+        ?'<button class="btn" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')" style="'+BP+'background:#EF9F27;color:#3d2600;border:2px solid #EF9F27">📧 Envoyer à l\'école</button>'
+        :'<button class="btn" onclick="event.stopPropagation();campCopyFormLink('+c.id+')" style="'+BP+'background:#275a0a;color:#fff;border:2px solid #275a0a">🔗 Copier le lien du formulaire</button>')
+      +'<button class="btn" onclick="event.stopPropagation();campOpenDetail('+c.id+')" style="'+BP+'background:#fff;color:#275a0a;border:2px solid #275a0a">👁 Voir les détails</button>'
+      +(c.statut!=='envoye'?'<button class="btn" onclick="event.stopPropagation();campOpenEdit('+c.id+')" style="'+BP+'background:#fff;color:#275a0a;border:2px solid #275a0a">✏️ Modifier</button>':'')
+      +'</div>'
+      // actions secondaires : plus discrètes, en vert clair
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer" style="'+BS+'">🧪 Tester l\'envoi</button>'
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux" style="'+BS+'">🖨️ Imprimer</button>'
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campMailOpen('+c.id+')" title="Envoyer le calendrier et le budget par mail à la coordination Fri-Time" style="'+BS+'">📧 Envoyer à Fri-Time</button>'
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campBasculerTermine('+c.id+')" title="'+(fini?'Remettre ce calendrier en cours':'Ce calendrier est fini : le tableau de bord passera au calendrier en cours suivant')+'" style="'+BS+(fini?'':'margin-left:auto;')+'">'+(fini?'↩️ Rouvrir':'✅ Marquer comme terminé')+'</button>'
+      +'</div></div>'
       +'</div></div>';
   }).join('');
 }
