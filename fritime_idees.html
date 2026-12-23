@@ -104,9 +104,10 @@ textarea.fi{resize:vertical;min-height:70px}
 .cat-idea-title{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cat-idea-meta{font-size:11px;color:#aaa;margin-top:1px;display:flex;gap:8px;flex-wrap:wrap}
 .cat-idea-right{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:12px}
-.view-toggle{display:flex;gap:4px;background:#f5f5f3;border-radius:8px;padding:3px}
-.view-btn{padding:4px 10px;border-radius:6px;border:none;background:none;cursor:pointer;font-size:12px;color:#888;font-family:inherit}
-.view-btn.active{background:#fff;color:#1a1a1a;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.view-toggle{display:flex;gap:4px;background:#e4efdd;border:2px solid #a8c89a;border-radius:12px;padding:4px}
+.view-btn{padding:9px 16px;border-radius:9px;border:none;background:none;cursor:pointer;font-size:14px;font-weight:600;color:#1e4708;font-family:inherit;white-space:nowrap}
+.view-btn:hover{background:#cfe3c4}
+.view-btn.active{background:#275a0a;color:#fff;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 </style>
   <script src="fritime_data.js"></script>
 <script>function toggleHelp(id){var el=document.getElementById(id);if(el)el.style.display=el.style.display==='none'?'block':'none';}</script>
@@ -329,10 +330,11 @@ function doLogout(){
     <option value="statut">Trier par statut</option>
     <option value="cout">Trier par coût</option>
   </select>
+  <div style="display:flex;align-items:center;gap:8px;white-space:nowrap"><span style="font-size:13px;font-weight:700;color:#1e4708">Affichage :</span>
   <div class="view-toggle">
-    <button class="view-btn" id="btn-vue-cat" onclick="setVue('cat')">🏷️ Par catégorie</button>
-    <button class="view-btn active" id="btn-vue-grille" onclick="setVue('grille')">⊞ Grille</button>
-  </div>
+    <button class="view-btn active" id="btn-vue-grille" onclick="setVue('grille')" title="Toutes les idées l'une après l'autre, sous forme de cartes">⊞ Toutes les idées</button>
+    <button class="view-btn" id="btn-vue-cat" onclick="setVue('cat')" title="Les idées rangées par catégorie : Sport, Arts, Nature…">🏷️ Rangées par catégorie</button>
+  </div></div>
   <button class="btn btn-sm" onclick="openImport()" style="white-space:nowrap">📥 Importer</button>
 </div>
 
