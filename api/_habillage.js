@@ -14,6 +14,7 @@ function habillerEntete(html, subject, titreImpose) {
     if (tete.indexOf('logo-fritime-small.png') < 0 || tete.indexOf('Fri-Time Intyamon') < 0) return html;   // pas un en-tête de marque : on ne touche à rien
     tete = tete
       .replace('background:#1a1a1a', 'background:#a8c89a;text-align:center')
+      .replace(/padding:\d+px( \d+px)?/, 'padding:16px 20px')   // même hauteur de bande pour tous les mails
       .replace(/color:#fff/g, 'color:#1e4708')
       .replace(/color:rgba\(255,255,255,\.5\)/g, 'color:#3d6b2a')
       .replace(/color:#aaa/g, 'color:#3d6b2a')
@@ -24,10 +25,10 @@ function habillerEntete(html, subject, titreImpose) {
       .replace(/font-size:(17|18|20)px/, 'font-size:22px')
       .replace(/<div style="[^"]*">(Activités pour enfants|Programme d'activités intercommunal)<\/div>/, '')
       .replace(/(<img [^>]*logo-fritime-bar[^>]*>)Fri-Time Intyamon</, function (m, img) {
-        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>'
-          + '<td width="110" style="width:110px;text-align:left;vertical-align:middle">' + img + '</td>'
-          + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:22px;font-weight:700;line-height:1.3;color:#1e4708">' + esc(titre) + '</td>'
-          + '</tr></table><';
+        return '<div style="line-height:0;font-size:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>'
+          + '<td width="110" height="110" style="width:110px;height:110px;text-align:left;vertical-align:middle">' + img.replace('vertical-align:middle', 'display:block') + '</td>'
+          + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:19px;font-weight:700;line-height:1.25;letter-spacing:0;color:#1e4708">' + esc(titre) + '</td>'
+          + '</tr></table></div><';
       });
     return html.slice(0, i) + tete + html.slice(fin);
   } catch (e) { return html; }
