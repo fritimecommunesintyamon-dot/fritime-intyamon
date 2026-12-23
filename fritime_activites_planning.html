@@ -2635,6 +2635,30 @@ function campCopyLink(){var t=document.getElementById('camp-preview-link').textC
 function campCopyFormLink(id){var t='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id='+id;navigator.clipboard.writeText(t).then(function(){alert('Lien copié !');}).catch(function(){alert('Lien : '+t);});}
 
 var campEnvoiTest=false;
+// Contacts d'urgence d'un enfant : le principal + les autres (urg_autres est une liste JSON {nom, tel})
+function urgAutresListe(e){
+  var a=[];try{a=typeof e.urg_autres==='string'?JSON.parse(e.urg_autres||'[]'):(e.urg_autres||[]);}catch(x){a=[];}
+  return Array.isArray(a)?a.filter(function(c){return c&&(c.nom||c.tel);}):[];
+}
+function urgLienTel(tel){
+  var t=String(tel==null?'':tel).trim();if(!t)return '';
+  var num=t.replace(/[^\d+]/g,'');
+  return '<a href="tel:'+esc(num)+'" onclick="event.stopPropagation()" style="color:#0c447c;font-weight:600;text-decoration:underline;white-space:nowrap">📞 '+esc(t)+'</a>';
+}
+function urgPresenceHtml(e){
+  var l=[];
+  if(e.urg_nom||e.urg_tel)l.push({nom:e.urg_nom||'',tel:e.urg_tel||''});
+  urgAutresListe(e).forEach(function(c){l.push(c);});
+  if(!l.length)return '';
+  return '<div style="font-size:12px;color:#7a4a00;margin-top:2px">'+l.map(function(c){return '<div>🆘 '+esc(c.nom||'—')+(c.tel?' · '+urgLienTel(c.tel):'')+'</div>';}).join('')+'</div>';
+}
+function urgPresenceTxt(e){
+  var l=[];
+  if(e.urg_nom||e.urg_tel)l.push({nom:e.urg_nom||'',tel:e.urg_tel||''});
+  urgAutresListe(e).forEach(function(c){l.push(c);});
+  return l.map(function(c){return (c.nom||'')+(c.tel?' '+c.tel:'');}).join(' / ');
+}
+
 async function campOpenEnvoi(id,test){
   try{await FriBrevo.chargerTextes();}catch(e){}
   campEnvoiTest=!!test;
@@ -3093,7 +3117,7 @@ function presRender(){
       +'<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start">'
       +'<div style="min-width:200px;flex:1"><div style="font-weight:700;font-size:14px">'+esc(nom)+' <span style="font-weight:400;color:#888;font-size:12px">'+age+' ans'+(e.commune?' · '+esc(e.commune):'')+'</span></div>'
       +'<div style="font-size:12px;color:#555;margin-top:3px">👤 '+esc(par||'—')+(e.pt?' · '+esc(e.pt):'')+(e.pe?' · '+esc(e.pe):'')+'</div>'
-      +((e.urg_nom||e.urg_tel)?'<div style="font-size:12px;color:#7a4a00;margin-top:2px">🆘 '+esc(e.urg_nom||'—')+(e.urg_tel?' · '+esc(e.urg_tel):'')+(e.urg_autres?' · '+esc(e.urg_autres):'')+'</div>':'')
+      +urgPresenceHtml(e)
       +(e.notes?'<div style="font-size:12px;color:#791f1f;margin-top:2px">⚠️ '+esc(e.notes)+'</div>':'')
       +'<div style="font-size:11px;color:'+photoCol+';margin-top:2px">'+photo+'</div></div>'
       +'<div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">'
@@ -3158,7 +3182,7 @@ function presImprimer(){
     var e=presEnf(i);if(!e)return '';
     var age=e.ddn?Math.floor((Date.now()-new Date(e.ddn).getTime())/31557600000):(e.age||'');
     var par=((e.pp||'')+' '+(e.pn||'')).trim();
-    var urg=(e.urg_nom||e.urg_tel)?((e.urg_nom||'')+(e.urg_tel?' '+e.urg_tel:'')+(e.urg_autres?' ('+e.urg_autres+')':'')):'';
+    var urg=urgPresenceTxt(e);
     return '<tr><td>'+(n+1)+'</td><td><strong>'+esc((e.prenom||'')+' '+(e.nom||''))+'</strong><br>'+age+' ans'+(e.commune?' · '+esc(e.commune):'')+'</td><td>'+esc(par)+'<br>'+esc(e.pt||'')+'</td><td>'+esc(urg)+'</td><td class="al">'+esc(e.notes||'')+'</td><td class="c">'+(e.photo_accord===true?'oui':e.photo_accord===false?'<strong>NON</strong>':'?')+'</td><td class="c box">'+(i.presence==='present'?'☑':'☐')+'</td><td class="c" style="min-width:90px">'+(i.remis===true?'☑'+(i.remis_a?' '+esc(new Date(i.remis_a).toLocaleTimeString('fr-CH',{hour:'2-digit',minute:'2-digit'})):''):'☐')+'</td>'+(payant?'<td class="c box">'+(i.paye===true?'☑':'☐')+'</td>':'')+'</tr>';
   }).join('');
   var w=window.open('','_blank');if(!w){alert("Autorise les fenêtres pop-up pour imprimer.");return;}
