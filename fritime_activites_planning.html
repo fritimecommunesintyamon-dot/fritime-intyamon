@@ -1055,7 +1055,7 @@ function renderGrid(){
         <button class="btn btn-outline btn-sm" style="flex:1 1 100%;font-weight:700" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
         <button class="btn btn-outline btn-sm" title="Feuille de présence et paiements" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();presOpen(${a.id})">👥 Présences</button>
         <button class="btn btn-outline btn-sm" title="Check-list bénévole : déroulement de l'activité" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();drOpen(${a.id})">🎬 Déroulement</button>
-        ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn btn-outline btn-sm" title="Envoyer les détails, le règlement et les infos données aux parents" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Prestataire</button>`:''}
+        ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn btn-outline btn-sm" title="Envoie au prestataire les détails de l'activité, le règlement et les infos données aux parents" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Envoyer les infos au prestataire</button>`:''}
       </div>
     </div>`;
   }).join('');
