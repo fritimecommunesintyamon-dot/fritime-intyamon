@@ -38,7 +38,9 @@ function habillerEntete(html, subject, titreImpose) {
           + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:19px;font-weight:700;line-height:1.25;letter-spacing:0;color:#1e4708">' + esc(titre).replace(/\n/g, '<br>') + '</td>'
           + '</tr></table></div><';
       });
-    return html.slice(0, i) + tete + html.slice(fin);
+    // encadrés noirs du corps du mail (boutons, blocs d'information) : vert foncé de la marque, toujours bien visible
+    var corps = html.slice(fin).replace(/background:#1a1a1a/g, 'background:#275a0a');
+    return html.slice(0, i) + tete + corps;
   } catch (e) { return html; }
 }
 

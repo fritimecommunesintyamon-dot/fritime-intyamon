@@ -35,6 +35,7 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
   </div>
 </div>
 <script src="fritime_brevo.js"></script>
+<script src="fritime_calendrier_mail.js"></script>
 <script>
 (function(){
   var enf={prenom:'Léa',nom:'Dupont',id:1,photo_accord:true,urg_nom:'Paul Dupont',urg_tel:'079 222 33 44',urg_autres:'Grand-mère : Anne Dupont, 026 000 00 00'};
@@ -47,6 +48,11 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
   var camp={titre:"Calendrier d'activités Fri-Time Intyamon 2027",theme:'Découvertes et plein air',deadline:'2027-01-15',id:'00'};
   camp._inscriptionLink='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id=00';
   camp._messageEcole=FriBrevo.messageEcole(camp,camp._inscriptionLink);
+  window.esc=function(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
+  window.fd=function(d){if(!d)return"—";var p=String(d).slice(0,10).split("-");return p[2]+"."+p[1]+"."+p[0];}
+  window.fraisActs={21:[{lib:'Animation',montant:350,par:'comite'},{lib:'Transport en car',montant:180,par:'comite'}],22:[{lib:'Entrées',montant:120,par:'comite'},{lib:'Matériel',montant:60,par:'prestataire'}],23:[{lib:'Intervenant',montant:400,par:'comite'}]};
+  window.fraisDe=function(a){return window.fraisActs[a.id]||[];};
+  var actsCal=[{id:21,nom:'Initiation aux premiers secours',date:'2027-02-14',heureDebut:'14:00',heureFin:'16:30',lieu:'Salle polyvalente, Albeuve'},{id:22,nom:'Sortie luge à Moléson',date:'2027-01-30',heureDebut:'09:30',heureFin:'15:00',lieu:'Télécabine, Moléson-sur-Gruyères'},{id:23,nom:'Atelier cuisine du monde',date:'2027-03-06',heureDebut:'10:00',heureFin:'13:00',lieu:'Salle de la Poya, Grandvillard'}];
   var TYPES=[
     {t:"Calendrier envoyé à l'école",q:"Quand tu cliques sur « Envoyer à l'école » ou « Tester » dans Activités, onglet Calendrier d'inscriptions.",s:'sendCampagne',a:[camp,[{email:'ecole@exemple.ch'}]]},
     {t:"Confirmation de participation",q:"Aux parents d'un enfant retenu, quand tu cliques sur « Envoyer les confirmations » dans Inscriptions (les mails de liste d'attente partent en même temps).",s:'sendConfirmationParticipation',a:[enf,par,act]},
@@ -54,7 +60,7 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
     {t:"Changement de responsable",q:"Quand tu changes le responsable d'une activité et que tu acceptes de prévenir les familles confirmées.",s:'sendChangementResponsable',a:[enf,par,act,'Jean est remplacé suite à un empêchement.']},
     {t:"Suspension : absence non justifiée",q:"Quand tu suspends un enfant avec un motif contenant « absence » (ex. depuis les présences).",s:'sendNotificationBannissement',a:[enf,par,'Absence non signalée',true]},
     {t:"Fin de suspension",q:"Quand tu réactives un enfant suspendu (bouton Réactiver dans sa fiche), si son parent a un email.",s:'sendFinSuspension',a:[enf,par]},
-    {t:"Sondage de satisfaction",q:"Aux familles des enfants qui ont participé, le lendemain d'une activité réalisée (envoi automatique). Même mail avec le bouton « + Sondage aux parents » du module Sondages.",s:'sendSondage',a:[{activite:act.nom,participants:[{nom:enf.prenom+' '+enf.nom,email:par.email}]},42,'https://fritime-intyamon-1t2w.vercel.app']},
+    {t:"Sondage aux familles",q:"Aux familles des enfants qui ont participé, le lendemain d'une activité réalisée (envoi automatique). Même mail avec le bouton « + Sondage aux parents » du module Sondages.",s:'sendSondage',a:[{activite:act.nom,participants:[{nom:enf.prenom+' '+enf.nom,email:par.email}]},42,'https://fritime-intyamon-1t2w.vercel.app']},
     {t:"Sondage au prestataire",q:"Au prestataire qui a animé une activité, le lendemain de sa réalisation (envoi automatique, s'il a une adresse email). Même mail avec « + Sondage au prestataire » dans Sondages.",s:'sendSondagePrestataire',a:[{activite:act.nom,dateActivite:act.date,prestataire:'Croix-Rouge',email:'contact@exemple.ch'},43,'https://fritime-intyamon-1t2w.vercel.app']},
     {t:"Suspension de participation",q:"Quand tu suspends un enfant avec un autre motif (bouton Suspendre dans sa fiche).",s:'sendNotificationBannissement',a:[enf,par,'Comportement',false]},
     {t:"Confirmation de participation (activité payante)",q:"Même mail que la confirmation, pour une activité payante avec météo : montre les blocs paiement TWINT, tenue, matériel et annulation météo.",s:'sendConfirmationParticipation',a:[enf,par,actPayante]},
@@ -63,8 +69,12 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
     {t:"Annulation pour mauvais temps",q:"Aux familles inscrites, quand tu annules une activité pour cause de météo.",s:'sendMeteoActivite',a:[enfMail,actPayante]},
     {t:"Nouvelle date proposée",q:"Aux familles inscrites après une annulation, quand tu proposes une nouvelle date (boutons Oui / Non pour répondre).",s:'sendNouvelleDate',a:[enfMail,actPayante,insc,{newDateStr:'13.02.2027',oldDateStr:'30.01.2027',horaire:'de 09:30 à 15:00',message:'Nous espérons que cette date vous conviendra mieux.',origin:'https://fritime-intyamon-1t2w.vercel.app'}]},
     {t:"Accès à l'application activé",q:"À un nouveau membre du comité, quand tu valides sa demande d'accès dans le module Comité.",s:'sendAccesActive',a:[{prenom:'Sophie',email:'sophie@exemple.ch'}]},
-    {t:"Nouvelle demande d'accès",q:"À l'adresse du comité, quand quelqu'un demande un accès depuis la page de connexion.",s:'sendDemandeAcces',a:['Sophie','Rey','sophie@exemple.ch']}
+    {t:"Nouvelle demande d'accès",q:"À l'adresse du comité, quand quelqu'un demande un accès depuis la page de connexion.",s:'sendDemandeAcces',a:['Sophie','Rey','sophie@exemple.ch']},
+    {t:"Calendrier : mail test",q:"Quand tu cliques sur « 🧪 Tester l'envoi » : exactement le même mail que celui de l'école, envoyé à ta propre adresse, avec [TEST] au début de l'objet.",s:'sendCampagne',a:[Object.assign({},camp,{_test:true}),[{email:'ton.adresse@exemple.ch'}]]},
+    {t:"Calendrier envoyé à Fri-Time",q:"Quand tu cliques sur « 📧 Envoyer à Fri-Time » sur une fiche de calendrier (par exemple pour le service de coordination). La version imprimable est jointe au mail.",build:function(){return {subject:'Fri-Time Intyamon : '+camp.titre,html:campMailCorps({c:Object.assign({},camp,{periode:'Février à mars 2027'}),acts:actsCal},'Bonjour,\n\nVeuillez trouver ci-joint le calendrier des activités Fri-Time Intyamon.\n\nCordialement,\nLe comité Fri-Time Intyamon')};}}
   ];
+  var GROUPES={"Calendrier envoyé à l'école":'Calendrier',"Calendrier : mail test":'Calendrier',"Calendrier envoyé à Fri-Time":'Calendrier',"Confirmation de participation":'Inscriptions des enfants',"Confirmation de participation (activité payante)":'Inscriptions des enfants',"Liste d'attente":'Inscriptions des enfants',"Liste d'attente (activité payante)":'Inscriptions des enfants',"Changement de responsable":'Activités',"Activité annulée":'Activités',"Annulation pour mauvais temps":'Activités',"Nouvelle date proposée":'Activités',"Suspension : absence non justifiée":'Suspensions',"Suspension de participation":'Suspensions',"Fin de suspension":'Suspensions',"Sondage aux familles":'Sondages',"Sondage au prestataire":'Sondages',"Accès à l'application activé":'Comité et accès',"Nouvelle demande d'accès":'Comité et accès'};
+  var ORDRE=['Calendrier','Inscriptions des enfants','Activités','Suspensions','Sondages','Comité et accès'];
   var cache={};
   var orig=FriBrevo.sendEmail;
   function render(i){
@@ -76,13 +86,16 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
     fr.srcdoc='<p style="font-family:system-ui;padding:20px;color:#888">Chargement…</p>';
     var got=null;
     FriBrevo.sendEmail=async function(to,subject,html,att,titre){got={subject:subject,html:habillerEntete(html,subject,titre)};return {};};
-    FriBrevo[T.s].apply(FriBrevo,T.a).then(function(){
+    (T.build?Promise.resolve().then(function(){got=T.build();}):FriBrevo[T.s].apply(FriBrevo,T.a)).then(function(){
       FriBrevo.sendEmail=orig;
       cache[i]='<div style="font:12px system-ui;color:#666;padding:8px 12px;background:#f5f5f3;border-bottom:1px solid #eee">Objet : '+String(got.subject).replace(/</g,'&lt;')+'</div>'+got.html;
       render(i);
     }).catch(function(e){FriBrevo.sendEmail=orig;fr.srcdoc='<p style="font-family:system-ui;padding:20px;color:#c0392b">Aperçu indisponible : '+String(e.message).replace(/</g,'&lt;')+'</p>';});
   }
-  document.getElementById('list').innerHTML=TYPES.map(function(T,i){return '<button class="item" onclick="window.__pvShow('+i+')">'+T.t+'<small>'+T.q.split(',')[0].slice(0,60)+'</small></button>';}).join('');
+  document.getElementById('list').innerHTML=ORDRE.map(function(g){
+    var items=TYPES.map(function(T,i){return GROUPES[T.t]===g?'<button class="item" onclick="window.__pvShow('+i+')">'+T.t+'<small>'+T.q.split(',')[0].slice(0,60)+'</small></button>':'';}).join('');
+    return items?'<div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#275a0a;padding:10px 10px 4px">'+g+'</div>'+items:'';
+  }).join('');
   window.__pvShow=render;
   render(0);
 })();
