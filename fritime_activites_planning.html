@@ -293,7 +293,7 @@ textarea{resize:vertical;min-height:80px}
         <h1 style="font-size:22px;font-weight:700">🎯 Activités</h1>
         <div style="display:flex;gap:.5rem">
           <button class="btn btn-outline btn-sm" onclick="toggleHelp('help-activites')" title="Aide">❓ Aide</button>
-          <button class="btn btn-outline" onclick="openEditChecklist()">📋 Modifier la checklist</button>
+          <button class="btn btn-outline" onclick="openEditChecklist()" title="Modifie la liste des choses à préparer avant chaque activité (la même pour toutes les activités)" style="font-weight:600">📋 Modifier la check-list de préparation</button>
           <button class="btn btn-primary" onclick="openCreate()">+ Nouvelle activité</button>
         </div>
       </div>
@@ -312,7 +312,7 @@ textarea{resize:vertical;min-height:80px}
           <div>🔄 <strong>Changer le statut</strong> : depuis la fiche, utilisez les boutons en bas pour faire avancer l'activité dans son cycle :<br>
             &nbsp;&nbsp;📢 <strong>Publier</strong> → l'activité peut être ajoutée à un calendrier d'inscriptions · 🔒 <strong>Prête jour J</strong> → checklist "Avant le jour J" faite (automatique) · ✅ <strong>Réalisé</strong> → activité terminée · ❌ <strong>Annuler</strong> → annulation avec raison et email aux parents · 🌧️ <strong>Annulé météo</strong> → annulation météo avec email automatique.</div>
           <div>📋 <strong>Checklist</strong> : chaque activité a une checklist de préparation. Depuis la fiche, cliquez sur 📋 Checklist pour cocher les étapes. La section <em>"Avant le jour J"</em> doit être entièrement cochée pour passer en statut Complet.</div>
-          <div>✏️ <strong>Modifier la checklist</strong> : le bouton <em>📋 Modifier la checklist</em> (en haut à droite) permet de changer les éléments pour <u>toutes les activités</u> en même temps.</div>
+          <div>✏️ <strong>Modifier la check-list de préparation</strong> : le bouton <em>📋 Modifier la check-list de préparation</em> (en haut à droite) permet de changer les éléments pour <u>toutes les activités</u> en même temps.</div>
           <div>📅 <strong>Proposer une nouvelle date</strong> : si une activité est annulée et qu'elle avait des inscrits, un bouton apparaît dans la fiche pour leur envoyer une invitation avec une nouvelle date. Les parents peuvent répondre Oui/Non via l'email.</div>
         </div>
       </div>
@@ -847,7 +847,7 @@ textarea{resize:vertical;min-height:80px}
 <div class="overlay" id="mEditChecklist">
   <div class="modal" style="max-width:620px">
     <div class="modal-title">
-      <span>📋 Modifier la checklist</span>
+      <span>📋 Modifier la check-list de préparation</span>
       <button class="btn btn-outline btn-sm" onclick="closeOverlay('mEditChecklist')">✕</button>
     </div>
     <div class="modal-body">
