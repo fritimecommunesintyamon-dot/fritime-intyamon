@@ -15,19 +15,19 @@ function campBudgetDonnees(acts){
 }
 
 function campBudgetHtml(acts,mail){
-  var d=campBudgetDonnees(acts);
+  var d=campBudgetDonnees(acts);var Tx=function(k,dft,v){return FriBrevo.T(k,dft,v||{});};
   var chf=function(n){return (Math.round(n*100)/100).toFixed(2).replace(/\.00$/,'');};
   var fs=mail?'14px':'11pt',fp=mail?'12px':'9.5pt';
   var F='font-family:Arial,Helvetica,sans-serif;';
   var rows=d.lignes.map(function(x,k){
-    var det=x.com.length?x.com.map(function(f){return '<div style="margin-top:2px">'+esc(f.lib||'Frais')+' <span style="color:#888">· '+chf(Number(f.montant)||0)+' CHF</span></div>';}).join(''):'<div style="color:#aaa;margin-top:2px">Aucun frais pour le comité</div>';
+    var det=x.com.length?x.com.map(function(f){return '<div style="margin-top:2px">'+esc(f.lib||'Frais')+' <span style="color:#888">· '+chf(Number(f.montant)||0)+' CHF</span></div>';}).join(''):'<div style="color:#aaa;margin-top:2px">'+Tx('fritime_cal.aucun_frais','Aucun frais pour le comité')+'</div>';
     return '<tr><td style="'+F+'padding:12px 4px 12px 0;border-bottom:1px solid #e8e5dc;vertical-align:top;font-size:'+fs+';color:#222"><div style="font-weight:700">'+esc(x.a.nom)+'</div>'+(x.a.date?'<div style="font-size:'+fp+';color:#888">'+fd(x.a.date)+'</div>':'')+'</td>'
       +'<td style="'+F+'padding:12px 8px;border-bottom:1px solid #e8e5dc;vertical-align:top;font-size:'+fp+';color:#444">'+det+'</td>'
       +'<td style="'+F+'padding:12px 0 12px 4px;border-bottom:1px solid #e8e5dc;vertical-align:top;text-align:right;white-space:nowrap;font-size:'+fs+';font-weight:700;color:'+(x.total>0?'#222':'#bbb')+'">'+(x.total>0?chf(x.total)+' CHF':'—')+'</td></tr>';
   }).join('');
-  var head='<tr><td style="'+F+'padding:0 4px 6px 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a">Activité</td><td style="'+F+'padding:0 8px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a">Frais du comité</td><td style="'+F+'padding:0 0 6px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a;text-align:right">Total</td></tr>';
-  var tot='<table role="presentation" style="border-collapse:collapse;width:100%;margin-top:14px"><tr><td style="'+F+'background:#fdf3e1;border:2px solid #EF9F27;border-radius:10px;padding:14px 16px;font-size:'+fs+';font-weight:700;color:#5a3b00">Total à la charge du comité</td><td style="'+F+'background:#fdf3e1;border:2px solid #EF9F27;border-left:0;border-radius:10px;padding:14px 16px;text-align:right;white-space:nowrap;font-size:'+(mail?'22px':'16pt')+';font-weight:800;color:#5a3b00">'+chf(d.total)+' CHF</td></tr></table>';
-  var note=d.autres>0?'<div style="'+F+'font-size:'+fp+';color:#888;margin-top:8px">Non compté : '+chf(d.autres)+' CHF de frais pris en charge par le prestataire ou par d\'autres.</div>':'';
+  var head='<tr><td style="'+F+'padding:0 4px 6px 0;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a">'+Tx('fritime_cal.col_activite','Activité')+'</td><td style="'+F+'padding:0 8px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a">'+Tx('fritime_cal.col_frais','Frais du comité')+'</td><td style="'+F+'padding:0 0 6px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#999;border-bottom:2px solid #275a0a;text-align:right">'+Tx('fritime_cal.col_total','Total')+'</td></tr>';
+  var tot='<table role="presentation" style="border-collapse:collapse;width:100%;margin-top:14px"><tr><td style="'+F+'background:#fdf3e1;border:2px solid #EF9F27;border-radius:10px;padding:14px 16px;font-size:'+fs+';font-weight:700;color:#5a3b00">'+Tx('fritime_cal.total_comite','Total à la charge du comité')+'</td><td style="'+F+'background:#fdf3e1;border:2px solid #EF9F27;border-left:0;border-radius:10px;padding:14px 16px;text-align:right;white-space:nowrap;font-size:'+(mail?'22px':'16pt')+';font-weight:800;color:#5a3b00">'+chf(d.total)+' CHF</td></tr></table>';
+  var note=d.autres>0?'<div style="'+F+'font-size:'+fp+';color:#888;margin-top:8px">'+Tx('fritime_cal.non_compte','Non compté : {montant} CHF de frais pris en charge par le prestataire ou par d\'autres.',{montant:chf(d.autres)})+'</div>':'';
   return '<table role="presentation" class="budtab" style="border-collapse:collapse;width:100%">'+head+rows+'</table>'+tot+note;
 }
 

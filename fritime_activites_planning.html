@@ -3371,7 +3371,7 @@ function campMailOpen(id){
   document.getElementById('cm-resume').textContent='« '+(r.c.titre||'Calendrier')+' » : '+r.acts.length+' activité'+(r.acts.length>1?'s':'')+(r.c.periode?' · '+r.c.periode:'');
   var m='';try{m=localStorage.getItem('ft_mail_calendrier')||'';}catch(e){}
   document.getElementById('cm-dest').value=m;
-  document.getElementById('cm-msg').value='Bonjour,\n\nVeuillez trouver ci-joint le calendrier des activités Fri-Time Intyamon.\n\nCordialement,\nLe comité Fri-Time Intyamon';
+  document.getElementById('cm-msg').value=FriBrevo.S('fritime_cal.message','Bonjour,\n\nVeuillez trouver ci-joint le calendrier des activités Fri-Time Intyamon.\n\nCordialement,\nLe comité Fri-Time Intyamon',{});
   document.getElementById('cm-err').style.display='none';
   o.style.display='flex';
 }
