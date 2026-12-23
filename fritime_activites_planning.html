@@ -1053,10 +1053,10 @@ function renderGrid(){
         <span class="card-insc" style="color:${inscColor};font-weight:600">${inscLabel}</span>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:.4rem;padding:.5rem .75rem .75rem">
-        <button class="btn btn-outline btn-sm" style="flex:1 1 100%;font-weight:700" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
-        <button class="btn btn-outline btn-sm" title="Feuille de présence et paiements" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();presOpen(${a.id})">👥 Présences</button>
-        <button class="btn btn-outline btn-sm" title="Check-list bénévole : déroulement de l'activité" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();drOpen(${a.id})">🎬 Déroulement</button>
-        ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn btn-outline btn-sm" title="Envoie au prestataire les détails de l'activité, le règlement et les infos données aux parents" style="flex:1 1 auto;white-space:nowrap" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Envoyer les infos au prestataire</button>`:''}
+        <button class="btn" style="flex:1 1 100%;background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 14px;font-size:14px;font-weight:700;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap" onclick="event.stopPropagation();actSelId=${a.id};actEditId=${a.id};openCreate(true)">✏️ Modifier l'activité</button>
+        <button class="btn" title="Feuille de présence et paiements" style="flex:1 1 auto;background:#e4efdd;color:#1e4708;border:2px solid #a8c89a;padding:10px 14px;font-size:14px;font-weight:700;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap" onclick="event.stopPropagation();presOpen(${a.id})">👥 Présences</button>
+        <button class="btn" title="Check-list bénévole : déroulement de l'activité" style="flex:1 1 auto;background:#e4efdd;color:#1e4708;border:2px solid #a8c89a;padding:10px 14px;font-size:14px;font-weight:700;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap" onclick="event.stopPropagation();drOpen(${a.id})">🎬 Déroulement</button>
+        ${(a.prestId||a.prest_email||a.prestEmail)?`<button class="btn" title="Envoie au prestataire les détails de l'activité, le règlement et les infos données aux parents" style="flex:1 1 100%;background:#EF9F27;color:#3d2600;border:2px solid #EF9F27;padding:10px 14px;font-size:14px;font-weight:700;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap" onclick="event.stopPropagation();prestOpenSend(${a.id})">📨 Envoyer les infos au prestataire</button>`:''}
       </div>
     </div>`;
   }).join('');
