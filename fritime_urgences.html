@@ -13,8 +13,8 @@ h1{font-size:20px;font-weight:600}
 .subtitle{font-size:13px;color:#666;margin-top:2px}
 .btn{padding:7px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:13px;font-family:inherit;transition:background .15s}
 .btn:hover{background:#f5f5f3}
-.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
-.btn-primary:hover{background:#333}
+.btn-primary{background:#275a0a;color:#fff;border-color:#275a0a}
+.btn-primary:hover{background:#1e4708}
 .btn-sm{padding:4px 10px;font-size:12px}
 .btn-urgence{background:#791f1f;color:#fff;border-color:#791f1f;font-size:14px;padding:10px 20px;border-radius:10px;width:100%;font-weight:600;letter-spacing:.02em}
 .btn-urgence:hover{background:#5a1515}
@@ -46,7 +46,7 @@ h1{font-size:20px;font-weight:600}
 /* Steps */
 .steps{counter-reset:step;list-style:none}
 .step{display:flex;gap:14px;margin-bottom:1rem;align-items:flex-start}
-.step-num{counter-increment:step;background:#1a1a1a;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
+.step-num{counter-increment:step;background:#275a0a;color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:1px}
 .step-num::before{content:counter(step)}
 .step-urgent .step-num{background:#791f1f}
 .step-content{flex:1}
@@ -75,7 +75,7 @@ h1{font-size:20px;font-weight:600}
 .panel{display:none}.panel.active{display:block}
 
 /* Rapport CTA */
-.rapport-cta{background:linear-gradient(135deg,#1a1a1a 0%,#333 100%);border-radius:12px;padding:1.5rem;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
+.rapport-cta{background:linear-gradient(135deg,#275a0a 0%,#1e4708 100%);border-radius:12px;padding:1.5rem;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-top:1.5rem}
 .rapport-cta-text{font-size:15px;font-weight:600;margin-bottom:4px}
 .rapport-cta-sub{font-size:13px;opacity:.75}
 
@@ -96,7 +96,7 @@ h1{font-size:20px;font-weight:600}
 .ft-sb{display:none;width:180px;flex-shrink:0;background:#fff;border-right:1px solid #eee;padding:12px 0;overflow-y:auto;position:sticky;top:52px;height:calc(100vh - 52px);align-self:flex-start}
 .ft-sb a{display:block;padding:6px 16px;font-size:13px;color:#444;text-decoration:none;border-radius:6px;margin:1px 6px}
 .ft-sb a:hover{background:#f5f5f3}
-.ft-sb a.on{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#1a1a1a}
+.ft-sb a.on{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#275a0a}
 .ft-sb-sec{padding:6px 16px 2px;font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
 @media(min-width:769px){.ft-sb{display:block}}
 .ft-content{flex:1;min-width:0;overflow-x:hidden}
@@ -108,11 +108,11 @@ h1{font-size:20px;font-weight:600}
 <body class="ft-body-offset">
 <!-- SHARED NAV - Fri-Time Intyamon -->
 <style>
-.ft-topbar{background:#1a1a1a;color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:fixed;top:0;left:0;right:0;z-index:1000}
+.ft-topbar{background:#275a0a;color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:fixed;top:0;left:0;right:0;z-index:1000}
 .ft-logo{font-size:15px;font-weight:700;letter-spacing:.05em;color:#fff;text-decoration:none;white-space:nowrap}
 .ft-topbar-right{display:flex;align-items:center;gap:12px}
 .ft-user-name{font-size:12px;opacity:.6;display:none}
-.ft-avatar{width:30px;height:30px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;position:relative}
+.ft-avatar{width:30px;height:30px;border-radius:50%;background:#1e4708;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;position:relative}
 .ft-avatar-menu{display:none;position:absolute;top:36px;right:0;background:#fff;border:1px solid #eee;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.1);min-width:180px;z-index:100;overflow:hidden}
 .ft-avatar-menu.open{display:block}
 .ft-avatar-menu-item{padding:10px 14px;font-size:13px;color:#1a1a1a;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s}
@@ -126,7 +126,7 @@ h1{font-size:20px;font-weight:600}
 .ft-nav-section{padding:6px 14px;font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
 .ft-nav-item{display:flex;align-items:center;gap:9px;padding:5px 14px;font-size:12px;color:#555;cursor:pointer;transition:all .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
 .ft-nav-item:hover{background:#fafaf8;color:#1a1a1a}
-.ft-nav-item.active{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#1a1a1a}
+.ft-nav-item.active{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#275a0a}
 .ft-nav-ico{font-size:15px;flex-shrink:0;opacity:.7}
 .ft-nav-badge{margin-left:auto;font-size:10px;background:#fcebeb;color:#791f1f;padding:1px 6px;border-radius:20px;font-weight:700}
 .ft-nav-badge.green{background:#eaf3de;color:#275a0a}
@@ -339,7 +339,7 @@ function doLogout(){
         <input id="nc-tel" type="tel" style="width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:13px;font-family:inherit" placeholder="+41 79 000 00 00" />
       </div>
       <div style="display:flex;gap:6px">
-        <button onclick="saveContact()" style="flex:1;padding:6px;background:#1a1a1a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500">✓ Enregistrer</button>
+        <button onclick="saveContact()" style="flex:1;padding:6px;background:#275a0a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:500">✓ Enregistrer</button>
         <button onclick="toggleAddForm()" style="padding:6px 10px;background:#fff;border:1px solid #ddd;border-radius:6px;cursor:pointer;font-size:12px">Annuler</button>
       </div>
     </div>

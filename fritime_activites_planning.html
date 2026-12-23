@@ -8,11 +8,11 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;color:#1a1a1a}
 /* ── topbar ── */
-.ft-topbar{background:#1a1a1a;color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:fixed;top:0;left:0;right:0;z-index:1000}
+.ft-topbar{background:#275a0a;color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:fixed;top:0;left:0;right:0;z-index:1000}
 .ft-logo{font-size:15px;font-weight:700;letter-spacing:.05em;color:#fff;text-decoration:none;white-space:nowrap}
 .ft-topbar-right{display:flex;align-items:center;gap:12px}
 .ft-user-name{font-size:12px;opacity:.6;display:none}
-.ft-avatar{width:30px;height:30px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;position:relative}
+.ft-avatar{width:30px;height:30px;border-radius:50%;background:#1e4708;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;position:relative}
 .ft-avatar-menu{display:none;position:absolute;top:36px;right:0;background:#fff;color:#1a1a1a;border:1px solid #eee;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.1);min-width:180px;z-index:1100;overflow:hidden}
 .ft-avatar-menu.open{display:block}
 .ft-avatar-menu-item{padding:10px 14px;font-size:13px;color:#1a1a1a;cursor:pointer;display:flex;align-items:center;gap:8px;text-decoration:none}
@@ -55,7 +55,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 /* ── module tabs ── */
 .mod-tabs{display:flex;gap:0;border-bottom:2px solid #eee;background:#fff;position:sticky;top:52px;z-index:100;padding:0 1rem}
 .mod-tab{padding:14px 22px;font-size:15px;font-weight:600;border:none;background:none;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .15s}
-.mod-tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;background:#f5f3ee;font-weight:700}
+.mod-tab.active{color:#1a1a1a;border-bottom-color:#275a0a;background:#f5f3ee;font-weight:700}
 .mod-tab:hover{background:#faf9f6;color:#222}
 /* ── planning CSS ── */
 .plan-wrap{display:flex;height:calc(100vh - 108px);overflow:hidden}
@@ -63,10 +63,10 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .plan-list-head{padding:1rem;border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:10}
 .plan-list-head h2{font-size:15px;font-weight:700;margin-bottom:.5rem}
 .plan-search{width:100%;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;outline:none}
-.plan-search:focus{border-color:#1a1a1a}
+.plan-search:focus{border-color:#275a0a}
 .plan-tabs{display:flex;gap:4px;margin-top:.5rem}
 .plan-tab{flex:1;padding:6px;font-size:12px;font-weight:500;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;cursor:pointer;color:#666;text-align:center}
-.plan-tab.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.plan-tab.active{background:#275a0a;color:#fff;border-color:#275a0a}
 .plan-item{padding:.875rem 1rem;border-bottom:1px solid #f0f0f0;cursor:pointer;transition:background .15s}
 .plan-item:hover{background:#fafafa}
 .plan-item.active{background:#f0f4ff;border-left:3px solid #3a7bd5}
@@ -111,8 +111,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .checklist-item label{cursor:pointer;line-height:1.4}
 .checklist-item input:checked+label{text-decoration:line-through;color:#aaa}
 .btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none}
-.btn-primary{background:#1a1a1a;color:#fff}
-.btn-primary:hover{background:#333}
+.btn-primary{background:#275a0a;color:#fff}
+.btn-primary:hover{background:#1e4708}
 .btn-outline{background:#fff;color:#1a1a1a;border:1px solid #ddd}
 .btn-outline:hover{background:#f5f5f5}
 .btn-sm{padding:5px 12px;font-size:12px}
@@ -127,11 +127,11 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .metric-lbl{font-size:12px;color:#888}
 .status-flow{display:flex;align-items:center;gap:.5rem;margin-bottom:1.5rem;flex-wrap:wrap}
 .flow-step{background:#fff;border:2px solid #e5e5e5;border-radius:8px;padding:.5rem 1rem;font-size:12px;font-weight:500;color:#888;cursor:pointer;transition:all .15s}
-.flow-step.active,.flow-step:hover{border-color:#1a1a1a;color:#1a1a1a}
+.flow-step.active,.flow-step:hover{border-color:#275a0a;color:#1a1a1a}
 .flow-arrow{color:#ccc;font-size:18px}
 .filters{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
 .filter-btn{padding:6px 14px;border-radius:20px;border:1px solid #ddd;background:#fff;font-size:12px;cursor:pointer;transition:all .15s;font-weight:500}
-.filter-btn.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.filter-btn.active{background:#275a0a;color:#fff;border-color:#275a0a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem}
 .card{background:#fff;border-radius:12px;padding:1.25rem;box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer;transition:box-shadow .15s;border:1px solid transparent}
 .card:hover{box-shadow:0 4px 12px rgba(0,0,0,.1);border-color:#e0e0e0}
@@ -153,7 +153,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
 .fl{display:flex;gap:.5rem;flex-wrap:wrap}
 input,.fi,select,textarea{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;outline:none;font-family:inherit}
-input:focus,.fi:focus,select:focus,textarea:focus{border-color:#1a1a1a}
+input:focus,.fi:focus,select:focus,textarea:focus{border-color:#275a0a}
 textarea{resize:vertical;min-height:80px}
 .fr{display:flex;gap:.5rem;align-items:center}
 .fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
@@ -163,15 +163,15 @@ textarea{resize:vertical;min-height:80px}
 .toggle-row{display:flex;justify-content:space-between;align-items:center;padding:.75rem 0;border-bottom:1px solid #f5f5f5}
 .toggle-row:last-child{border-bottom:none}
 .toggle{position:relative;width:40px;height:22px;background:#ddd;border-radius:11px;cursor:pointer;transition:background .2s}
-.toggle.on{background:#1a1a1a}
+.toggle.on{background:#275a0a}
 .toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:left .2s}
 .toggle.on::after{left:21px}
 .img-upload{border:2px dashed #ddd;border-radius:8px;padding:1.5rem;text-align:center;cursor:pointer;font-size:13px;color:#888;transition:border-color .15s}
-.img-upload:hover{border-color:#1a1a1a}
+.img-upload:hover{border-color:#275a0a}
 .img-preview{max-width:100%;border-radius:8px;margin-top:.5rem}
 .status-select{display:flex;gap:.5rem;flex-wrap:wrap}
 .status-btn{padding:6px 14px;border-radius:8px;border:2px solid #ddd;background:#fff;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s}
-.status-btn.selected{border-color:#1a1a1a;background:#1a1a1a;color:#fff}
+.status-btn.selected{border-color:#275a0a;background:#275a0a;color:#fff}
 .meteo-btn{border-color:#a0b8d0;color:#0c447c}
 .meteo-btn.selected{border-color:#0c447c;background:#0c447c;color:#fff}
 .select-with-add{display:flex;gap:.5rem;align-items:flex-start}
@@ -2256,7 +2256,7 @@ async function checkAndDowngradeStatut(id){
     renderPlanList();
     var t=document.createElement('div');
     t.textContent='⚠️ Checklist incomplète — statut repassé à Publié';
-    t.style.cssText='position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:.75rem 1.25rem;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap';
+    t.style.cssText='position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:#275a0a;color:#fff;padding:.75rem 1.25rem;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,.2);white-space:nowrap';
     document.body.appendChild(t);
     setTimeout(function(){t.remove();},3500);
   }
@@ -3046,7 +3046,7 @@ function drImprimer(){
     return '<div class="it"><span class="bx">☐</span><div>'+esc(it[0])+(it[1]?'<div class="nt">→ '+esc(it[1])+'</div>':'')+(it[2]?'<div class="wr">⚠️ '+esc(it[2])+'</div>':'')+'</div></div>';}).join('')+(g.astuce?'<div class="as">💡 Astuce : '+esc(g.astuce)+'</div>':'');}).join('');
   var lines='<div class="ln"></div><div class="ln"></div>';
   var retours=DR_RETOURS.map(function(r){return '<div class="rl">'+r[1]+' :</div>'+lines;}).join('');
-  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Check-list bénévole</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#222}h1{font-size:18px;text-align:center;margin:0}.sub{text-align:center;color:#666;margin-bottom:8px}.hd{border:1px solid #999;padding:6px 8px;margin-bottom:8px;line-height:1.9}.st{background:#1a1a1a;color:#fff;padding:4px 8px;font-weight:700;margin-top:8px;break-after:avoid}.it{display:flex;gap:7px;padding:3px 4px;border-bottom:1px solid #eee;break-inside:avoid}.bx{font-size:15px;line-height:1}.nt{color:#555;font-size:10px}.wr{color:#7a4a00;background:#fff4e0;padding:1px 5px;font-size:10px;margin-top:1px}.as{background:#eef5ff;padding:4px 8px;margin-top:3px;font-size:10px}.rl{font-weight:700;margin-top:8px}.ln{border-bottom:1px solid #999;height:20px}</style></head><body><h1>CHECK-LIST BÉNÉVOLE</h1><div class="sub">Déroulement d\'une activité FriTime · à compléter au fil de l\'activité, case par case</div>'
+  w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Check-list bénévole</title><style>@page{size:A4;margin:12mm}body{font-family:Arial,sans-serif;font-size:11px;color:#222}h1{font-size:18px;text-align:center;margin:0}.sub{text-align:center;color:#666;margin-bottom:8px}.hd{border:1px solid #999;padding:6px 8px;margin-bottom:8px;line-height:1.9}.st{background:#275a0a;color:#fff;padding:4px 8px;font-weight:700;margin-top:8px;break-after:avoid}.it{display:flex;gap:7px;padding:3px 4px;border-bottom:1px solid #eee;break-inside:avoid}.bx{font-size:15px;line-height:1}.nt{color:#555;font-size:10px}.wr{color:#7a4a00;background:#fff4e0;padding:1px 5px;font-size:10px;margin-top:1px}.as{background:#eef5ff;padding:4px 8px;margin-top:3px;font-size:10px}.rl{font-weight:700;margin-top:8px}.ln{border-bottom:1px solid #999;height:20px}</style></head><body><h1>CHECK-LIST BÉNÉVOLE</h1><div class="sub">Déroulement d\'une activité FriTime · à compléter au fil de l\'activité, case par case</div>'
    +'<div class="hd"><strong>Date :</strong> '+(a.date?fd(String(a.date).slice(0,10)):'____________')+' &nbsp; <strong>Activité :</strong> '+esc(a.nom)+'<br><strong>Bénévole(s) présent·e·s :</strong> '+(esc(st['dr-'+id+'-benevoles']||'')||'______________________________')+'<br><strong>Enfants attendus :</strong> '+c.att+' &nbsp; <strong>Présents :</strong> ________</div>'
    +body+'<div class="st">📝 RETOURS ET IDÉES DES ENFANTS</div>'+retours
    +'<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>');
@@ -3186,7 +3186,7 @@ async function prestHtml(){
   var arr='';var mh=/^(\d{1,2})[:h](\d{2})/.exec(hd);
   if(mh){var tot=Math.max(0,parseInt(mh[1],10)*60+parseInt(mh[2],10)-10);arr=('0'+Math.floor(tot/60)).slice(-2)+':'+('0'+(tot%60)).slice(-2);}
   var h='<div style="font-family:system-ui,Arial,sans-serif;max-width:640px;margin:0 auto;padding:20px;color:#1a1a1a">'
-   +'<div style="background:#1a1a1a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center"><div style="font-size:18px;font-weight:600">Fri-Time Intyamon</div><div style="opacity:.6;font-size:12px;margin-top:4px">Informations pour le prestataire</div></div>'
+   +'<div style="background:#275a0a;color:#fff;padding:20px;border-radius:10px 10px 0 0;text-align:center"><div style="font-size:18px;font-weight:600">Fri-Time Intyamon</div><div style="opacity:.6;font-size:12px;margin-top:4px">Informations pour le prestataire</div></div>'
    +'<div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.6;font-size:14px">'
    +'<p style="margin:0 0 14px">Bonjour'+(contact?' '+esc(contact):'')+',</p>'
    +(msg?'<p style="margin:0 0 14px;white-space:pre-wrap">'+esc(msg)+'</p>':'')

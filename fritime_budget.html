@@ -14,13 +14,13 @@ h1{font-size:20px;font-weight:600}
 .subtitle{font-size:13px;color:#666;margin-top:2px}
 .btn{padding:7px 14px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:13px;font-family:inherit;transition:background .15s}
 .btn:hover{background:#f5f5f3}
-.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
-.btn-primary:hover{background:#333}
+.btn-primary{background:#275a0a;color:#fff;border-color:#275a0a}
+.btn-primary:hover{background:#1e4708}
 .btn-sm{padding:4px 10px;font-size:12px}
 .btn-danger{color:#7a1f1f;border-color:#f4c0c0}
 .tabs{display:flex;border-bottom:1px solid #eee;margin-bottom:1.5rem}
 .tab{padding:8px 18px;font-size:13px;cursor:pointer;color:#888;border:none;border-bottom:2px solid transparent;margin-bottom:-1px;background:transparent;font-family:inherit}
-.tab.active{color:#1a1a1a;border-bottom-color:#1a1a1a;font-weight:500}
+.tab.active{color:#1a1a1a;border-bottom-color:#275a0a;font-weight:500}
 .panel{display:none}.panel.active{display:block}
 /* Cards */
 .cards-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:1.5rem}
@@ -76,7 +76,7 @@ tr.total-row td{font-weight:600;background:#fafaf8}
 .tabs{gap:4px;border-bottom:2px solid #eee}
 .tab{padding:10px 16px;font-size:14px;color:#666;border-radius:8px 8px 0 0}
 .tab:hover{background:#faf9f6;color:#222}
-.tab.active{color:#1a1a1a;font-weight:700;background:#f5f3ee;border-bottom-color:#1a1a1a;border-bottom-width:3px}
+.tab.active{color:#1a1a1a;font-weight:700;background:#f5f3ee;border-bottom-color:#275a0a;border-bottom-width:3px}
 .tab-in.active{border-bottom-color:#275a0a;background:#eaf3de;color:#275a0a}
 .tab-out.active{border-bottom-color:#a32d2d;background:#fcebeb;color:#a32d2d}
 .intro{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 14px;margin-bottom:1rem;font-size:13px;line-height:1.55;background:#f0f7ff;border:1px solid #bfdbfe;color:#173a63}
@@ -120,7 +120,7 @@ tr.total-row:hover td{background:#fafaf8}
 .ft-sb{display:none;width:180px;flex-shrink:0;background:#fff;border-right:1px solid #eee;padding:12px 0;overflow-y:auto;position:sticky;top:52px;height:calc(100vh - 52px);align-self:flex-start}
 .ft-sb a{display:block;padding:6px 16px;font-size:13px;color:#444;text-decoration:none;border-radius:6px;margin:1px 6px}
 .ft-sb a:hover{background:#f5f5f3}
-.ft-sb a.on{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#1a1a1a}
+.ft-sb a.on{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#275a0a}
 .ft-sb-sec{padding:6px 16px 2px;font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
 @media(min-width:769px){.ft-sb{display:block}}
 .ft-content{flex:1;min-width:0;overflow-x:hidden}
@@ -132,11 +132,11 @@ tr.total-row:hover td{background:#fafaf8}
 <body class="ft-body-offset">
 <!-- SHARED NAV - Fri-Time Intyamon -->
 <style>
-.ft-topbar{background:#1a1a1a;color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:fixed;top:0;left:0;right:0;z-index:1000}
+.ft-topbar{background:#275a0a;color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:52px;position:fixed;top:0;left:0;right:0;z-index:1000}
 .ft-logo{font-size:15px;font-weight:700;letter-spacing:.05em;color:#fff;text-decoration:none;white-space:nowrap}
 .ft-topbar-right{display:flex;align-items:center;gap:12px}
 .ft-user-name{font-size:12px;opacity:.6;display:none}
-.ft-avatar{width:30px;height:30px;border-radius:50%;background:#333;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;position:relative}
+.ft-avatar{width:30px;height:30px;border-radius:50%;background:#1e4708;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;cursor:pointer;position:relative}
 .ft-avatar-menu{display:none;position:absolute;top:36px;right:0;background:#fff;border:1px solid #eee;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.1);min-width:180px;z-index:100;overflow:hidden}
 .ft-avatar-menu.open{display:block}
 .ft-avatar-menu-item{padding:10px 14px;font-size:13px;color:#1a1a1a;cursor:pointer;display:flex;align-items:center;gap:8px;transition:background .1s}
@@ -150,7 +150,7 @@ tr.total-row:hover td{background:#fafaf8}
 .ft-nav-section{padding:6px 14px;font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.08em;margin-top:8px}
 .ft-nav-item{display:flex;align-items:center;gap:9px;padding:5px 14px;font-size:12px;color:#555;cursor:pointer;transition:all .1s;text-decoration:none;border-left:3px solid transparent;white-space:nowrap}
 .ft-nav-item:hover{background:#fafaf8;color:#1a1a1a}
-.ft-nav-item.active{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#1a1a1a}
+.ft-nav-item.active{background:#f5f5f3;color:#1a1a1a;font-weight:600;border-left-color:#275a0a}
 .ft-nav-ico{font-size:15px;flex-shrink:0;opacity:.7}
 .ft-nav-badge{margin-left:auto;font-size:10px;background:#fcebeb;color:#791f1f;padding:1px 6px;border-radius:20px;font-weight:700}
 .ft-nav-badge.green{background:#eaf3de;color:#275a0a}

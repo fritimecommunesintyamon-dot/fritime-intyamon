@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px;min-height:100vh}
-.top-bar{background:#1a1a1a;color:#fff;padding:14px 1.5rem;display:flex;align-items:center;justify-content:space-between}
+.top-bar{background:#275a0a;color:#fff;padding:14px 1.5rem;display:flex;align-items:center;justify-content:space-between}
 .top-logo{font-size:16px;font-weight:700;letter-spacing:.05em}
 .top-sub{font-size:12px;opacity:.6;margin-top:2px}
 
@@ -30,7 +30,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 .step-item{display:flex;align-items:center;gap:6px;padding:12px 0;flex:1;position:relative}
 .step-item:not(:last-child)::after{content:"";position:absolute;right:0;top:50%;width:100%;height:1px;background:#eee;z-index:0}
 .step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;z-index:1;border:2px solid #eee;background:#fff;color:#aaa}
-.step-num.active{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.step-num.active{background:#275a0a;color:#fff;border-color:#275a0a}
 .step-num.done{background:#275a0a;color:#fff;border-color:#275a0a}
 .step-label{font-size:11px;color:#aaa;white-space:nowrap}
 .step-label.active{color:#1a1a1a;font-weight:500}
@@ -47,12 +47,12 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 /* Activité cards */
 .act-card{background:#fff;border:2px solid #eee;border-radius:14px;margin-bottom:12px;overflow:hidden;transition:border-color .15s;cursor:pointer}
 .act-card:hover{border-color:#ccc}
-.act-card.selected{border-color:#1a1a1a}
+.act-card.selected{border-color:#275a0a}
 .act-card.complet{opacity:.55;cursor:not-allowed}
 .act-card.age-error{border-color:#c0392b;border-width:2px}
 .act-card-header{padding:1rem 1.25rem;display:flex;align-items:flex-start;gap:12px}
 .check-ico{width:26px;height:26px;border-radius:50%;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .15s;font-size:13px;background:#fff}
-.act-card.selected .check-ico{background:#1a1a1a;border-color:#1a1a1a;color:#fff}
+.act-card.selected .check-ico{background:#275a0a;border-color:#275a0a;color:#fff}
 .act-title{font-size:16px;font-weight:700;margin-bottom:8px}
 
 .badges-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
@@ -90,7 +90,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 
 /* Préférences */
 .pref-card{background:#fff;border:1.5px solid #eee;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
-.pref-rank{width:34px;height:34px;border-radius:50%;background:#1a1a1a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.pref-rank{width:34px;height:34px;border-radius:50%;background:#275a0a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
 .pref-name{font-size:14px;font-weight:500;flex:1}
 .pref-arrows{display:flex;flex-direction:column;gap:3px}
 .pref-arrow{background:none;border:1px solid #ddd;border-radius:5px;width:26px;height:22px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center}
@@ -104,7 +104,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 .fl{font-size:12px;color:#666;margin-bottom:4px;display:block}
 .req{color:#791f1f}
 .fi{width:100%;padding:9px 12px;border:1.5px solid #eee;border-radius:8px;font-size:14px;font-family:inherit;transition:border-color .15s}
-.fi:focus{outline:none;border-color:#1a1a1a}
+.fi:focus{outline:none;border-color:#275a0a}
 .fi.error{border-color:#791f1f}
 .fr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .err{font-size:11px;color:#791f1f;margin-top:4px;display:none}
@@ -113,9 +113,9 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 /* Sélecteur nb enfants (roulette) */
 .nb-picker{display:flex;align-items:center;justify-content:center;gap:24px;margin:1.5rem 0}
 .nb-btn{width:52px;height:52px;border-radius:50%;border:2px solid #ddd;background:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;color:#555;line-height:1;user-select:none}
-.nb-btn:hover:not(:disabled){border-color:#1a1a1a;color:#1a1a1a;background:#f5f5f3}
+.nb-btn:hover:not(:disabled){border-color:#275a0a;color:#1a1a1a;background:#f5f5f3}
 .nb-btn:disabled{opacity:.25;cursor:not-allowed}
-.nb-display{width:80px;height:80px;border-radius:50%;background:#1a1a1a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:700;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.nb-display{width:80px;height:80px;border-radius:50%;background:#275a0a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:34px;font-weight:700;line-height:1;box-shadow:0 4px 16px rgba(0,0,0,.15)}
 .nb-display-label{font-size:11px;font-weight:400;opacity:.7;margin-top:3px}
 
 /* Conditions */
@@ -135,7 +135,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 .recap-lbl{font-size:11px;color:#888}
 .recap-val{font-size:13px;font-weight:500}
 .recap-act{background:#fff;border:1px solid #eee;border-radius:8px;padding:10px 14px;margin-bottom:6px;display:flex;align-items:center;gap:12px}
-.rk{width:28px;height:28px;border-radius:50%;background:#1a1a1a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.rk{width:28px;height:28px;border-radius:50%;background:#275a0a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
 
 /* Email confirmation */
 .email-confirmation{background:#eaf3de;border:1px solid #c0dd97;border-radius:10px;padding:1.25rem;margin-bottom:1rem}
@@ -147,8 +147,8 @@ body{font-family:system-ui,sans-serif;background:#f5f5f3;color:#1a1a1a;font-size
 .nav-inner{max-width:680px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .btn{padding:10px 20px;border-radius:8px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:14px;font-family:inherit;font-weight:500;transition:all .15s}
 .btn:hover{background:#f5f5f3}
-.btn-primary{background:#1a1a1a;color:#fff;border-color:#1a1a1a;padding:12px 28px}
-.btn-primary:hover{background:#333}
+.btn-primary{background:#275a0a;color:#fff;border-color:#275a0a;padding:12px 28px}
+.btn-primary:hover{background:#1e4708}
 .success-wrap{text-align:center;padding:2rem 1rem;max-width:520px;margin:0 auto}
 .req-note{font-size:12px;color:#888;margin-bottom:1.25rem}
 </style>
@@ -614,7 +614,7 @@ function updateNav(){
     btnNext.style.background='#275a0a';btnNext.style.borderColor='#275a0a';
   } else {
     btnNext.textContent='Continuer →';
-    btnNext.style.background='#1a1a1a';btnNext.style.borderColor='#1a1a1a';
+    btnNext.style.background='#275a0a';btnNext.style.borderColor='#275a0a';
   }
   btnNext.disabled=false;
 }
@@ -974,7 +974,7 @@ function submitForm(){
           to:[{email:email}],
           subject:'Confirmation d\'inscription Fri-Time',
           htmlContent:'<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">'
-            +'<div style="background:#1a1a1a;color:#fff;padding:24px;border-radius:10px 10px 0 0;text-align:center"><div style="font-size:20px;font-weight:700">Fri-Time Intyamon</div><div style="font-size:13px;color:#aaa;margin-top:4px">Confirmation d\'inscription</div></div>'
+            +'<div style="background:#275a0a;color:#fff;padding:24px;border-radius:10px 10px 0 0;text-align:center"><div style="font-size:20px;font-weight:700">Fri-Time Intyamon</div><div style="font-size:13px;color:#aaa;margin-top:4px">Confirmation d\'inscription</div></div>'
             +'<div style="background:#fff;padding:24px;border:1px solid #eee;border-top:none;border-radius:0 0 10px 10px;line-height:1.7">'
             +'<p>Bonjour <strong>'+document.getElementById('p-prenom').value.trim()+' '+document.getElementById('p-nom').value.trim()+'</strong>,</p>'
             +'<p>Nous avons bien reçu votre demande d\'inscription aux activités Fri-Time Intyamon.</p>'
