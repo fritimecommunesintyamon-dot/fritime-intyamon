@@ -1094,7 +1094,6 @@ function renderListe(){
       return '<tr>'+
         '<td><div style="display:flex;align-items:center;gap:8px"><div class="avatar">'+ini((e.prenom||"")+" "+(e.nom||""))+'</div>'+
         '<div><div style="font-weight:500;display:flex;align-items:center;gap:6px">'+(e.prenom||"")+' '+(e.nom||"")+
-        (e.notes?'<span title="'+(e.notes||'').replace(/"/g,'&quot;')+'" style="display:inline-flex;align-items:center;justify-content:center;background:#fff3cd;color:#856404;border:1px solid #ffc107;border-radius:50%;width:17px;height:17px;font-size:11px;cursor:help">⚠</span>':'')+
         '</div>'+(i.notes?'<div style="font-size:11px;color:'+(String(i.notes).indexOf('À vérifier')>=0?'#a32d2d;font-weight:700':'#888')+'">'+i.notes+'</div>':'')+
         '</div></div></td>'+
         '<td>'+ageE(e)+' ans'+ddnSous(e)+'</td>'+
