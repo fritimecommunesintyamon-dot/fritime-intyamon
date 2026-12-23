@@ -958,7 +958,7 @@ function filterByPeriode(list){
 }
 
 function setFilter(f){actFilter=f;renderFilters();renderGrid();}
-function setStatutVue(v){actStatutVue=v;renderFilters();renderGrid();}
+function setStatutVue(v){actStatutVue=v;if(v!=='toutes')actFilter='tous';renderFilters();renderGrid();}
 function setRecherche(v){actRecherche=v;renderGrid();}
 
 function renderFilters(){
@@ -969,7 +969,8 @@ function renderFilters(){
   var vh='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:.5rem"><span style="font-size:12px;color:#888">Afficher :</span>'
     +vues.map(function(v){return '<button class="filter-btn'+(actStatutVue===v[0]?' active':'')+'" onclick="setStatutVue(\''+v[0]+'\')">'+v[1]+'</button>';}).join('')
     +'<input type="text" id="act-search" value="'+esc(actRecherche)+'" placeholder="🔍 Rechercher une activité…" oninput="setRecherche(this.value)" style="margin-left:auto;padding:5px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;min-width:200px;font-family:inherit"></div>';
-  document.getElementById('act-filters').innerHTML=vh+cats.map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
+  if(actStatutVue!=='toutes')actFilter='tous';
+  document.getElementById('act-filters').innerHTML=vh+(actStatutVue!=='toutes'?[]:cats).map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
 }
 
 
