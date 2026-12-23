@@ -1311,7 +1311,7 @@ function ckCarte(a){
   var fini=tot>0&&ok===tot;
   var D='width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;font-size:14px;font-weight:700;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;text-align:left;box-shadow:0 2px 6px rgba(0,0,0,.18)';
   var st=fini?'background:#e4efdd;color:#1e4708;border:2px solid #a8c89a;box-shadow:none;':'background:#275a0a;color:#fff;border:2px solid #275a0a;';
-  return '<div style="margin:0 0 .5rem"><button type="button" class="btn" title="Étapes à faire avant, pendant et après l\'activité : clique pour ouvrir et cocher" onclick="event.stopPropagation();openChecklist('+a.id+')" style="'+st+D+'"><span>'+(fini?'✅':'📋')+' Check-list de préparation'+(tot?'&nbsp;: <span style="white-space:nowrap;font-weight:600">'+ok+'/'+tot+' étapes faites</span>':'')+'</span><span style="font-size:18px;line-height:1">›</span></button></div>';
+  return '<div style="margin:0 0 .5rem"><button type="button" class="btn" title="Étapes à faire avant, pendant et après l\'activité : clique pour ouvrir et cocher" onclick="event.stopPropagation();openChecklist('+a.id+')" style="'+st+D+'"><span>'+(fini?'✅':'📋')+' Check-list de préparation'+(tot?'&nbsp;: <span style="white-space:nowrap;font-weight:600">'+ok+'/'+tot+' étapes faites</span>':'')+'</span><span style="font-size:13px;white-space:nowrap;flex:none">'+(fini?'Voir':'Ouvrir et cocher')+' ›</span></button></div>';
 }
 function telMembre(nom){
   var m=membres.find(function(x){return((x.prenom||'')+' '+(x.nom||'')).trim()===String(nom||'').trim();});
