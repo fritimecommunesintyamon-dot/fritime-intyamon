@@ -1407,8 +1407,8 @@ function activitesPretesSelection(){
 // pour les activités suivantes du même lot (donc il ne passe pas prioritaire partout à la fois).
 function calculerSelection(actIds){
   var partic={},retenuDans={};
-  // une participation = une place obtenue (confirmée, ou déjà passée en « présent »)
-  inscriptions.forEach(function(i){if(i.statut==="confirme"||i.statut==="present"||i.statut==="selectionne"){var k=String(i.enfantId);partic[k]=(partic[k]||0)+1;}});
+  // une participation = une place obtenue (confirmée, présent, ou absent : les places sont limitées, une absence compte comme une participation)
+  inscriptions.forEach(function(i){if(i.statut==="confirme"||i.statut==="present"||i.statut==="absent"||i.statut==="selectionne"){var k=String(i.enfantId);partic[k]=(partic[k]||0)+1;}});
   return actIds.map(function(actId){
     var activite=activites.find(function(a){return String(a.id)===String(actId);});
     var places=activite.places||0;
