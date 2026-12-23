@@ -37,9 +37,9 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
 <script src="fritime_brevo.js"></script>
 <script>
 (function(){
-  var enf={prenom:'Léa',nom:'Dupont',id:1,photo_accord:true,urg_nom:'Paul Dupont',urg_tel:'079 222 33 44'};
+  var enf={prenom:'Léa',nom:'Dupont',id:1,photo_accord:true,urg_nom:'Paul Dupont',urg_tel:'079 222 33 44',urg_autres:'Grand-mère : Anne Dupont, 026 000 00 00'};
   var par={prenom:'Marie',nom:'Dupont',email:'marie@exemple.ch',tel:'079 000 00 00'};
-  var act={nom:'Initiation aux premiers secours',date:'2027-02-14',heureDebut:'14:00',heureFin:'16:30',lieu:'Salle polyvalente, Albeuve',responsableNom:'Jean Martin',responsableTel:'079 111 22 33',coutType:0,desc:"Les gestes qui sauvent, en s'amusant.",tMeteo:false,prestNom:'Croix-Rouge',id:12,tenue:'Vêtements confortables',materiel:'Une bouteille d\'eau'};
+  var act={nom:'Initiation aux premiers secours',date:'2027-02-14',heureDebut:'14:00',heureFin:'16:30',lieu:'Salle polyvalente, Albeuve',responsableNom:'Jean Martin',responsableTel:'079 111 22 33',coutType:0,desc:"Les gestes qui sauvent, en s'amusant.",tMeteo:false,prestNom:'Croix-Rouge',prestContact:'Sandrine Morel',id:12,tenue:'Vêtements confortables',materiel:'Une bouteille d\'eau'};
   var actPayante=Object.assign({},act,{nom:'Sortie luge à Moléson',date:'2027-01-30',heureDebut:'09:30',heureFin:'15:00',lieu:'Départ du télécabine, Moléson-sur-Gruyères',coutType:25,paiementMode:'TWINT',paiementPar:'Comité',paiementInfo:'repas de midi compris',paiementLimite:'2027-01-20',tMeteo:true,tenue:'Habits chauds et imperméables, gants, bonnet',materiel:'Pique-nique non nécessaire, une gourde',desc:'Une journée de glisse en montagne avec encadrement.',prestContact:'Marc Favre',id:13});
   var insc={id:77};
   var enfMail={pp:'Marie',pn:'Dupont',pe:'marie@exemple.ch'};

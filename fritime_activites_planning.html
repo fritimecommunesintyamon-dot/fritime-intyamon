@@ -1836,14 +1836,18 @@ async function confirmerAnnulation(){
 async function sendAnnulationMails(actId,cause){
   var a=activites.find(function(x){return x.id===actId;});
   if(!a)return;
-  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(actId);});
+  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(actId)&&i.statut!=='annule';});
   if(!inscrits.length)return;
+  var dejaPrevenus={};
   var dateStr=a.date?a.date.split('-').reverse().join('.'):'';
   for(var ci=0;ci<inscrits.length;ci++){
     var insc=inscrits[ci];
     var eid=insc.enfantId||insc.enfant_id;
     var enf=enfants.find(function(e){return e.id===eid;});
     if(!enf||!enf.pe)continue;
+    var cleMail=String(enf.pe).trim().toLowerCase();
+    if(dejaPrevenus[cleMail])continue;
+    dejaPrevenus[cleMail]=true;
     try{
       await FriBrevo.sendAnnulationActivite(enf,a,cause);
     }catch(e){console.warn('sendAnnulationMail erreur:',e);}
@@ -1924,14 +1928,18 @@ async function changeStatutMeteo(id){
 async function sendMeteoMails(actId){
   var a=activites.find(function(x){return x.id===actId;});
   if(!a)return;
-  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(actId);});
+  var inscrits=inscriptions.filter(function(i){return String(i.activiteId||i.activite_id)===String(actId)&&i.statut!=='annule';});
   if(!inscrits.length)return;
+  var dejaPrevenus={};
   var dateStr=a.date?a.date.split('-').reverse().join('.'):'';
   for(var ci=0;ci<inscrits.length;ci++){
     var insc=inscrits[ci];
     var eid=insc.enfantId||insc.enfant_id;
     var enf=enfants.find(function(e){return e.id===eid;});
     if(!enf||!enf.pe)continue;
+    var cleMail=String(enf.pe).trim().toLowerCase();
+    if(dejaPrevenus[cleMail])continue;
+    dejaPrevenus[cleMail]=true;
     try{
       await FriBrevo.sendMeteoActivite(enf,a);
     }catch(e){console.warn('sendMeteoMail erreur:',e);}

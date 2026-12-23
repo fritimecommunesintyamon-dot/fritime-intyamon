@@ -515,19 +515,29 @@ const FriBrevo = {
 
 
 
+  // Cadre standard des mails Fri-Time (même en-tête, corps blanc et pied de page que les autres mails)
+  cadre: function(corps) {
+    return '<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>'
+      + '<body style="margin:0;padding:0;background:#f5f5f3;font-family:system-ui,sans-serif"><div style="max-width:600px;margin:0 auto;padding:24px 16px">'
+      + '<div style="background:#1a1a1a;border-radius:12px 12px 0 0;padding:24px 28px;text-align:center"><div style="font-size:20px;font-weight:700;color:#fff"><img src="https://fritime-intyamon-1t2w.vercel.app/logo-fritime-small.png" width="40" height="40" alt="" style="vertical-align:middle;border-radius:50%;margin-right:10px">Fri-Time Intyamon</div><div style="font-size:13px;color:#aaa;margin-top:4px">Activités pour enfants</div></div>'
+      + '<div style="background:#fff;padding:28px;border:1px solid #eee;border-top:none;line-height:1.7;font-size:14px;color:#333">' + corps
+      + '<p style="font-size:13px;color:#888;margin:20px 0 0;border-top:1px solid #eee;padding-top:12px">Des questions ? <a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#0c447c">fritimecommunesintyamon@gmail.com</a></p></div>'
+      + '<div style="background:#f5f5f3;border-radius:0 0 12px 12px;padding:16px 28px;text-align:center"><div style="font-size:12px;color:#aaa">© Fri-Time Intyamon · Programme intercommunal de l\'Intyamon</div></div></div></body></html>';
+  },
+
   // ── Mails dont le texte était auparavant écrit dans les pages (déplacé ici pour pouvoir les prévisualiser dans « Exemples de mails ») ──
   async sendAnnulationActivite(enf, a, cause) {
     const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
     const dateStr = a.date ? String(a.date).split('-').reverse().join('.') : '';
-    const html = '<p>Bonjour ' + (enf.pp||'') + (enf.pn ? ' ' + enf.pn : '') + '</p>'
+    const html = this.cadre('<p style="margin:0 0 14px">Bonjour ' + e(enf.pp||'') + (enf.pn ? ' ' + e(enf.pn) : '') + ',</p>'
       + '<p>Nous vous contactons au sujet de l\'activité <strong>' + e(a.nom) + '</strong>'
       + (dateStr ? ' prévue le ' + dateStr : '')
       + '. Nous sommes dans le regret de vous informer qu\'elle est <strong>annulée</strong>.</p>'
       + '<p><strong>Raison de l\'annulation :</strong><br>'
-      + String(cause||'').replace(/\n/g,'<br>') + '</p>'
+      + e(cause||'').replace(/\n/g,'<br>') + '</p>'
       + '<p>Nous nous excusons sincèrement pour ce contretemps. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
       + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
-      + '<p>Cordialement,<br>L\'équipe Fri-Time Intyamon</p>';
+      + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
     return await this.sendEmail(enf.pe, 'Activité annulée : ' + a.nom, html);
   },
 
@@ -535,13 +545,13 @@ const FriBrevo = {
   async sendMeteoActivite(enf, a) {
     const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
     const dateStr = a.date ? String(a.date).split('-').reverse().join('.') : '';
-    const html = '<p>Bonjour ' + (enf.pp||'') + (enf.pn ? ' ' + enf.pn : '') + '</p>'
+    const html = this.cadre('<p style="margin:0 0 14px">Bonjour ' + e(enf.pp||'') + (enf.pn ? ' ' + e(enf.pn) : '') + ',</p>'
       + '<p>Nous vous contactons au sujet de l\'activité <strong>' + e(a.nom) + '</strong>'
       + (dateStr ? ' prévue le ' + dateStr : '')
       + '. En raison des <strong>conditions météorologiques défavorables</strong>, nous sommes dans le regret de vous informer qu\'elle est <strong>annulée</strong>.</p>'
       + '<p>Nous nous excusons sincèrement pour ce contretemps. La météo est malheureusement une contrainte sur laquelle nous n\'avons aucun contrôle. Dans la mesure du possible, nous ferons tout notre possible pour proposer une nouvelle date pour cette activité et vous en informerons dès que celle-ci sera confirmée.</p>'
       + '<p>Merci de votre compréhension et de votre soutien envers Fri-Time Intyamon.</p>'
-      + '<p>Cordialement,<br>L\'équipe Fri-Time Intyamon</p>';
+      + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
     return await this.sendEmail(enf.pe, 'Activité annulée – mauvais temps : ' + a.nom, html);
   },
 
@@ -551,13 +561,13 @@ const FriBrevo = {
     const origin = o.origin || window.location.origin;
     const repOui = origin + '/fritime_reponse_date.html?act=' + a.id + '&insc=' + insc.id + '&rep=oui';
     const repNon = origin + '/fritime_reponse_date.html?act=' + a.id + '&insc=' + insc.id + '&rep=non';
-    const html = '<p>Bonjour ' + (enf.pp||'') + (enf.pn ? ' ' + enf.pn : '') + '</p>'
+    const html = this.cadre('<p style="margin:0 0 14px">Bonjour ' + e(enf.pp||'') + (enf.pn ? ' ' + e(enf.pn) : '') + ',</p>'
       + '<p>Suite à l\'annulation de l\'activité <strong>' + e(a.nom) + '</strong>'
       + (o.oldDateStr ? ' du ' + o.oldDateStr : '')
       + ', nous avons le plaisir de vous proposer une <strong>nouvelle date</strong>.</p>'
       + '<p><strong>Nouvelle date :</strong> le ' + o.newDateStr + (o.horaire ? ' ' + o.horaire : '') + '</p>'
       + (a.lieu ? '<p><strong>Lieu :</strong> ' + e(a.lieu) + '</p>' : '')
-      + (o.message ? '<p>' + String(o.message).replace(/\n/g,'<br>') + '</p>' : '')
+      + (o.message ? '<p>' + e(o.message).replace(/\n/g,'<br>') + '</p>' : '')
       + '<p>Merci de nous indiquer si vous pouvez participer à cette nouvelle date :</p>'
       + '<table style="margin:1.25rem 0"><tr>'
       + '<td style="padding-right:12px"><a href="' + repOui + '" style="display:inline-block;background:#22c55e;color:#fff;text-decoration:none;padding:12px 28px;border-radius:8px;font-weight:600;font-size:15px">✅ Oui, je participe</a></td>'
@@ -565,25 +575,23 @@ const FriBrevo = {
       + '</tr></table>'
       + '<p style="font-size:13px;color:#888">Si les boutons ne fonctionnent pas, copiez ce lien dans votre navigateur :<br>Oui : ' + repOui + '<br>Non : ' + repNon + '</p>'
       + '<p>Nous vous remercions de votre fidélité et espérons vous voir nombreux à cette nouvelle date.</p>'
-      + '<p>Cordialement,<br>L\'équipe Fri-Time Intyamon</p>';
+      + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
     return await this.sendEmail(enf.pe, 'Nouvelle date – ' + a.nom + ' : ' + o.newDateStr, html);
   },
 
   async sendAccesActive(compte) {
     const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
-    return await this.sendEmail(compte.email, 'Fri-Time Intyamon : ton accès est activé',
-      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">' +
-      '<p>Bonjour ' + e(compte.prenom) + ',</p>' +
-      '<p>Ton accès à l\'application Fri-Time Intyamon est activé. Tu peux te connecter avec l\'email et le mot de passe que tu as choisis :</p>' +
-      '<p><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html">Ouvrir la page de connexion</a></p></div>');
+    return await this.sendEmail(compte.email, 'Fri-Time Intyamon : ton accès est activé', this.cadre(
+      '<p style="margin:0 0 14px">Bonjour ' + e(compte.prenom) + ',</p>' +
+      '<p style="margin:0 0 14px">Ton accès à l\'application Fri-Time Intyamon est activé. Tu peux te connecter avec l\'email et le mot de passe que tu as choisis :</p>' +
+      '<p style="text-align:center;margin:22px 0"><a href="https://fritime-intyamon-1t2w.vercel.app/fritime_login.html" style="background:#275a0a;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block">Ouvrir la page de connexion</a></p>'));
   },
 
   async sendDemandeAcces(prenom, nom, email) {
-    const e = function(x){ return String(x == null ? '' : x).replace(/</g,'&lt;'); };
-    return await this.sendEmail('fritimecommunesintyamon@gmail.com', "Fri-Time : nouvelle demande d'accès",
-      '<div style="font-family:system-ui,sans-serif;max-width:560px;margin:0 auto;padding:16px;color:#1a1a1a">' +
-      '<p><strong>' + e(prenom) + ' ' + e(nom) + '</strong> (' + e(email) + ') demande un accès à l\'application Fri-Time Intyamon.</p>' +
-      '<p>Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p></div>');
+    const e = function(x){ return String(x == null ? '' : x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+    return await this.sendEmail('fritimecommunesintyamon@gmail.com', "Fri-Time : nouvelle demande d'accès", this.cadre(
+      '<p style="margin:0 0 14px"><strong>' + e(prenom) + ' ' + e(nom) + '</strong> (' + e(email) + ') demande un accès à l\'application Fri-Time Intyamon.</p>' +
+      '<p style="margin:0 0 14px">Pour valider ou refuser : ouvre le module <strong>Comité</strong> de l\'application, section « Demandes d\'accès en attente de validation ».</p>'));
   },
 
   async sendChangementResponsable(enfant, parent, activite, messageCompl) {
