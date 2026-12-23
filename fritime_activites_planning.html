@@ -966,9 +966,9 @@ function renderFilters(){
   var arch=function(a){return a.statut==='realise'||a.statut==='annule';};
   var nEn=activites.filter(function(a){return !arch(a);}).length,nAr=activites.filter(arch).length;
   var vues=[['encours','En cours ('+nEn+')'],['archives','Archives ('+nAr+')'],['toutes','Toutes ('+activites.length+')']];
-  var vh='<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%;margin-bottom:.5rem"><span style="font-size:12px;color:#888">Afficher :</span>'
+  var vh='<div class="ft-tabbar" style="width:100%">'
     +vues.map(function(v){return '<button class="filter-btn'+(actStatutVue===v[0]?' active':'')+'" onclick="setStatutVue(\''+v[0]+'\')">'+v[1]+'</button>';}).join('')
-    +'<input type="text" id="act-search" value="'+esc(actRecherche)+'" placeholder="🔍 Rechercher une activité…" oninput="setRecherche(this.value)" style="margin-left:auto;padding:5px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;min-width:200px;font-family:inherit"></div>';
+    +'</div><div style="display:flex;width:100%;margin-bottom:.5rem"><input type="text" id="act-search" value="'+esc(actRecherche)+'" placeholder="🔍 Rechercher une activité…" oninput="setRecherche(this.value)" style="padding:8px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;min-width:260px;font-family:inherit"></div>';
   if(actStatutVue!=='toutes')actFilter='tous';
   document.getElementById('act-filters').innerHTML=vh+(actStatutVue!=='toutes'?[]:cats).map(c=>`<button class="filter-btn${actFilter===c?' active':''}" onclick="setFilter('${c}')">${c==='tous'?'Toutes':c}</button>`).join('');
 }
