@@ -52,3 +52,11 @@ body .ft-topbar .ft-menu-btn{display:flex!important}
   html.ft-sb-hidden .ft-sb{display:none!important}
   html.ft-sb-hidden .main-wrap{margin-left:0!important}
 }
+
+/* ===== Onglets des modules : bien visibles ===== */
+.tabs:not(.no-ft-tabs),.mod-tabs{gap:6px!important;border-bottom:3px solid #a8c89a!important;padding-top:6px}
+.tab:not(.no-ft-tab),.mod-tab{padding:13px 24px!important;font-size:16px!important;font-weight:700!important;color:#1e4708!important;background:#e4efdd!important;border:none!important;border-radius:10px 10px 0 0!important;margin-bottom:-3px!important;border-bottom:4px solid transparent!important;opacity:1}
+.tab:not(.no-ft-tab):hover,.mod-tab:hover{background:#cfe3c4!important;color:#1e4708!important}
+.tab.active:not(.no-ft-tab),.mod-tab.active{background:#275a0a!important;color:#fff!important;border-bottom-color:#EF9F27!important;box-shadow:0 -2px 6px rgba(0,0,0,.1)}
+.tab.active .tab-count{background:#fff!important;color:#275a0a!important}
+#loginTabs .tab,.login-card .tab{font-size:13px!important}
