@@ -269,7 +269,7 @@ function doLogout(){
 
 <div class="header">
   <div><h1>Comité</h1><div class="subtitle">Les personnes qui font vivre Fri-Time, leur rôle et leurs accès</div></div>
-  <div style="display:flex;gap:.5rem"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-comite')" style="font-size:12px">&#x2753; Aide</button><button class="btn btn-primary" onclick="openCreate()">+ Nouveau membre</button></div>
+  <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><button class="btn btn-outline btn-sm" onclick="toggleHelp('help-comite')" style="font-size:12px">&#x2753; Aide</button><div id="access-bar" style="display:none;white-space:nowrap"><button id="btn-access" onclick="toggleAccesListe()" style="padding:6px 14px;background:#fff;color:#444;border:1px solid #d8d4c8;border-radius:8px;cursor:pointer;font-size:12px">🔑 Voir tous les accès</button> <button onclick="openInvite()" style="padding:6px 14px;background:#275a0a;color:#fff;border:1px solid #275a0a;border-radius:8px;cursor:pointer;font-size:12px;margin-left:6px">✉️ Inviter à rejoindre l'app</button></div><button class="btn btn-primary" onclick="openCreate()">+ Nouveau membre</button></div>
 </div>
 <div class="ft-intro"><span class="ico">👥</span><div><strong>Ici tu gères les membres du comité.</strong>
   <ul><li>Chaque membre a une carte : clique dessus pour voir ou changer son rôle, ses responsabilités et ses tâches.</li>
@@ -287,7 +287,6 @@ function doLogout(){
     <div id="pending-list" style="padding:12px 16px"></div>
   </div>
 </div>
-<div id="access-bar" style="display:none;margin-bottom:1rem"><button id="btn-access" onclick="toggleAccesListe()" style="padding:6px 14px;background:#fff;color:#444;border:1px solid #d8d4c8;border-radius:8px;cursor:pointer;font-size:12px">🔑 Voir tous les accès</button> <button onclick="openInvite()" style="padding:6px 14px;background:#275a0a;color:#fff;border:1px solid #275a0a;border-radius:8px;cursor:pointer;font-size:12px;margin-left:6px">✉️ Inviter à rejoindre l'app</button></div>
 <div id="access-section" style="display:none;margin-bottom:1.25rem">
   <div style="background:#fff;border:1px solid #e0ddd4;border-radius:12px;overflow:hidden">
     <div style="padding:12px 16px;background:#f5f3ee;border-bottom:1px solid #e0ddd4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
