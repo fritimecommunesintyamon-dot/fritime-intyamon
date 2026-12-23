@@ -78,4 +78,3 @@ body .ft-topbar .ft-menu-btn{display:flex!important}
 html{scroll-padding-top:140px}
 .overlay{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .overlay>.modal{margin:auto;max-width:100%}
-.overlay>.modal:not([style*="max-height"]){max-height:none}
