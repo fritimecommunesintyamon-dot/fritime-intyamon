@@ -63,7 +63,7 @@ iframe{width:100%;height:80vh;border:1px solid #eee;border-radius:12px;backgroun
     if(cache[i]){fr.srcdoc=cache[i];return;}
     fr.srcdoc='<p style="font-family:system-ui;padding:20px;color:#888">Chargement…</p>';
     var got=null;
-    FriBrevo.sendEmail=async function(to,subject,html){got={subject:subject,html:html};return {};};
+    FriBrevo.sendEmail=async function(to,subject,html){got={subject:subject,html:habillerEntete(html,subject)};return {};};
     FriBrevo[T.s].apply(FriBrevo,T.a).then(function(){
       FriBrevo.sendEmail=orig;
       cache[i]='<div style="font:12px system-ui;color:#666;padding:8px 12px;background:#f5f5f3;border-bottom:1px solid #eee">Objet : '+String(got.subject).replace(/</g,'&lt;')+'</div>'+got.html;
