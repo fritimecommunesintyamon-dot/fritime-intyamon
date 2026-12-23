@@ -586,7 +586,7 @@ const FriBrevo = {
       + '<p style="font-size:13px;color:#888">Si les boutons ne fonctionnent pas, copiez ce lien dans votre navigateur :<br>Oui : ' + repOui + '<br>Non : ' + repNon + '</p>'
       + '<p>Nous vous remercions de votre fidélité et espérons vous voir nombreux à cette nouvelle date.</p>'
       + '<p>Cordialement,<br><strong>L\'équipe Fri-Time Intyamon</strong></p>');
-    return await this.sendEmail(enf.pe, 'Nouvelle date – ' + a.nom + ' : ' + o.newDateStr, html, undefined, 'Nouvelle proposition de date pour une activité précédemment reportée');
+    return await this.sendEmail(enf.pe, 'Nouvelle date – ' + a.nom + ' : ' + o.newDateStr, html, undefined, 'Nouvelle proposition de date\npour une activité précédemment reportée');
   },
 
   async sendAccesActive(compte) {
