@@ -1017,6 +1017,16 @@ async function saveEnfEdit(){
 }
 
 // ---- INSCRIPTIONS ----
+function etatSelection(a,inscs){
+  // Avant la sélection, tous les inscrits sont "en attente" ; après, les retenus passent à inscrit/sélectionné/confirmé/présent/absent.
+  if(!inscs.length)return '';
+  var retenus=inscs.filter(function(i){return i.statut!=="attente";}).length;
+  var st='display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:12px;margin-top:6px;';
+  if(retenus)return '<div style="'+st+'background:#eaf3de;color:#275a0a">✅ Sélection faite</div>';
+  if(limitePassee(a))return '<div style="'+st+'background:#fff4e0;color:#8a5a00;border:1px solid #EF9F27">🎯 Sélection à lancer</div>';
+  return '<div style="'+st+'background:#f1f1ee;color:#666">⏳ Sélection pas encore possible</div>';
+}
+
 function renderActSelector(){
   document.getElementById("act-selector").innerHTML=activites.map(function(a){
     var inscs=getInscForAct(a.id);
@@ -1026,6 +1036,7 @@ function renderActSelector(){
       '<div class="act-title">'+a.nom+'</div>'+
       '<div class="act-sub">'+fmtDate(a.date)+' · '+a.places+' places</div>'+
       (limiteAct(a)?'<div class="act-sub" style="color:'+(limitePassee(a)?'#275a0a':'#8a5a00')+';font-weight:600">⏰ Inscriptions jusqu\'au '+fmtDate(limiteAct(a))+(limitePassee(a)?' · terminées':'')+'</div>':'<div class="act-sub" style="color:#a32d2d;font-weight:600">⚠️ Pas de date limite</div>')+
+      etatSelection(a,inscs)+
       '<div class="prog-wrap"><div class="prog-bar" style="width:'+Math.min(100,pct)+'%"></div></div>'+
       '<div class="prog-label">'+confirms+' confirmé(s) / '+a.places+'</div>'+
       renderBoutonEmail(a.id)+
