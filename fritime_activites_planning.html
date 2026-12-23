@@ -2466,6 +2466,23 @@ async function loadAllData(){
 
 // ═══ CAMPAGNES ═══
 var campDataLoaded=false;
+var campTermines=[];
+function campEstTermine(c){return campTermines.indexOf(String(c.id))>=0;}
+async function campChargerTermines(){try{var r=await FriDB.query('parametres','GET',null,'?cle=eq.calendriers_termines&select=valeur&limit=1');if(r&&r[0]&&r[0].valeur){var v=r[0].valeur;v=typeof v==='string'?JSON.parse(v):v;if(Array.isArray(v))campTermines=v.map(String);}}catch(e){console.warn('calendriers_termines:',e);}}
+async function campBasculerTermine(id){
+  var c=campaigns.find(function(x){return x.id===id;});if(!c)return;
+  var fini=campEstTermine(c);
+  if(!fini&&!confirm('Marquer le calendrier « '+(c.titre||'')+' » comme terminé ?\n\nIl restera consultable, mais le tableau de bord se basera sur le dernier calendrier encore en cours.'))return;
+  var liste=campTermines.filter(function(x){return x!==String(id);});
+  if(!fini)liste.push(String(id));
+  try{
+    var json=JSON.stringify(liste);
+    var r=await FriDB.query('parametres','GET',null,'?cle=eq.calendriers_termines&select=id&limit=1');
+    if(r&&r[0])await FriDB.query('parametres','PATCH',{valeur:json,updated_at:new Date().toISOString()},'?cle=eq.calendriers_termines');
+    else await FriDB.query('parametres','POST',{cle:'calendriers_termines',valeur:json},'');
+    campTermines=liste;campRenderAll();
+  }catch(e){console.warn(e);alert("Le changement n'a pas pu être enregistré. Réessaie dans un instant.");}
+}
 var campaigns=[], campEditId=null, campEnvoiTargetId=null, campNid=4;
 var campActivitesDispo=[];
 var CAMP_TYPE_LABELS={inscription:"Formulaire d'inscription",annonce:"Annonce",bilan:"Bilan semestriel",mixte:"Mixte"};
@@ -2485,7 +2502,9 @@ function campRenderCampaigns(){
   list.innerHTML=[].concat(campaigns).sort(function(a,b){return b.id-a.id;}).map(function(c){
     var badgeColor={brouillon:'#f5f5f3',pret:'#faeeda',envoye:'#eaf3de',archive:'#eee'}[c.statut]||'#eee';
     var badgeTxt={brouillon:'Brouillon',pret:'Prêt à envoyer',envoye:'Envoyé',archive:'Archivé'}[c.statut]||c.statut;
-    return'<div style="background:#fff;border:1px solid #eee;border-radius:12px;padding:1.25rem;margin-bottom:10px;cursor:pointer;'+(c.statut==='envoye'?'border-left:3px solid #275a0a':'')+'" onclick="campOpenDetail('+c.id+')">'
+    var fini=campEstTermine(c);
+    if(fini){badgeColor='#d9d9d4';badgeTxt='✅ Terminé';}
+    return'<div style="background:'+(fini?'#f7f7f5':'#fff')+';border:1px solid #eee;border-radius:12px;padding:1.25rem;margin-bottom:10px;cursor:pointer;'+(fini?'opacity:.8;border-left:3px solid #aaa':(c.statut==='envoye'?'border-left:3px solid #275a0a':''))+'" onclick="campOpenDetail('+c.id+')">'
       +'<div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px">'
       +'<div><div style="font-size:15px;font-weight:600">'+(c.titre||'')+(c.theme?' <span style="font-size:11px;font-weight:600;background:#fff3e0;color:#a35f00;border-radius:10px;padding:2px 8px;margin-left:4px">🎨 '+esc(c.theme)+'</span>':'')+'</div><div style="font-size:12px;color:#888;margin-top:2px">'+(CAMP_TYPE_LABELS[c.type]||c.type||'')+(c.periode?' · '+c.periode:'')+'</div></div>'
       +'<span style="font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;background:'+badgeColor+'">'+badgeTxt+'</span>'
@@ -2499,6 +2518,7 @@ function campRenderCampaigns(){
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEnvoi('+c.id+',true)" title="Envoie le mail à ta propre adresse, sans rien changer">🧪 Tester</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campImprimer('+c.id+')" title="Version papier du calendrier pour les envois postaux">🖨️ Imprimer</button>'+'<button class="btn btn-sm" onclick="event.stopPropagation();campMailOpen('+c.id+')" title="Envoyer le calendrier et le budget par mail à la coordination Fri-Time">📧 Envoyer à Fri-Time</button>'+(c.statut==='brouillon'||c.statut==='pret'?'<button class="btn btn-sm btn-primary" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')">📧 Envoyer à l\'école</button>':'<span style="font-size:12px;color:#275a0a;font-weight:600">✓ Envoyé'+(c.dateEnvoi?' le '+fd(c.dateEnvoi):'')+'</span>')
       +(c.statut!=='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenEdit('+c.id+')">Modifier</button>':'')
       +'<button class="btn btn-sm" onclick="event.stopPropagation();campOpenDetail('+c.id+')">Voir détails</button>'
+      +'<button class="btn btn-sm" onclick="event.stopPropagation();campBasculerTermine('+c.id+')" title="'+(fini?'Remettre ce calendrier en cours':'Ce calendrier est fini : le tableau de bord passera au calendrier en cours suivant')+'" style="'+(fini?'':'background:#e4efdd;border:1px solid #a8c89a;color:#1e4708;font-weight:600')+'">'+(fini?'↩️ Rouvrir':'✅ Marquer comme terminé')+'</button>'
       +(c.statut==='envoye'?'<button class="btn btn-sm" onclick="event.stopPropagation();campCopyFormLink('+c.id+')">🔗 Copier le lien</button>':'')
       +'</div></div>';
   }).join('');
@@ -3452,6 +3472,7 @@ async function campMailSend(){
 }
 
 async function loadCampagnesData(){
+  await campChargerTermines();
   try{
     var db=await FriDB.getCampagnes();
     if(db&&db.length){

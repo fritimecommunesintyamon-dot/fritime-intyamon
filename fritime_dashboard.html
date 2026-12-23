@@ -486,6 +486,7 @@ function doLogout(){
 
 <script>
 let dbActivites=[], dbInscriptions=[], dbPrestataires=[], dbBudgetE=[], dbBudgetD=[], dbTaches=[], dbEnfants=[];
+let calTermines=[];       // ids des calendriers marqués comme terminés (parametres : calendriers_termines)
 let dbPeriodes=[];        // [{id,nom,date_debut,date_fin}]
 let currentPeriodeIdx=0; // index dans dbPeriodes (ou -1 = "annee complète")
 let pmEditIdx=-1;        // index en cours d'édition dans le modal
@@ -499,15 +500,16 @@ function loadPeriodes(rows){
     var ids=c.activites;
     if(typeof ids==="string"){try{ids=JSON.parse(ids);}catch(e){ids=[];}}
     if(!Array.isArray(ids))ids=[];
-    return {id:c.id,nom:c.titre||("Calendrier "+c.id),statut:c.statut,envoi:c.date_envoi||"",ids:ids.map(function(x){return String(x&&x.id!==undefined?x.id:x);})};
+    return {id:c.id,nom:c.titre||("Calendrier "+c.id),statut:c.statut,termine:calTermines.indexOf(String(c.id))>=0,envoi:c.date_envoi||"",ids:ids.map(function(x){return String(x&&x.id!==undefined?x.id:x);})};
   });
   // le plus récent en premier
   cals.sort(function(a,b){return (b.id||0)-(a.id||0);});
   dbPeriodes=cals;
+  // le calendrier en cours = le dernier envoyé qui n'est pas terminé ; à défaut, le plus récent non terminé
   var cur=-1;
-  var env=cals.filter(function(c){return c.statut==="envoye";});
+  var env=cals.filter(function(c){return c.statut==="envoye"&&!c.termine;});
   if(env.length){env.sort(function(a,b){return String(b.envoi).localeCompare(String(a.envoi))||(b.id-a.id);});cur=cals.indexOf(env[0]);}
-  else if(cals.length)cur=0;
+  else{var enCours=cals.filter(function(c){return !c.termine;});if(enCours.length)cur=cals.indexOf(enCours[0]);}
   currentPeriodeIdx=cur;
   renderPeriodeBar();
 }
@@ -520,7 +522,7 @@ function renderPeriodeBar(){
   var html="";
   dbPeriodes.forEach(function(p,i){
     var active=(i===currentPeriodeIdx)?" active":"";
-    html+='<button class="periode-btn'+active+'" onclick="setPeriodeIdx('+i+',this)">'+(p.statut==='envoye'?'📤 ':'')+p.nom+'</button>';
+    html+='<button class="periode-btn'+active+'" onclick="setPeriodeIdx('+i+',this)"'+(p.termine?' style="opacity:.6"':'')+'>'+(p.termine?'✅ ':(p.statut==='envoye'?'📤 ':''))+p.nom+'</button>';
   });
   var allActive=(currentPeriodeIdx===-1)?" active":"";
   html+='<button class="periode-btn'+allActive+'" onclick="setPeriodeIdx(-1,this)">Toutes les activités en cours</button>';
@@ -628,6 +630,7 @@ async function loadDashboardDB(){
     dbBudgetD=(await FriDB.getDepenses().catch(function(){return[];}));
     dbTaches=(await FriDB.getTaches().catch(function(){return[];})).filter(function(t){return t.type!=="modele";});
     dbEnfants=(await FriDB.getEnfants().catch(function(){return[];}));
+    try{var rt=await FriDB.query("parametres","GET",null,"?cle=eq.calendriers_termines&select=valeur&limit=1");if(rt&&rt[0]&&rt[0].valeur){var vt=rt[0].valeur;vt=typeof vt==="string"?JSON.parse(vt):vt;if(Array.isArray(vt))calTermines=vt.map(String);}}catch(e){console.warn("calendriers_termines:",e);}
     loadPeriodes(await FriDB.getCampagnes().catch(function(){return[];}));
     console.log("[Dashboard] activites:",dbActivites.length,"inscriptions:",dbInscriptions.length,"budget entrees:",dbBudgetE.length,"depenses:",dbBudgetD.length);
   }catch(e){console.warn("Dashboard DB:",e);}
