@@ -2519,11 +2519,14 @@ function campRenderCampaigns(){
       +'<div style="margin-top:12px;padding-top:12px;border-top:1px solid #eee">'
       // actions principales : grandes et colorées
       +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">'
-      +(c.statut==='brouillon'||c.statut==='pret'
-        ?'<button class="btn" onclick="event.stopPropagation();campOpenEnvoi('+c.id+')" style="'+BP+'background:#EF9F27;color:#3d2600;border:2px solid #EF9F27">📧 Envoyer à l\'école</button>'
-        :'<button class="btn" onclick="event.stopPropagation();campCopyFormLink('+c.id+')" style="'+BP+'background:#275a0a;color:#fff;border:2px solid #275a0a">🔗 Copier le lien du formulaire</button>')
-      +'<button class="btn" onclick="event.stopPropagation();campOpenDetail('+c.id+')" style="'+BP+'background:#fff;color:#275a0a;border:2px solid #275a0a">👁 Voir les détails</button>'
-      +(c.statut!=='envoye'?'<button class="btn" onclick="event.stopPropagation();campOpenEdit('+c.id+')" style="'+BP+'background:#fff;color:#275a0a;border:2px solid #275a0a">✏️ Modifier</button>':'')
+      +(function(){
+        var env=c.statut==='envoye';
+        var OFF='background:#e6e6e2;color:#999;border:2px solid #d9d9d4;cursor:not-allowed;';
+        return '<button class="btn" '+(env?'disabled title="Ce calendrier a déjà été envoyé à l\'école"':'onclick="event.stopPropagation();campOpenEnvoi('+c.id+')"')+' style="'+BP+(env?OFF:'background:#EF9F27;color:#3d2600;border:2px solid #EF9F27')+'">'+(env?'✓ Envoyé à l\'école':'📧 Envoyer à l\'école')+'</button>'
+          +'<button class="btn" '+(env?'onclick="event.stopPropagation();campCopyFormLink('+c.id+')"':'disabled title="Disponible une fois le calendrier envoyé"')+' style="'+BP+(env?'background:#275a0a;color:#fff;border:2px solid #275a0a':OFF)+'">🔗 Copier le lien du formulaire</button>'
+          +'<button class="btn" onclick="event.stopPropagation();campOpenDetail('+c.id+')" style="'+BP+'background:#fff;color:#275a0a;border:2px solid #275a0a">👁 Voir les détails</button>'
+          +'<button class="btn" '+(env?'disabled title="Un calendrier envoyé ne peut plus être modifié"':'onclick="event.stopPropagation();campOpenEdit('+c.id+')"')+' style="'+BP+(env?OFF:'background:#fff;color:#275a0a;border:2px solid #275a0a')+'">✏️ Modifier</button>';
+      })()
       +'</div>'
       // actions secondaires : plus discrètes, en vert clair
       +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
