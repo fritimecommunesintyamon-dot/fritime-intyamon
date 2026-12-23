@@ -338,12 +338,6 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
     <div class="ft-step"><span class="n">2</span><span>Regarde la liste des inscrits. Quand la date limite d'inscription est passée (elle doit être renseignée), clique sur <strong>🎯 Lancer la sélection</strong>.</span></div>
     <div class="ft-step"><span class="n">3</span><span>Les enfants non retenus passent automatiquement dans l'onglet <strong>Liste d'attente</strong>.</span></div>
   </div></div></div>
-<!-- Boutons actions inscriptions -->
-<div style="display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap">
-  <button class="btn btn-primary" onclick="openAddInscription()">+ Inscrire un enfant</button>
-  <button class="btn" style="background:#eaf3de;color:#275a0a;border-color:#c0dd97;font-weight:600" onclick="ouvrirSelectionModal()">🎯 Lancer la sélection</button>
-</div>
-
 <!-- Lien feuille de présence -->
 <div style="background:#e6f1fb;border-radius:10px;padding:10px 14px;margin-bottom:1rem;display:flex;align-items:center;gap:10px;font-size:13px;color:#0c447c">
   <span style="font-size:16px">👥</span>
@@ -390,6 +384,12 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 
 <!-- Sélection activité -->
 <div class="act-selector" id="act-selector"></div>
+
+<!-- Boutons actions inscriptions : juste sous le choix de l'activité -->
+<div style="display:flex;gap:10px;margin:0 0 1rem;flex-wrap:wrap;align-items:center">
+  <button class="btn btn-primary" onclick="openAddInscription()" style="background:#275a0a;color:#fff;border:2px solid #275a0a;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">+ Inscrire un enfant</button>
+  <button class="btn" onclick="ouvrirSelectionModal()" style="background:#EF9F27;color:#3d2600;border:2px solid #EF9F27;padding:10px 18px;font-size:14px;font-weight:600;border-radius:8px;line-height:1.2;cursor:pointer;font-family:inherit;white-space:nowrap">🎯 Lancer la sélection</button>
+</div>
 
 <!-- Métriques -->
 <div class="metrics-5" id="insc-metrics"></div>
