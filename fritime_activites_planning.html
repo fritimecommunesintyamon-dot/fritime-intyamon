@@ -657,9 +657,10 @@ textarea{resize:vertical;min-height:80px}
       </div>
       <div class="sec"><label>Prestataire</label>
         <div style="display:flex;gap:6px;align-items:center">
-          <select id="f-prest" style="flex:1"><option value="">Aucun</option></select>
+          <select id="f-prest" style="flex:1" onchange="majPrestInfo()"><option value="">Aucun</option></select>
           <button type="button" class="btn btn-outline btn-sm" onclick="openAddPrest()" style="white-space:nowrap">+ Ajouter</button>
         </div>
+        <div id="f-prest-info" style="display:none;margin-top:6px;background:#f5f5f3;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.6;color:#444"></div>
       </div>
       <div class="sec"><label>Responsable</label>
         <select id="f-resp-select" onchange="onRespSelectChange()" style="margin-bottom:4px">
@@ -730,7 +731,11 @@ textarea{resize:vertical;min-height:80px}
       <button class="btn btn-outline btn-sm" onclick="closeOverlay('mAddPrest')">✕</button>
     </div>
     <div class="modal-body">
-      <div class="sec"><label>Nom *</label><input id="np-nom" placeholder="Nom du prestataire"></div>
+      <div class="sec"><label>Nom entreprise / organisation *</label><input id="np-nom" placeholder="Ex : Association sportive… (ou nom de la personne)"></div>
+      <div class="fg">
+        <div class="sec"><label>Prénom du contact</label><input id="np-cp"></div>
+        <div class="sec"><label>Nom du contact</label><input id="np-cn"></div>
+      </div>
       <div class="sec"><label>Type</label>
         <select id="np-type" onchange="document.getElementById('np-type-autre').style.display=this.value==='autre'?'block':'none'">
           <option value="">— Choisir —</option>
@@ -1100,7 +1105,7 @@ function openCreate(editing){
       document.getElementById('f-besoin-personnel').value=a.besoin_personnel||'';
       document.getElementById('f-besoin-materiel').value=a.besoin_materiel||'';
       var fprest=document.getElementById('f-prest');
-      if(fprest&&a.prestId)setTimeout(function(){fprest.value=a.prestId;},200);
+      if(fprest&&a.prestId)setTimeout(function(){fprest.value=a.prestId;majPrestInfo();},200);
       _publique=a.tPublic||false;
       _currentStatut=a.statut||'brouillon';
       _tMeteo=a.tMeteo||false;
@@ -1155,13 +1160,30 @@ function closeCreate(){var eb=document.getElementById('act-form-error');if(eb)eb
 function fillCatSelect(){ FriCats.fillCatSelect("f-cat"); }
 async function addCat(){ await FriCats.addCategorie("f-new-cat-val","f-cat","f-souscat","f-new-cat"); }
 
+function contactPrest(p){return (((p.cp||p.prenom||'')+' '+(p.cn||'')).trim());}
 function fillPrestSelect(){
   var s=document.getElementById('f-prest');
-  s.innerHTML='<option value="">Aucun</option>'+prestataires.map(p=>`<option value="${p.id}">${esc(p.nom)}</option>`).join('');
+  s.innerHTML='<option value="">Aucun</option>'+prestataires.map(function(p){var c=contactPrest(p);var l=(p.nom||c||('#'+p.id))+(p.nom&&c&&c!==p.nom?' ('+c+')':'');return '<option value="'+p.id+'">'+esc(l)+'</option>';}).join('');
+  majPrestInfo();
+}
+// Carte d'information du prestataire choisi : organisation, contact, téléphone, e-mail, site
+function majPrestInfo(){
+  var s=document.getElementById('f-prest'),box=document.getElementById('f-prest-info');
+  if(!s||!box)return;
+  var p=s.value?prestataires.find(function(x){return String(x.id)===String(s.value);}):null;
+  if(!p){box.style.display='none';box.innerHTML='';return;}
+  var l=[];
+  l.push('<div><strong>🏢 '+esc(p.nom||'—')+'</strong>'+(p.type?' <span style="color:#888">· '+esc(p.type)+'</span>':'')+'</div>');
+  var c=contactPrest(p);
+  if(c)l.push('<div>👤 '+esc(c)+'</div>');
+  if(p.tel)l.push('<div>📞 <a href="tel:'+esc(String(p.tel).replace(/[^\d+]/g,''))+'" style="color:#0c447c">'+esc(p.tel)+'</a></div>');
+  if(p.email)l.push('<div>✉️ <a href="mailto:'+esc(p.email)+'" style="color:#0c447c">'+esc(p.email)+'</a></div>');
+  if(p.url)l.push('<div>🔗 '+esc(p.url)+'</div>');
+  box.innerHTML=l.join('');box.style.display='block';
 }
 
 function openAddPrest(){
-  document.getElementById('np-nom').value='';
+  document.getElementById('np-nom').value='';document.getElementById('np-cp').value='';document.getElementById('np-cn').value='';
   document.getElementById('np-type').value='';document.getElementById('np-type-autre').value='';document.getElementById('np-type-autre').style.display='none';
   document.getElementById('np-email').value='';
   document.getElementById('np-tel').value='';
@@ -1176,6 +1198,8 @@ async function confirmerAddPrest(){
   var btn=document.getElementById('np-save-btn');
   btn.disabled=true;btn.textContent='Création…';
   var obj={nom:nom};
+  var cpv=document.getElementById('np-cp').value.trim(),cnv=document.getElementById('np-cn').value.trim();
+  if(cpv)obj.cp=cpv;if(cnv)obj.cn=cnv;
   var t=document.getElementById('np-type').value;
   var e=document.getElementById('np-email').value.trim();
   var tel=document.getElementById('np-tel').value.trim();
@@ -1191,6 +1215,7 @@ async function confirmerAddPrest(){
       if(stV&&stV!=='auto'){try{await FriDB.setStatutManuel(newPrest.id,stV);}catch(e){console.warn(e);}}
       fillPrestSelect();
       document.getElementById('f-prest').value=newPrest.id;
+      majPrestInfo();
     }
     closeOverlay('mAddPrest');
   }catch(e2){
@@ -1536,6 +1561,7 @@ function republierActivite(id){
   document.getElementById('f-resp-select').value=(a.responsable_nom&&membres.find(function(m){return(m.prenom+' '+m.nom).trim()===a.responsable_nom;}))?a.responsable_nom:'';
   renderFrais(fraisDe(a));
   if(a.prestId)document.getElementById('f-prest').value=a.prestId;
+  majPrestInfo();
   _publique=a.tPublic||false;_tMeteo=a.tMeteo||false;_currentStatut='brouillon';
   updateToggleUI();updateMeteoUI();updateStatutBtns();
   fillCatSelect();
