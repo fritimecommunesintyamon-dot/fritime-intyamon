@@ -336,7 +336,7 @@ const FriBrevo = {
     </div>
 
     <div style="background:#1a1a1a;border-radius:8px;padding:16px;margin-bottom:16px;text-align:center">
-      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:6px">📌 À lire attentivement avant le jour de l'activité</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:6px">📌 À lire attentivement ce qui suit avant le jour de l'activité</div>
       <div style="font-size:13px;color:rgba(255,255,255,.75);line-height:1.6">Ce mail contient toutes les informations importantes pour le bon déroulement de la journée.<br>Merci de le lire en entier et de communiquer ces informations à votre enfant.</div>
     </div>
 
