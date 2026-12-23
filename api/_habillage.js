@@ -13,7 +13,7 @@ function habillerEntete(html, subject, titreImpose) {
     var tete = html.slice(i, fin);
     if (tete.indexOf('logo-fritime-small.png') < 0 || tete.indexOf('Fri-Time Intyamon') < 0) return html;   // pas un en-tête de marque : on ne touche à rien
     tete = tete
-      .replace('background:#1a1a1a', 'background:#a8c89a')
+      .replace('background:#1a1a1a', 'background:#a8c89a;text-align:center')
       .replace(/color:#fff/g, 'color:#1e4708')
       .replace(/color:rgba\(255,255,255,\.5\)/g, 'color:#3d6b2a')
       .replace(/color:#aaa/g, 'color:#3d6b2a')
@@ -23,7 +23,7 @@ function habillerEntete(html, subject, titreImpose) {
       .replace('margin-right:10px', 'margin-right:16px')
       .replace(/font-size:(17|18|20)px/, 'font-size:22px')
       .replace(/<div style="[^"]*">(Activités pour enfants|Programme d'activités intercommunal)<\/div>/, '')
-      .replace('>Fri-Time Intyamon<', '>' + esc(titre) + '<');
+      .replace('>Fri-Time Intyamon<', '><span style="display:inline-block;vertical-align:middle;text-align:center;max-width:360px;line-height:1.3">' + esc(titre) + '</span><');
     return html.slice(0, i) + tete + html.slice(fin);
   } catch (e) { return html; }
 }
