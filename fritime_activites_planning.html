@@ -2631,36 +2631,7 @@ function campOpenEnvoi(id,test){
   campEnvoiTargetId=id;
   var camp=campaigns.find(function(c){return c.id===id;})||{};
   var lien='https://fritime-intyamon-1t2w.vercel.app/fritime_inscription_publique.html?id='+id;
-  var msgKlapp=
-    'Chers parents,\n'+
-    'Les inscriptions aux activités Fri-Time sont ouvertes !\n\n'+
-    '**Qu\'est-ce que Fri-Time ?**\n'+
-    'C\'est un projet cantonal, arrivé dans la vallée de l\'Intyamon en 2026, qui propose **des activités extra-scolaires GRATUITES**\\* aux enfants scolarisés de cycle primaire et secondaire.\n'+
-    'Notre objectif : offrir à chaque enfant de l\'Intyamon la possibilité de découvrir de nouvelles activités, sur un pied d\'égalité. Les activités sont proposées dans la mesure du possible de manière gratuite, afin que chaque enfant puisse y participer dans les mêmes conditions.\n\n'+
-    '**Ces activités sont toujours proposées de manière ponctuelle :** chaque activité n\'a lieu qu\'une seule fois et les places sont limitées. L\'inscription est obligatoire pour y participer. Et leur accès est contrôlé. Chaque année, 12 activités minimum sont proposées.\n\n'+
-    (camp.deadline?'**Date limite d\'inscription : '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+'**\nLes inscriptions reçues après cette date ne seront plus prises en compte.\n\n':'')+
-    '**Pour inscrire votre enfant, rendez-vous ici :**\n'+
-    lien+'\n\n'+
-    '⚠️ Important\n'+
-    '* La confirmation d\'inscription reçue par email ne garantit pas la participation de votre enfant.\n'+
-    '* Une sélection automatique donne une chance égale à tous les enfants, avec priorité à ceux qui n\'ont pas encore participé à une activité.\n'+
-    '* Si votre enfant est sélectionné, vous recevrez une confirmation de participation par email avec toutes les informations.\n'+
-    '* Le règlement de participation se trouve en haut du formulaire d\'inscription : vous devez confirmer en avoir pris connaissance.\n'+
-    '* En cas d\'empêchement, merci de prévenir le responsable d\'activité au plus vite (les infos seront dans le mail de confirmation), afin que nous puissions proposer la place à un autre enfant.\n'+
-    '* Certaines activités peuvent demander une participation financière modeste. Si tel est le cas, l\'information sera toujours indiquée dans le formulaire d\'inscription.\n'+
-    '* Les photos peuvent être utilisées pour la communication effectuée par le comité d\'organisation, vous pouvez vous y opposer dans le formulaire d\'inscription.\n\n'+
-    'Nous vous souhaitons beaucoup de plaisir à la découverte de ce nouveau calendrier d\'activité !\n\n'+
-    'Le comité Fri-Time Intyamon';
-  document.getElementById('camp-envoi-message').value=
-    'Bonjour,\n\n'+
-    'Nous avons le plaisir de vous transmettre le lien vers notre formulaire d\'inscription aux activités Fri-Time Intyamon.\n'+
-    'Nous vous serions reconnaissants de bien vouloir diffuser le message ci-dessous aux familles du cercle scolaire de l\'Intyamon, via le canal de communication le plus adapté.'+(camp.deadline?' La date limite d\'inscription est fixée au '+String(camp.deadline).slice(0,10).split('-').reverse().join('.')+' pour toutes les activités du calendrier.':' La date limite d\'inscription est indiquée dans le formulaire.')+'\n\n'+
-    'En vous remerciant chaleureusement pour votre collaboration et votre aide,\n'+
-    'Le comité Fri-Time Intyamon\n\n'+
-    '**Titre du communiqué :**\n'+(camp.titre||'Calendrier d\'activités Fri-Time Intyamon')+(camp.theme?'\n\n**Thème :**\n'+camp.theme:'')+'\n\n'+
-    '----------------------------------------\n\n'+
-    msgKlapp+
-    '\n\n----------------------------------------';
+  document.getElementById('camp-envoi-message').value=FriBrevo.messageEcole(camp,lien);
   document.getElementById('camp-envoi-title').textContent=campEnvoiTest?'🧪 Tester l\'envoi (mail test)':'Confirmer l\'envoi à l\'école';
   document.getElementById('camp-envoi-label').textContent=campEnvoiTest?'Ton adresse email (le test part uniquement vers elle)':'Email de l\'école';
   document.getElementById('camp-envoi-btn').textContent=campEnvoiTest?'🧪 Envoyer le test':'📧 Confirmer l\'envoi';
