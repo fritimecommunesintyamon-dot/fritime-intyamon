@@ -498,7 +498,7 @@ function renderDocs(){
     return`<div class="doc-card" onclick="openEditDoc(${d.id})">
       <div class="doc-ico">${TYPE_ICO[d.type]||"📎"}</div>
       <span class="doc-type-badge badge-${d.type}">${TYPE_LABEL[d.type]}</span>
-      <div><span style="display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;${cat?"background:#e4efdd;color:#1e4708;border:1px solid #a8c89a":"background:#f1f1ee;color:#888;border:1px solid #e0e0da"}">🏷️ ${cat?cat.nom:"Sans catégorie"}</span></div>
+      <div style="text-align:center"><span style="display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:12px;${cat?"background:#e4efdd;color:#1e4708;border:1px solid #a8c89a":"background:#f1f1ee;color:#888;border:1px solid #e0e0da"}">🏷️ ${cat?cat.nom:"Sans catégorie"}</span></div>
       <div class="doc-name">${estArchive(d)?"🗄️ ":""}${d.nom}</div>
       ${d.desc?`<div class="doc-meta">${d.desc}</div>`:""}
       <div class="doc-meta">
