@@ -965,7 +965,7 @@ function renderPrest(){
         <span style="font-size:11px;padding:2px 8px;border-radius:20px;font-weight:500;background:${PREST_STATUT[p.statut].bg};color:${PREST_STATUT[p.statut].col}">${PREST_STATUT[p.statut].lbl}</span>
       </div>
       ${p.cat?`<span style="font-size:11px;padding:2px 8px;border-radius:20px;background:#e6f1fb;color:#0c447c;margin-bottom:8px;display:inline-block">${p.cat}</span>`:""}
-      ${p.activite?`<div style="font-size:12px;color:#555;margin-bottom:6px">🎯 ${p.activite}</div>`:""}
+      ${p.activite?`<div style="font-size:12px;color:#555;margin-bottom:6px">🎯 ${p.activite} <span style="display:inline-block;margin-left:4px;font-size:10px;font-weight:700;border-radius:10px;padding:1px 7px;${titresIdees().indexOf(p.activite)>=0?"background:#e4efdd;color:#275a0a":"background:#fff3dc;color:#7a4a00"}">${titresIdees().indexOf(p.activite)>=0?"💡 idée de la banque":"✨ nouvelle activité"}</span></div>`:""}
       <div style="font-size:12px;color:#888;display:flex;flex-direction:column;gap:3px">
         ${p.contact?`<span>✉️ ${p.contact}</span>`:""}
         ${p.url?`<span>🌐 <a href="${p.url}" target="_blank" onclick="event.stopPropagation()" style="color:#0c447c">${p.url.replace("https://","")}</a></span>`:""}
@@ -980,11 +980,27 @@ function renderPrest(){
     </div>`).join("");
 }
 
+function titresIdees(){var s=[];(idees||[]).forEach(function(i){var x=String(i.titre||'').trim();if(x&&s.indexOf(x)<0)s.push(x);});return s.sort(function(a,b){return a.localeCompare(b,'fr');});}
+function remplirActivitesPrest(valeur){
+  var sel=document.getElementById('ps-activite-sel'),inp=document.getElementById('ps-activite');if(!sel)return;
+  var tt=titresIdees();
+  sel.innerHTML='<option value="">— Choisir —</option>'
+    +(tt.length?'<optgroup label="Idées déjà proposées dans la banque d\'idées">'+tt.map(function(x){return '<option value="'+x.replace(/"/g,'&quot;')+'">'+x.replace(/</g,'&lt;')+'</option>';}).join('')+'</optgroup>':'')
+    +'<option value="__nouvelle__">➕ Nouvelle activité (pas encore dans la banque d\'idées)</option>';
+  valeur=String(valeur||'').trim();
+  if(!valeur){sel.value='';inp.value='';}
+  else if(tt.indexOf(valeur)>=0){sel.value=valeur;inp.value='';}
+  else{sel.value='__nouvelle__';inp.value=valeur;}
+  majActivitePrest();
+}
+function majActivitePrest(){var sel=document.getElementById('ps-activite-sel'),inp=document.getElementById('ps-activite');if(!sel||!inp)return;inp.style.display=sel.value==='__nouvelle__'?'block':'none';if(sel.value==='__nouvelle__')inp.focus();}
+function activitePrestChoix(){var sel=document.getElementById('ps-activite-sel'),inp=document.getElementById('ps-activite');if(!sel)return '';return sel.value==='__nouvelle__'?inp.value.trim():sel.value;}
 function openCreatePrest(){
   editPrestId=null;
   document.getElementById("prest-modal-title").textContent="Suggérer un prestataire";
   document.getElementById("ps-del-btn").style.display="none";
   ["ps-nom","ps-activite","ps-contact","ps-url","ps-notes"].forEach(id=>document.getElementById(id).value="");
+  remplirActivitesPrest("");
   document.getElementById("ps-cout").value="";
   document.getElementById("ps-cat").selectedIndex=0;
   document.getElementById("ps-suggesteur").selectedIndex=0;
@@ -998,7 +1014,7 @@ function openEditPrest(id){
   document.getElementById("ps-del-btn").style.display="inline-block";
   document.getElementById("ps-nom").value=p.nom;
   document.getElementById("ps-cat").value=p.cat||"";
-  document.getElementById("ps-activite").value=p.activite||"";
+  remplirActivitesPrest(p.activite||"");
   document.getElementById("ps-contact").value=p.contact||"";
   document.getElementById("ps-url").value=p.url||"";
   document.getElementById("ps-cout").value=p.cout||"";
@@ -1038,7 +1054,7 @@ async function remplirListesPrest(){
 async function savePrestSugg(){
   const nom=document.getElementById("ps-nom").value.trim();
   if(!nom){alert("Le nom est obligatoire");return;}
-  const data={nom,cat:document.getElementById("ps-cat").value,activite:document.getElementById("ps-activite").value.trim(),contact:document.getElementById("ps-contact").value.trim(),url:document.getElementById("ps-url").value.trim(),cout:parseFloat(document.getElementById("ps-cout").value)||0,suggesteur:document.getElementById("ps-suggesteur").value,notes:document.getElementById("ps-notes").value.trim(),statut:document.getElementById("ps-statut").value};
+  const data={nom,cat:document.getElementById("ps-cat").value,activite:activitePrestChoix(),contact:document.getElementById("ps-contact").value.trim(),url:document.getElementById("ps-url").value.trim(),cout:parseFloat(document.getElementById("ps-cout").value)||0,suggesteur:document.getElementById("ps-suggesteur").value,notes:document.getElementById("ps-notes").value.trim(),statut:document.getElementById("ps-statut").value};
   try{
     if(editPrestId){
       var r=await FriDB.query('prestataires_suggeres','PATCH',data,'?id=eq.'+editPrestId);
@@ -1248,7 +1264,7 @@ renderPrest();
         <option>Cuisine</option><option>Musique</option><option>Autre</option>
       </select>
     </div>
-    <div class="fg"><label class="fl">Activité proposée</label><input class="fi" id="ps-activite" placeholder="Ex: Jonglage, poterie..." /></div>
+    <div class="fg"><label class="fl">Activité proposée</label><select class="fi" id="ps-activite-sel" onchange="majActivitePrest()"><option value="">— Choisir —</option></select><input class="fi" id="ps-activite" placeholder="Nom de la nouvelle activité (ex: Jonglage, poterie...)" style="display:none;margin-top:6px" /></div>
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Contact / email</label><input class="fi" id="ps-contact" placeholder="Email ou nom" /></div>
