@@ -70,7 +70,39 @@ details.ed>summary .fl{margin-left:auto;font-size:18px;color:#275a0a}
   window.fraisActs={21:[{lib:'Animation',montant:350,par:'comite'},{lib:'Transport en car',montant:180,par:'comite'}],22:[{lib:'Entrées',montant:120,par:'comite'},{lib:'Matériel',montant:60,par:'prestataire'}],23:[{lib:'Intervenant',montant:400,par:'comite'}]};
   window.fraisDe=function(a){return window.fraisActs[a.id]||[];};
   var actsCal=[{id:21,nom:'Initiation aux premiers secours',date:'2027-02-14',heureDebut:'14:00',heureFin:'16:30',lieu:'Salle polyvalente, Albeuve'},{id:22,nom:'Sortie luge à Moléson',date:'2027-01-30',heureDebut:'09:30',heureFin:'15:00',lieu:'Télécabine, Moléson-sur-Gruyères'},{id:23,nom:'Atelier cuisine du monde',date:'2027-03-06',heureDebut:'10:00',heureFin:'13:00',lieu:'Salle de la Poya, Grandvillard'}];
+  /* Copie du gabarit de api/_rappel_activites.js (mail envoyé par le serveur) : à garder identique */
+function rappEsc(x) { return String(x == null ? '' : x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function rappFd(d) { return String(d || '').slice(0, 10).split('-').reverse().join('.'); }
+function rappHh(h) { return h ? String(h).slice(0, 5).replace(':', 'h') : ''; }
+
+function rappMailHtml(a, prenomsEnfants, resp) {
+  const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  const x = new Date(String(a.date).slice(0, 10) + 'T12:00:00');
+  const jour = isNaN(x) ? '' : JOURS[x.getDay()] + ' ';
+  const hor = rappHh(a.heure_debut) && rappHh(a.heure_fin) ? rappHh(a.heure_debut) + ' à ' + rappHh(a.heure_fin) : rappHh(a.heure_debut);
+  const ligne = (ic, t) => t ? `<tr><td style="padding:6px 10px 6px 0;vertical-align:top;font-size:18px">${ic}</td><td style="padding:6px 0;font-size:14px;color:#222">${t}</td></tr>` : '';
+  const enfants = prenomsEnfants.length > 1 ? prenomsEnfants.slice(0, -1).join(', ') + ' et ' + prenomsEnfants.slice(-1) : prenomsEnfants[0];
+  const verbe = prenomsEnfants.length > 1 ? 'sont inscrits' : 'est inscrit(e)';
+  return `<div style="font-family:system-ui,sans-serif;max-width:600px;margin:0 auto;padding:20px">
+  <div style="background:#fff;padding:24px;border:1px solid #eee;border-radius:12px">
+    <p style="margin:0 0 14px;font-size:14px;color:#333">Bonjour,</p>
+    <p style="margin:0 0 16px;font-size:14px;color:#333;line-height:1.6">Un petit rappel : <strong>${rappEsc(enfants)}</strong> ${verbe} à l'activité <strong>${rappEsc(a.nom)}</strong>, qui a lieu dans une semaine.</p>
+    <table role="presentation" style="border-collapse:collapse;margin:0 0 16px">
+      ${ligne('📅', rappEsc(jour + rappFd(a.date)))}
+      ${ligne('🕐', rappEsc(hor))}
+      ${ligne('📍', rappEsc(a.lieu))}
+      ${ligne('👤', resp ? rappEsc(resp) : '')}
+      ${ligne('👕', rappEsc(a.tenue))}
+      ${ligne('🎒', rappEsc(a.materiel))}
+    </table>
+    <p style="margin:0 0 16px;font-size:14px;color:#333;line-height:1.6">En cas d'empêchement, merci de nous prévenir <strong>au plus tôt</strong> par email (<a href="mailto:fritimecommunesintyamon@gmail.com" style="color:#275a0a">fritimecommunesintyamon@gmail.com</a>), afin que nous puissions proposer la place à un autre enfant.</p>
+    <p style="margin:0;font-size:13px;color:#888">Cordialement,<br>Le comité Fri-Time Intyamon</p>
+  </div></div>`;
+}
+
+
   var TYPES=[
+    {t:"Rappel 7 jours avant l'activité",q:"Envoyé automatiquement chaque matin aux parents des enfants confirmés, 7 jours avant l'activité (une seule fois par parent).",build:function(){var a={nom:act.nom,date:act.date,heure_debut:act.heureDebut,heure_fin:act.heureFin,lieu:act.lieu,tenue:act.tenue||'Vêtements confortables',materiel:act.materiel||"Une bouteille d'eau"};return {subject:'Rappel : '+a.nom+' dans une semaine',titre:"Rappel d'inscription à l'activité\n"+a.nom,html:rappMailHtml(a,['Léa'],act.responsableNom+' · '+act.responsableTel)};}},
     {t:"Calendrier envoyé à l'école",q:"Quand tu cliques sur « Envoyer à l'école » ou « Tester » dans Activités, onglet Calendrier d'inscriptions.",s:'sendCampagne',a:[camp,[{email:'ecole@exemple.ch'}]]},
     {t:"Confirmation de participation",q:"Aux parents d'un enfant retenu, quand tu cliques sur « Envoyer les confirmations » dans Inscriptions (les mails de liste d'attente partent en même temps).",s:'sendConfirmationParticipation',a:[enf,par,act]},
     {t:"Liste d'attente",q:"Aux parents des enfants non retenus. Part avec les confirmations, ou à part avec le bouton « Informer les familles en attente ».",s:'sendListeAttente',a:[enf,par,act]},
@@ -90,7 +122,7 @@ details.ed>summary .fl{margin-left:auto;font-size:18px;color:#275a0a}
     {t:"Calendrier : mail test",q:"Quand tu cliques sur « 🧪 Tester l'envoi » : exactement le même mail que celui de l'école, envoyé à ta propre adresse, avec [TEST] au début de l'objet.",s:'sendCampagne',a:[Object.assign({},camp,{_test:true}),[{email:'ton.adresse@exemple.ch'}]]},
     {t:"Calendrier envoyé à Fri-Time",q:"Quand tu cliques sur « 📧 Envoyer à Fri-Time » sur une fiche de calendrier (par exemple pour le service de coordination). La version imprimable est jointe au mail.",build:function(){return {subject:'Fri-Time Intyamon : '+camp.titre,titre:"Calendrier d'activités Fri-Time",html:campMailCorps({c:Object.assign({},camp,{periode:'Février à mars 2027'}),acts:actsCal},FriBrevo.S('fritime_cal.message','Bonjour,\n\nVeuillez trouver ci-joint le calendrier des activités Fri-Time Intyamon.\n\nCordialement,\nLe comité Fri-Time Intyamon',{}))};}}
   ];
-  var GROUPES={"Calendrier envoyé à l'école":'Calendrier',"Calendrier : mail test":'Calendrier',"Calendrier envoyé à Fri-Time":'Calendrier',"Confirmation de participation":'Inscriptions des enfants',"Confirmation de participation (activité payante)":'Inscriptions des enfants',"Liste d'attente":'Inscriptions des enfants',"Liste d'attente (activité payante)":'Inscriptions des enfants',"Changement de responsable":'Activités',"Activité annulée":'Activités',"Annulation pour mauvais temps":'Activités',"Nouvelle date proposée":'Activités',"Suspension : absence non justifiée":'Suspensions',"Suspension de participation":'Suspensions',"Fin de suspension":'Suspensions',"Sondage aux familles":'Sondages',"Sondage au prestataire":'Sondages',"Accès à l'application activé":'Comité et accès',"Nouvelle demande d'accès":'Comité et accès'};
+  var GROUPES={"Calendrier envoyé à l'école":'Calendrier',"Calendrier : mail test":'Calendrier',"Calendrier envoyé à Fri-Time":'Calendrier',"Confirmation de participation":'Inscriptions des enfants',"Confirmation de participation (activité payante)":'Inscriptions des enfants',"Liste d'attente":'Inscriptions des enfants',"Liste d'attente (activité payante)":'Inscriptions des enfants',"Changement de responsable":'Activités',"Activité annulée":'Activités',"Annulation pour mauvais temps":'Activités',"Nouvelle date proposée":'Activités',"Suspension : absence non justifiée":'Suspensions',"Rappel 7 jours avant l'activité":'Activités',"Suspension de participation":'Suspensions',"Fin de suspension":'Suspensions',"Sondage aux familles":'Sondages',"Sondage au prestataire":'Sondages',"Accès à l'application activé":'Comité et accès',"Nouvelle demande d'accès":'Comité et accès'};
   var ORDRE=['Calendrier','Inscriptions des enfants','Activités','Suspensions','Sondages','Comité et accès'];
 
   var editeurPour=-1,segs={},courant=0,saved={},minuteur=null;
