@@ -107,6 +107,8 @@ tr:hover td{background:#fafaf8;cursor:pointer}
 .offline-dot.online{background:#22c55e}
 .sync-badge{background:#ef4444;color:#fff;border-radius:20px;padding:1px 8px;font-size:11px;font-weight:700;margin-left:6px}
 .sync-badge.zero{display:none}
+#aide-inscriptions[open] .fl-ins{transform:rotate(180deg)}
+#aide-inscriptions summary::-webkit-details-marker{display:none}
 </style>
 <script src="fritime_data.js"></script>
 <script src="fritime_sync.js"></script>
@@ -333,7 +335,7 @@ function doLogout(){sessionStorage.removeItem("ft_user");window.location.href="f
 
 
 <details id="aide-inscriptions" style="margin:0 0 1rem;background:#fff;border:2px solid #a8c89a;border-left:6px solid #275a0a;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.08)">
-<summary style="cursor:pointer;padding:13px 18px;font-size:15px;font-weight:700;color:#1e4708;background:#e4efdd;list-style:none">ℹ️ Comment ça marche ? <span style="font-weight:500;color:#5a7a48;font-size:12px">(clique pour ouvrir ou fermer)</span></summary>
+<summary style="cursor:pointer;padding:13px 18px;font-size:15px;font-weight:700;color:#1e4708;background:#e4efdd;list-style:none;display:flex;align-items:center;gap:10px"><span>ℹ️ Comment ça marche ?</span><small style="font-weight:500;font-size:12px;opacity:.7">(clique pour ouvrir ou fermer)</small><span class="fl-ins" style="margin-left:auto;font-size:12px;font-weight:700;opacity:.8">▾</span></summary>
 <div style="padding:14px 16px 4px">
 <div class="ft-intro"><span class="ico">📋</span><div><strong>Ici tu gères les inscriptions, activité par activité.</strong>
   <div class="ft-steps">
