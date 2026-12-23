@@ -553,8 +553,8 @@ function toggleNewPrest(){
   b.style.display=b.style.display==="none"?"block":"none";
 }
 function handlePrestChange(){
-  const id=parseInt(document.getElementById("f-prest").value);
-  const p=prestataires.find(x=>x.id===id);
+  const id=document.getElementById("f-prest").value;
+  const p=prestataires.find(x=>String(x.id)===String(id));
   if(p){
     const contact=((p.cp||p.prenom||"")+" "+(p.cn||"")).trim();
     const contactEl=document.getElementById("f-prest-contact");if(contactEl)contactEl.value=contact;
@@ -563,16 +563,21 @@ function handlePrestChange(){
     const urlEl=document.getElementById("f-prest-url");if(urlEl)urlEl.value=p.url||"";
   }
 }
-function saveNewPrest(){
-  const org=document.getElementById("np-org").value.trim();
-  const prenom=document.getElementById("np-prenom").value.trim();
-  const nom=document.getElementById("np-nom").value.trim();
+async function saveNewPrest(){
+  const g=function(id){return document.getElementById(id).value.trim();};
+  const org=g("np-org"),prenom=g("np-prenom"),nom=g("np-nom");
   if(!org&&!prenom&&!nom){alert("Entrez au moins un nom");return;}
-  const p={id:nextPrestId++,nom:org||(prenom+" "+nom).trim(),prenom,cn:nom,email:document.getElementById("np-email").value.trim(),tel:document.getElementById("np-tel").value.trim(),url:document.getElementById("np-url").value.trim()};
-  prestataires.push(p);
+  const data={nom:org||(prenom+" "+nom).trim(),type:"Autre",statut:"acontacter",cp:prenom,cn:nom,email:g("np-email"),tel:g("np-tel"),url:g("np-url")};
+  let id=null;
+  try{
+    const res=await FriDB.quickSave('prestataires',data);
+    if(res&&res[0]&&res[0].id!=null)id=res[0].id;
+  }catch(err){console.warn("Save prestataire:",err);}
+  if(id==null){alert("Le prestataire n'a pas pu être enregistré dans la base : il n'a pas été ajouté. Vérifie ta connexion et réessaie.");return;}
+  prestataires.push(Object.assign({id:id},data));
   fillPrestSelect();
-  document.getElementById("f-prest").value=p.id;
-  ["np-org","np-prenom","np-nom","np-email","np-tel","np-url"].forEach(id=>document.getElementById(id).value="");
+  document.getElementById("f-prest").value=id;
+  ["np-org","np-prenom","np-nom","np-email","np-tel","np-url"].forEach(function(i){document.getElementById(i).value="";});
   document.getElementById("new-prest-block").style.display="none";
   handlePrestChange();
 }
