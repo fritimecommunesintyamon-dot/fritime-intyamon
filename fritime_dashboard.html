@@ -392,10 +392,15 @@ function doLogout(){
       </div>
     </div>
 
-    <!-- Tâches en attente : en tout premier -->
+    <!-- Points d'attention + tâches en attente : tout en haut -->
     <div class="section" style="margin-bottom:1.5rem;border:2px solid #EF9F27">
       <div class="section-header" style="background:#fff4e0;border-bottom-color:#f3d9a8">
-        <span class="section-title" style="font-size:16px;color:#6b3f00">✅ Tâches en attente <span id="tachesatt-count" style="font-weight:500;color:#8a5a00"></span></span>
+        <span class="section-title" style="font-size:16px;color:#6b3f00">⚡ Points d'attention</span>
+        <span style="font-size:12px;color:#888" id="alertes-count"></span>
+      </div>
+      <div id="alertes-list"></div>
+      <div class="section-header" style="background:#fff4e0;border-top:1px solid #f3d9a8;border-bottom-color:#f3d9a8">
+        <span class="section-title" style="font-size:14px;color:#6b3f00">✅ Tâches en attente <span id="tachesatt-count" style="font-weight:500;color:#8a5a00"></span></span>
         <a class="section-link" href="fritime_taches.html">Voir toutes les tâches →</a>
       </div>
       <div id="tachesatt-list"></div>
@@ -403,15 +408,6 @@ function doLogout(){
 
     <!-- Métriques principales -->
     <div class="metrics" id="metrics"></div>
-
-    <!-- Alertes juste sous les métriques -->
-    <div class="section" style="margin-bottom:1.5rem">
-      <div class="section-header" style="background:#fdf0f0;border-bottom-color:#f7c1c1">
-        <span class="section-title" style="color:#791f1f">⚡ Points d'attention</span>
-        <span style="font-size:12px;color:#888" id="alertes-count"></span>
-      </div>
-      <div id="alertes-list"></div>
-    </div>
 
     <!-- Actions rapides -->
     <div class="quick-actions">
