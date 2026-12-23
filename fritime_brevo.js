@@ -35,7 +35,7 @@ function habillerEntete(html, subject, titreImpose) {
       .replace(/(<img [^>]*logo-fritime-bar[^>]*>)Fri-Time Intyamon</, function (m, img) {
         return '<div style="line-height:0;font-size:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>'
           + '<td width="110" height="110" style="width:110px;height:110px;text-align:left;vertical-align:middle">' + img.replace('vertical-align:middle', 'display:block') + '</td>'
-          + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:19px;font-weight:700;line-height:1.25;letter-spacing:0;color:#1e4708">' + esc(titre) + '</td>'
+          + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:19px;font-weight:700;line-height:1.25;letter-spacing:0;color:#1e4708">' + esc(titre).replace(/\n/g, '<br>') + '</td>'
           + '</tr></table></div><';
       });
     return html.slice(0, i) + tete + html.slice(fin);
@@ -366,7 +366,7 @@ const FriBrevo = {
 
     var subject = 'Confirmation de participation — ' + activite.nom;
     var payante = Number(activite.coutType != null ? activite.coutType : activite.cout_type) > 0;
-    return await this.sendEmail(emailParent, subject, html, undefined, payante ? 'Confirmation de participation (à une activité payante)' : "Confirmation de participation à l'activité : " + activite.nom);
+    return await this.sendEmail(emailParent, subject, html, undefined, payante ? 'Confirmation de participation\n(à une activité payante)' : "Confirmation de participation à l'activité : " + activite.nom);
   },
 
 
@@ -406,7 +406,7 @@ const FriBrevo = {
 </body>
 </html>`;
     return await this.sendEmail(emailParent, 'Liste d\'attente — ' + activite.nom, html, undefined,
-      (Number(activite.coutType != null ? activite.coutType : activite.cout_type) > 0) ? "Mise sur une liste d'attente (à une activité payante)" : "Mise en liste d'attente pour l'activité : " + activite.nom);
+      (Number(activite.coutType != null ? activite.coutType : activite.cout_type) > 0) ? "Mise sur une liste d'attente\n(à une activité payante)" : "Mise en liste d'attente pour l'activité : " + activite.nom);
   },
 
   async sendFinSuspension(enfant, parent) {
