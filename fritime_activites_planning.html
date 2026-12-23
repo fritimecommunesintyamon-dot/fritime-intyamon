@@ -2424,14 +2424,17 @@ async function loadAllData(){
   while(typeof FriDB==='undefined'&&attempts<30){await new Promise(function(r){setTimeout(r,100);});attempts++;}
   if(typeof FriDB==='undefined'){console.warn('FriDB non disponible');return;}
   try {
-    await chargerFrais();
-    await chargerCk();
-    await chargerStatutAvant();
-    var actRes=await FriDB.getActivites().catch(function(){return[];});
-    var inscRes=await FriDB.getInscriptions().catch(function(){return[];});
-    var enfRes=await FriDB.getEnfants().catch(function(){return[];});
-    var prestRes=await FriDB.getPrestataires().catch(function(){return[];});
-    var membRes=await FriDB.getMembres().catch(function(){return[];});
+    // Chargements lancés en même temps (au lieu d'un par un) : l'affichage est beaucoup plus rapide
+    var _vide=function(){return[];};
+    var _res=await Promise.all([
+      chargerFrais(),chargerCk(),chargerStatutAvant(),
+      FriDB.getActivites().catch(_vide),
+      FriDB.getInscriptions().catch(_vide),
+      FriDB.getEnfants().catch(_vide),
+      FriDB.getPrestataires().catch(_vide),
+      FriDB.getMembres().catch(_vide)
+    ]);
+    var actRes=_res[3],inscRes=_res[4],enfRes=_res[5],prestRes=_res[6],membRes=_res[7];
     activites=actRes||[];
     inscriptions=inscRes||[];
     enfants=enfRes||[];
@@ -2449,9 +2452,11 @@ async function loadAllData(){
     prestataires=await friCacheGet('prestataires')||[];
     membres=[];
   }
-  if(typeof FriCats!=='undefined'&&typeof FriCats.loadAndFill==='function')await FriCats.loadAndFill('f-cat','f-souscat');
-  await loadChecklistTemplate();
-  await chargerDeroulement();
+  try{renderAct();renderPlanList();}catch(e){console.warn(e);} // affichage immédiat des activités
+  await Promise.all([
+    (typeof FriCats!=='undefined'&&typeof FriCats.loadAndFill==='function')?FriCats.loadAndFill('f-cat','f-souscat').catch(function(){}):null,
+    loadChecklistTemplate(),chargerDeroulement()
+  ]);
   autoUpdateStatuts();
   renderAct();
   renderPlanList();
