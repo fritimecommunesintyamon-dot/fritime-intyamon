@@ -279,7 +279,7 @@ const FriBrevo = {
     var heureFin = activite.heureFin || activite.heure_fin || '';
     var horaire = heureDebut && heureFin ? heureDebut + ' – ' + heureFin : heureDebut || '—';
     var lieu = activite.lieu || '—';
-    var tenue = activite.tenue || 'Aucune tenue particulière requise';
+    var tenue = activite.tenue || S('confirmation.tenue_defaut', 'Aucune tenue particulière requise', {});
     var materiel = activite.materiel || 'Rien à apporter';
     // Tarif = participation demandée aux familles (et non le coût supporté par le comité)
     var partic = Number(activite.coutType != null ? activite.coutType : activite.cout_type);
@@ -293,11 +293,11 @@ const FriBrevo = {
     if (partic > 0) {
       var pp = [];
       if (payMode) pp.push(payMode);
-      if (payPar) pp.push('à payer au ' + (payPar === 'Prestataire' ? 'prestataire' : 'comité Fri-Time'));
+      if (payPar) pp.push(payPar === 'Prestataire' ? S('confirmation.pay_prestataire', 'à payer au prestataire', {}) : S('confirmation.pay_comite', 'à payer au comité Fri-Time', {}));
       if (payInfo) pp.push(payInfo);
-      if (payLim) pp.push('jusqu\'au ' + String(payLim).slice(0,10).split('-').reverse().join('.'));
+      if (payLim) pp.push(S('confirmation.pay_jusqu', "jusqu'au {date}", {date: String(payLim).slice(0,10).split('-').reverse().join('.')}));
       payTxt = pp.join(' · ');
-      if (/twint/i.test(payMode || '')) payTxt += (payTxt ? '. ' : '') + 'Indiquez en commentaire du paiement TWINT : le prénom et le nom de l\'enfant, ainsi que le nom de l\'activité (« ' + activite.nom + ' »), pour que nous puissions retrouver votre paiement.';
+      if (/twint/i.test(payMode || '')) payTxt += (payTxt ? '. ' : '') + S('confirmation.twint', "Indiquez en commentaire du paiement TWINT : le prénom et le nom de l'enfant, ainsi que le nom de l'activité (« {activite} »), pour que nous puissions retrouver votre paiement.", {activite: activite.nom});
     }
     var descr = activite.desc || activite.description || '';
     var prestataire = activite.prestContact || '';
@@ -497,7 +497,7 @@ const FriBrevo = {
     </p>
   </div>
   <div style="background:#f5f5f3;border-radius:0 0 12px 12px;padding:16px 28px;text-align:center">
-    <div style="font-size:12px;color:#aaa">© Fri-Time Intyamon · Programme intercommunal de l'Intyamon</div>
+    <div style="font-size:12px;color:#aaa">${T('commun.pied', "© Fri-Time Intyamon · Programme intercommunal de l'Intyamon", {})}</div>
   </div>
 </div>
 </body>
