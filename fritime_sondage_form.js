@@ -20,7 +20,8 @@ var CLE_TYPE={note:'smileys',note_info:'smileys',note_orga:'smileys',note_inscri
 var REFAIRE_OPT={parent:['👍 Oui !','🤔 Peut-être','👎 Non'],prest:['👍 Oui','🤔 Peut-être','👎 Non']};
 // une question d'origine range sa réponse dans sa colonne tant que son type (et ses réponses pour « refaire ») n'ont pas changé ; sinon dans les réponses supplémentaires
 function colonneOk(q){
-  if(!q.cle||CLE_TYPE[q.cle]!==q.type)return false;
+  if(!q.cle||!CLE_TYPE[q.cle])return false;
+  if(CLE_TYPE[q.cle]==='smileys'){if(q.type!=='smileys'&&q.type!=='etoiles')return false;}else if(CLE_TYPE[q.cle]!==q.type)return false;
   if(q.cle==='refaire'){var o=q.options||[];return o.length===3&&(REFAIRE_OPT.parent.every(function(x,i){return o[i]===x;})||REFAIRE_OPT.prest.every(function(x,i){return o[i]===x;}));}
   return true;
 }

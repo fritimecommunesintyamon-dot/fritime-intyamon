@@ -647,11 +647,12 @@ function txTab(n){
 function txRendre(){
   var qs=txForm[txOnglet];
   document.getElementById('tx-champs').innerHTML=qs.map(function(q,i){
-    var verrou=(txOnglet==='parent'&&q.cle==='note');
+    var restreint=(txOnglet==='parent'&&q.cle==='note');
     var aOpt=q.type==='choix'||q.type==='cases'||q.type==='liste';
-    var typeHtml=verrou
-      ?'<span style="font-size:12px;color:#777">'+txEsc((SondageForm.TYPES.filter(function(t){return t.k===q.type;})[0]||{}).l)+' <em>(question principale : le type est fixe)</em></span>'
-      :'<select class="fi" id="tx-ty-'+i+'" onchange="txLire();txRendre()" style="max-width:300px">'+SondageForm.TYPES.map(function(t){return '<option value="'+t.k+'"'+(t.k===q.type?' selected':'')+'>'+t.l+'</option>';}).join('')+'</select>';
+    var typesOk=SondageForm.TYPES.filter(function(t){return !restreint||t.k==='smileys'||t.k==='etoiles';});
+    var typeHtml='<select class="fi" id="tx-ty-'+i+'" onchange="txLire();txRendre()" style="max-width:300px">'+typesOk.map(function(t){return '<option value="'+t.k+'"'+(t.k===q.type?' selected':'')+'>'+t.l+'</option>';}).join('')+'</select>'+
+      (restreint?'<span style="font-size:11px;color:#8a5a00">Question principale : smileys ou étoiles seulement (les résultats en dépendent).</span>':'');
+    var verrou=false;
     return '<div style="border:2px solid #a8c89a;border-left:6px solid #275a0a;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff">'+
       '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">'+typeHtml+
         '<span style="margin-left:auto;display:flex;gap:4px">'+
