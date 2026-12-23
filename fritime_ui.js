@@ -342,30 +342,31 @@
 (function(){
   function plier(){
     var st=document.createElement('style');
-    st.textContent='.ft-intro.ft-pliable{cursor:pointer;align-items:center;margin-bottom:.75rem;padding:10px 16px}'
-      +'.ft-intro.ft-pliable .ft-intro-corps{display:none;margin-top:8px;cursor:default}'
-      +'.ft-intro.ft-pliable.ouvert{align-items:flex-start}'
-      +'.ft-intro.ft-pliable.ouvert .ft-intro-corps{display:block}'
-      +'.ft-intro.ft-pliable .ft-intro-fleche{margin-left:auto;flex:none;font-size:12px;font-weight:700;white-space:nowrap;opacity:.8;align-self:center}';
+    st.textContent='.ft-intro.ft-pliable{cursor:pointer;flex-wrap:wrap;align-items:center;margin-bottom:.75rem;padding:11px 16px}'
+      +'.ft-intro.ft-pliable>.ico{display:none}'
+      +'.ft-intro.ft-pliable>div.ft-intro-inner{display:none}'
+      +'.ft-intro .ft-intro-tete{display:flex;align-items:center;gap:10px;width:100%;font-size:15px;font-weight:700}'
+      +'.ft-intro .ft-intro-tete small{font-weight:500;font-size:12px;opacity:.7}'
+      +'.ft-intro .ft-intro-tete .ft-intro-fleche{margin-left:auto;font-size:12px;font-weight:700;white-space:nowrap;opacity:.8}'
+      +'.ft-intro.ft-pliable .ft-intro-corps{display:none;width:100%;margin-top:10px;cursor:default}'
+      +'.ft-intro.ft-pliable.ouvert .ft-intro-corps{display:block}';
     document.head.appendChild(st);
     var boites=document.querySelectorAll('.ft-intro');
     for(var i=0;i<boites.length;i++){
       (function(b){
-        if(b.closest('details'))return;                       // déjà dans un bloc repliable
+        if(b.closest('details'))return;
         var inner=null;for(var k=0;k<b.children.length;k++){if(b.children[k].tagName==='DIV'){inner=b.children[k];break;}}
-        if(!inner)return;
-        var titre=inner.firstElementChild;
-        if(!titre||titre.tagName!=='STRONG')return;
-        // le titre reste visible ; tout le reste va dans un corps caché
+        if(!inner||!inner.firstElementChild||inner.firstElementChild.tagName!=='STRONG')return;
+        if(!inner.textContent.trim())return;
         var corps=document.createElement('div');corps.className='ft-intro-corps';
-        while(titre.nextSibling)corps.appendChild(titre.nextSibling);
-        if(!corps.textContent.trim()&&!corps.children.length)return;
-        inner.appendChild(corps);
-        var fl=document.createElement('span');fl.className='ft-intro-fleche';fl.textContent='Lire ▾';
-        b.appendChild(fl);
+        corps.appendChild(inner);                      // titre + liste d'origine, cachés tant qu'on ne clique pas
+        var tete=document.createElement('div');tete.className='ft-intro-tete';
+        tete.innerHTML='<span>ℹ️ Comment ça marche ?</span><small>(clique pour ouvrir ou fermer)</small><span class="ft-intro-fleche">▾</span>';
+        b.appendChild(tete);b.appendChild(corps);
         b.classList.add('ft-pliable');
         b.setAttribute('role','button');b.setAttribute('tabindex','0');
-        function basculer(){var o=b.classList.toggle('ouvert');fl.textContent=o?'Fermer ▴':'Lire ▾';}
+        var fl=tete.querySelector('.ft-intro-fleche');
+        function basculer(){var o=b.classList.toggle('ouvert');fl.textContent=o?'▴':'▾';}
         b.addEventListener('click',function(e){if(corps.contains(e.target)&&e.target.closest('a,button,input,select'))return;basculer();});
         b.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();basculer();}});
       })(boites[i]);
