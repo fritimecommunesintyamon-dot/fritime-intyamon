@@ -342,7 +342,8 @@
 (function(){
   function plier(){
     var st=document.createElement('style');
-    st.textContent='.ft-intro.ft-pliable{cursor:pointer;flex-wrap:wrap;align-items:center;margin-bottom:.75rem;padding:11px 16px}'
+    st.textContent='.ft-intro.ft-pliable{cursor:pointer;flex-wrap:wrap;align-items:center;margin-bottom:.75rem;padding:13px 18px;background:#e4efdd;border:2px solid #a8c89a;border-left:6px solid #275a0a;color:#1e4708;box-shadow:0 1px 4px rgba(0,0,0,.08)}'
+      +'.ft-intro.ft-pliable:hover{background:#d8e8cd}'
       +'.ft-intro.ft-pliable>.ico{display:none}'
       +'.ft-intro.ft-pliable>div.ft-intro-inner{display:none}'
       +'.ft-intro .ft-intro-tete{display:flex;align-items:center;gap:10px;width:100%;font-size:15px;font-weight:700}'
