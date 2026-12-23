@@ -542,6 +542,8 @@ function couleurPersonne(nom){
   var h=0;for(var i=0;i<nom.length;i++)h=(h*31+nom.charCodeAt(i))>>>0;
   return PALETTE_PERS[h%PALETTE_PERS.length];
 }
+var membresPlies={};
+function basculerMembre(i){var m=decodeURIComponent(i);membresPlies[m]=!membresPlies[m];renderTable();}
 function renderTable(){
   var rows=getFiltered(),tb=document.getElementById('tbody');
   if(!rows.length){tb.innerHTML=`<tr><td colspan="6" class="ft-vide"><span class="ico">✅</span><strong>Aucune tâche à afficher</strong>Clique sur « + Nouvelle tâche » pour en créer une, ou change le filtre.</td></tr>`;return;}
@@ -566,13 +568,15 @@ function renderTable(){
       var fait=toutes.filter(function(x){return x.statut==='terminee';}).length;
       var reste=toutes.length-fait;
       var pct=toutes.length?Math.round(fait/toutes.length*100):0;
-      html+='<tr class="pers-head"><td colspan="6" style="padding:0;border:none"><div style="display:flex;align-items:center;gap:12px;background:'+coul.fond+';border-left:6px solid '+coul.fort+';border-radius:10px;padding:10px 14px;margin:14px 0 4px">'+
+      var plie=!!membresPlies[membre];
+      html+='<tr class="pers-head"><td colspan="6" style="padding:0;border:none"><div onclick="basculerMembre(\''+encodeURIComponent(membre)+'\')" title="'+(plie?'Clique pour afficher les tâches':'Clique pour masquer les tâches')+'" style="cursor:pointer;display:flex;align-items:center;gap:12px;background:'+coul.fond+';border-left:6px solid '+coul.fort+';border-radius:10px;padding:10px 14px;margin:14px 0 4px">'+
         (membre?'<div style="width:36px;height:36px;border-radius:50%;background:'+coul.fort+';color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0">'+ini(membre)+'</div>':'<div style="width:36px;height:36px;border-radius:50%;background:#bbb;color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">?</div>')+
-        '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:'+coul.texte+'">'+(membre||'Tâches sans responsable')+'</div>'+
-        '<div style="font-size:12.5px;color:#555;margin-top:2px">'+(reste?'<strong style="color:'+coul.texte+'">'+reste+' à faire</strong>':'<strong style="color:#275a0a">Tout est fait 🎉</strong>')+(fait?' · '+fait+' terminée'+(fait>1?'s':''):'')+'</div></div>'+
+        '<div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;color:'+coul.texte+'">'+(plie?'▸ ':'▾ ')+(membre||'Tâches sans responsable')+'</div>'+
+        '<div style="font-size:12.5px;color:#555;margin-top:2px">'+(reste?'<strong style="color:'+coul.texte+'">'+reste+(plie?(reste>1?' tâches en attente':' tâche en attente'):' à faire')+'</strong>':'<strong style="color:#275a0a">Tout est fait 🎉</strong>')+(fait?' · '+fait+' terminée'+(fait>1?'s':''):'')+'</div></div>'+
         (membre&&toutes.length?'<div style="width:130px;flex-shrink:0"><div style="height:8px;background:rgba(255,255,255,.8);border-radius:6px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:'+coul.fort+'"></div></div><div style="font-size:11px;color:#555;text-align:right;margin-top:3px">'+pct+' % faites</div></div>':'')+
         '</div></td></tr>';
     }
+    if(membresPlies[membre])return;
     var estTerminee=t.statut==='terminee'||t.statut==='archivee'||t.statut==='done';
     html+=`<tr style="${estTerminee?'opacity:0.55;':''}border-left:6px solid ${couleurPersonne(t.assignee||'').fort}">
       <td onclick="openDetail(${t.id})" style="cursor:pointer"><div style="font-weight:500${estTerminee?';text-decoration:line-through;color:#999':''}">${t.titre}</div>${t.desc?`<div style="font-size:12px;color:#888;margin-top:2px">${t.desc.substring(0,60)}${t.desc.length>60?'…':''}</div>`:''}${t.notes?`<div style="font-size:12.5px;color:#222;background:#fff8d6;border-left:4px solid #e0a800;border-radius:4px;padding:4px 8px;margin-top:5px;white-space:pre-wrap">📝 ${escHtml(t.notes)}</div>`:''}</td>
