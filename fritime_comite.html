@@ -25,6 +25,9 @@ h1{font-size:20px;font-weight:600}
 .toolbar{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
 .search{flex:1;min-width:160px;padding:7px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit}
 .filter-btn{padding:4px 12px;border-radius:20px;border:1px solid #ddd;background:#fff;cursor:pointer;font-size:12px;color:#666}
+.cnt-tab{display:inline-block;min-width:22px;padding:1px 8px;border-radius:12px;background:rgba(0,0,0,.1);font-size:13px;font-weight:700;text-align:center;margin-left:4px}
+.filter-btn.active .cnt-tab{background:rgba(255,255,255,.25)}
+#metrics{display:none}
 .filter-btn.active{background:#275a0a;color:#fff;border-color:#275a0a}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .card{background:#fff;border:1px solid #eee;border-radius:12px;padding:1.25rem;cursor:pointer;transition:border-color .15s}
@@ -303,10 +306,10 @@ function doLogout(){
   <input class="search" id="search" placeholder="Rechercher un membre..." oninput="render()" />
 </div>
 <div class="ft-tabbar">
-  <button class="filter-btn active" onclick="setFilter('tous',this)">Tous</button>
-  <button class="filter-btn" onclick="setFilter('actif',this)">Actifs</button>
-  <button class="filter-btn" onclick="setFilter('inactif',this)">Inactifs</button>
-  <button class="filter-btn" onclick="setFilter('remplacant',this)">Remplaçants</button>
+  <button class="filter-btn active" onclick="setFilter('tous',this)">Tous <span class="cnt-tab" id="cnt-tous"></span></button>
+  <button class="filter-btn" onclick="setFilter('actif',this)">Actifs <span class="cnt-tab" id="cnt-actif"></span></button>
+  <button class="filter-btn" onclick="setFilter('inactif',this)">Inactifs <span class="cnt-tab" id="cnt-inactif"></span></button>
+  <button class="filter-btn" onclick="setFilter('remplacant',this)">Remplaçants <span class="cnt-tab" id="cnt-remplacant"></span></button>
 </div>
 
 <div class="grid" id="grid"></div>
@@ -575,12 +578,7 @@ function renderMetrics(){
   const ac=membres.filter(m=>m.statut==='actif').length;
   const in_=membres.filter(m=>m.statut==='inactif').length;
   const re=membres.filter(m=>m.statut==='remplacant').length;
-  document.getElementById('metrics').innerHTML=[
-    {val:membres.length,lbl:'Total membres'},
-    {val:ac,lbl:'Actifs'},
-    {val:re,lbl:'Remplaçants'},
-    {val:in_,lbl:'Inactifs'}
-  ].map(x=>`<div class="metric"><div class="metric-val">${x.val}</div><div class="metric-lbl">${x.lbl}</div></div>`).join('');
+  [['tous',membres.length],['actif',ac],['inactif',in_],['remplacant',re]].forEach(function(x){var el=document.getElementById('cnt-'+x[0]);if(el)el.textContent=x[1];});
 }
 
 function getFiltered(){
