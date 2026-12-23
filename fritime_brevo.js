@@ -26,6 +26,9 @@ function habillerEntete(html, subject) {
       .replace(/color:#aaa/g, 'color:#3d6b2a')
       .replace(/opacity:\.6/g, 'opacity:.85')
       .replace('logo-fritime-small.png', 'logo-fritime-bar.png')
+      .replace('width="40" height="40"', 'width="110" height="110"')
+      .replace('margin-right:10px', 'margin-right:16px')
+      .replace(/font-size:(17|18|20)px/, 'font-size:22px')
       .replace('>Fri-Time Intyamon<', '>' + esc(titre) + '<');
     return html.slice(0, i) + tete + html.slice(fin);
   } catch (e) { return html; }
