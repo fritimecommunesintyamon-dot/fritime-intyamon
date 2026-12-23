@@ -254,15 +254,47 @@
     s=s.replace(/[^a-zà-ÿ0-9&'\u2019 ]+/g,' ').replace(/\u2019/g,"'").replace(/\s+\d{1,2}\s*$/,'').replace(/\s+/g,' ').trim();
     return s;
   }
-  var SEL='button,a.btn,a.tab,a[href],[role="tab"],.tab,.filter-btn,.filter-tab,.tab-btn,.module-tab,.ft-onglet,.cat-item,.item,.btn,.ft-menu-btn,.ft-sb a,.ft-sidebar a';
+  var SEL='button,a[href],[onclick],[role="tab"],[role="button"],summary,input[type="button"],input[type="submit"],.tab,.filter-btn,.filter-tab,.tab-btn,.module-tab,.ft-onglet,.cat-item,.btn,.ft-menu-btn';
+  var TABS='tab,filter-btn,filter-tab,tab-btn,module-tab,ft-onglet,cat-item,mod-tab,sub-tab,pill,chip,seg';
+  function propre(t){return String(t||'').replace(/&amp;/g,'&').replace(/^[^A-Za-zÀ-ÿ0-9]+/,'').replace(/\s+\d{1,3}\s*$/,'').replace(/\s+/g,' ').trim();}
+  // Explication de secours quand le libellé n'est pas dans le dictionnaire : on la déduit du mot d'action du libellé et de la fonction appelée
+  function devine(el,label){
+    var lab=propre(label),l=lab.toLowerCase();
+    var h=((el.getAttribute('onclick')||'')+' '+(el.getAttribute('href')||'')).toLowerCase();
+    var cl=' '+String(el.className||'').toLowerCase().replace(/\s+/g,' ')+' ';
+    var est=function(re){return re.test(l)||re.test(h);};
+    if(!lab&&!h)return '';
+    if(/^tel:/.test(el.getAttribute('href')||''))return 'Appelle ce numéro';
+    if(/^mailto:/.test(el.getAttribute('href')||''))return 'Écrit un e-mail à cette adresse';
+    if(/^(supprimer|effacer|retirer)|delete|supprim|remove/.test(l)||(!l&&/delete|supprim|remove/.test(h)))return 'Supprime cet élément (une confirmation peut être demandée)';
+    if(/^(modifier|éditer|editer|changer)|\bedit|modif/.test(l)||(!l&&/edit|modif/.test(h)))return 'Modifie cet élément';
+    if(/^(imprimer|print)|print|imprim/.test(l)||(!l&&/print|imprim/.test(h)))return 'Ouvre la version imprimable';
+    if(/^(exporter|télécharger|telecharger|export)|export|download|telecharg/.test(l))return 'Télécharge les données dans un fichier';
+    if(/^(envoyer|relancer)|^(send)|\benvoy|sendmail|send/.test(l)||(!l&&/send|envoi|mail/.test(h)))return /^envoyer/i.test(lab)?lab.replace(/^envoyer/i,'Envoie'):(lab?'Envoie : '+lab:'Envoie le message');
+    if(/^(enregistrer|sauvegarder|valider|confirmer|appliquer)|save|valid|confirm/.test(l)||(!l&&/save|valid|confirm/.test(h)))return 'Valide et enregistre';
+    if(/^(annuler|fermer|retour|quitter|close|cancel)|close|cancel|fermer/.test(l)||(!l&&/close|cancel|fermer/.test(h)))return 'Ferme ou revient en arrière sans enregistrer';
+    if(/^(\+|ajouter|nouveau|nouvelle|créer|creer|inscrire|add|new)/i.test(String(label||'').trim())||/^(ajouter|nouveau|nouvelle|créer|creer|inscrire)/.test(l)||(!l&&/add|create|new|ajout|nouve/.test(h)))return lab?'Ajoute ou crée : '+lab.replace(/^(ajouter|nouveau|nouvelle|créer|inscrire)\s*/i,''):'Ajoute ou crée un élément';
+    if(/^(voir|afficher|ouvrir|consulter|détail|detail|gérer|gerer|aperçu|apercu)/.test(l))return 'Ouvre : '+lab.replace(/^(voir|afficher|ouvrir|consulter)\s*/i,'');
+    if(/^(copier|copy)|copy|clipboard/.test(l+h))return 'Copie dans le presse-papiers';
+    if(/archiv/.test(l))return 'Range ou sort cet élément des archives';
+    var tab=(' '+TABS.split(',').join(' ')+' ').split(' ').some(function(c){return c&&cl.indexOf(' '+c+' ')>=0;})||el.getAttribute('role')==='tab';
+    if(tab&&lab)return 'Affiche la section « '+lab+' »';
+    if(el.tagName==='A'&&lab&&el.getAttribute('href')&&el.getAttribute('href').charAt(0)!=='#'&&!/^javascript/i.test(el.getAttribute('href')))return 'Ouvre la page « '+lab+' »';
+    if(/show|toggle|filter|set(tab|filter|view)|switch|goto|ouvr|open|view|render/.test(h)&&lab)return 'Affiche : '+lab;
+    return '';
+  }
   function pose(el){
     if(!el||el.nodeType!==1||el.hasAttribute('title')||el.hasAttribute('data-nt'))return;
-    var t=(el.getAttribute('aria-label')||el.textContent||'');
-    if(t.length>70)return;
+    if(el.tagName==='INPUT'&&el.type!=='button'&&el.type!=='submit')return;
+    var t=(el.getAttribute('aria-label')||el.value&&el.tagName==='INPUT'&&el.value||el.textContent||'');
     var raw=t.replace(/\s+/g,'');
     if(SYM.hasOwnProperty(raw)){el.setAttribute('title',SYM[raw]);return;}
     var k=norm(t);
-    if(k&&D.hasOwnProperty(k))el.setAttribute('title',D[k]);
+    if(k&&t.length<=70&&D.hasOwnProperty(k)){el.setAttribute('title',D[k]);return;}
+    // Cartes et grandes zones cliquables (texte long) : on n'invente rien
+    if(t.trim().length>45||el.children.length>6)return;
+    var g=devine(el,t.trim());
+    if(g)el.setAttribute('title',g);
   }
   function scan(r){
     if(!r||!r.querySelectorAll)return;
