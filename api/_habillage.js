@@ -23,7 +23,12 @@ function habillerEntete(html, subject, titreImpose) {
       .replace('margin-right:10px', 'margin-right:16px')
       .replace(/font-size:(17|18|20)px/, 'font-size:22px')
       .replace(/<div style="[^"]*">(Activités pour enfants|Programme d'activités intercommunal)<\/div>/, '')
-      .replace('>Fri-Time Intyamon<', '><span style="display:inline-block;vertical-align:middle;text-align:center;max-width:360px;line-height:1.3">' + esc(titre) + '</span><');
+      .replace(/(<img [^>]*logo-fritime-bar[^>]*>)Fri-Time Intyamon</, function (m, img) {
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>'
+          + '<td width="110" style="width:110px;text-align:left;vertical-align:middle">' + img + '</td>'
+          + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:22px;font-weight:700;line-height:1.3;color:#1e4708">' + esc(titre) + '</td>'
+          + '</tr></table><';
+      });
     return html.slice(0, i) + tete + html.slice(fin);
   } catch (e) { return html; }
 }
