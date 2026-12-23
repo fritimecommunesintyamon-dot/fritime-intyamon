@@ -633,9 +633,9 @@ function txLire(){ // reporte les champs de l'écran dans txForm
   txForm[txOnglet].forEach(function(q,i){
     var t=document.getElementById('tx-t-'+i),ty=document.getElementById('tx-ty-'+i),rq=document.getElementById('tx-rq-'+i),op=document.getElementById('tx-op-'+i);
     if(t)q.texte=t.value;
-    if(ty&&!q.cle)q.type=ty.value;
+    if(ty){var ancien=q.type;q.type=ty.value;if((q.type==='choix'||q.type==='cases'||q.type==='liste')&&(!q.options||q.options.length<2)&&ancien!==q.type)q.options=['Option 1','Option 2'];}
     if(rq)q.requis=rq.checked;
-    if(op&&!q.cle)q.options=op.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
+    if(op)q.options=op.value.split('\n').map(function(x){return x.trim();}).filter(Boolean);
   });
 }
 function txTab(n){
@@ -647,10 +647,10 @@ function txTab(n){
 function txRendre(){
   var qs=txForm[txOnglet];
   document.getElementById('tx-champs').innerHTML=qs.map(function(q,i){
-    var verrou=!!q.cle;
+    var verrou=(txOnglet==='parent'&&q.cle==='note');
     var aOpt=q.type==='choix'||q.type==='cases'||q.type==='liste';
     var typeHtml=verrou
-      ?'<span style="font-size:12px;color:#777">'+txEsc((SondageForm.TYPES.filter(function(t){return t.k===q.type;})[0]||{}).l)+' <em>(question d\'origine : le type est fixe)</em></span>'
+      ?'<span style="font-size:12px;color:#777">'+txEsc((SondageForm.TYPES.filter(function(t){return t.k===q.type;})[0]||{}).l)+' <em>(question principale : le type est fixe)</em></span>'
       :'<select class="fi" id="tx-ty-'+i+'" onchange="txLire();txRendre()" style="max-width:300px">'+SondageForm.TYPES.map(function(t){return '<option value="'+t.k+'"'+(t.k===q.type?' selected':'')+'>'+t.l+'</option>';}).join('')+'</select>';
     return '<div style="border:2px solid #a8c89a;border-left:6px solid #275a0a;border-radius:10px;padding:10px 12px;margin-bottom:10px;background:#fff">'+
       '<div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;flex-wrap:wrap">'+typeHtml+
@@ -659,6 +659,7 @@ function txRendre(){
         '<button type="button" class="btn btn-sm" onclick="txBouger('+i+',1)" title="Descendre"'+(i===qs.length-1?' disabled':'')+'>↓</button>'+
         '<button type="button" class="btn btn-sm btn-danger" onclick="txSupprimer('+i+')" title="Supprimer cette question">🗑</button></span></div>'+
       '<input class="fi" id="tx-t-'+i+'" value="'+txEsc(q.texte)+'" placeholder="'+(q.type==='titre'?'Titre de la section':'Texte de la question')+'" />'+
+      (q.cle&&!SondageForm.colonneOk(q)?'<div style="font-size:11px;color:#8a5a00;margin-top:4px">Question d\'origine modifiée : ses nouvelles réponses sont rangées à part et n\'entrent plus dans les moyennes ni le résumé « Avis des parents ».</div>':'')+
       (aOpt&&!verrou?'<textarea class="fi" id="tx-op-'+i+'" rows="3" placeholder="Une réponse possible par ligne" style="margin-top:6px">'+txEsc(q.options.join('\n'))+'</textarea>':'')+
       (q.type!=='titre'?'<label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px"><input type="checkbox" id="tx-rq-'+i+'"'+(q.requis?' checked':'')+'> Réponse obligatoire</label>':'')+
       (q.siPayante?'<div style="font-size:11px;color:#888;margin-top:4px">Cette question n\'apparaît que si l\'activité est payante.</div>':'')+

@@ -11,10 +11,19 @@ var TYPES=[
   {k:'choix',l:'🔘 Choix unique'},
   {k:'cases',l:'☑️ Cases à cocher (plusieurs réponses)'},
   {k:'liste',l:'▾ Liste déroulante'},
+  {k:'ouinon',l:'👍 Oui / Non'},
   {k:'texte',l:'✏️ Réponse courte'},
   {k:'paragraphe',l:'📝 Réponse longue'},
   {k:'titre',l:'🔖 Titre de section (sans réponse)'}
 ];
+var CLE_TYPE={note:'smileys',note_info:'smileys',note_orga:'smileys',note_inscription:'smileys',note_prix:'smileys',organisation:'smileys',lieu:'smileys',enfants:'smileys',communication:'smileys',global:'smileys',refaire:'choix',comment:'paragraphe'};
+var REFAIRE_OPT={parent:['👍 Oui !','🤔 Peut-être','👎 Non'],prest:['👍 Oui','🤔 Peut-être','👎 Non']};
+// une question d'origine range sa réponse dans sa colonne tant que son type (et ses réponses pour « refaire ») n'ont pas changé ; sinon dans les réponses supplémentaires
+function colonneOk(q){
+  if(!q.cle||CLE_TYPE[q.cle]!==q.type)return false;
+  if(q.cle==='refaire'){var o=q.options||[];return o.length===3&&(REFAIRE_OPT.parent.every(function(x,i){return o[i]===x;})||REFAIRE_OPT.prest.every(function(x,i){return o[i]===x;}));}
+  return true;
+}
 function esc(x){return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
 function defaut(groupe){
@@ -102,6 +111,7 @@ function poserCss(){
 
 function creer(box,qs,opts){
   poserCss();opts=opts||{};
+  qs=qs.map(function(q){return q.type==='ouinon'?Object.assign({},q,{type:'choix',options:['👍 Oui','👎 Non'],vals:['Oui','Non']}):q;});
   var rep={};
   var vis=function(){return qs.filter(function(q){return !(q.siPayante&&opts.payante===false);});};
   function valOpt(q,i){return q.vals&&q.vals.length===q.options.length?q.vals[i]:q.options[i];}
@@ -152,7 +162,7 @@ function creer(box,qs,opts){
       var cols={},extra={};
       vis().forEach(function(q){
         if(q.type==='titre'||!rempli(q))return;
-        if(q.cle)cols[q.cle]=rep[q.id];
+        if(colonneOk(q))cols[q.cle]=rep[q.id];
         else extra[q.id]={q:q.texte,t:q.type,r:rep[q.id]};
       });
       return {cols:cols,extra:extra};
@@ -169,5 +179,5 @@ function afficher(e){
   return String(r);
 }
 
-window.SondageForm={anciens:appliquerAnciensTextes,TYPES:TYPES,SMILEYS:SMILEYS,defaut:defaut,charger:charger,creer:creer,nettoyer:nettoyer,afficher:afficher};
+window.SondageForm={colonneOk:colonneOk,anciens:appliquerAnciensTextes,TYPES:TYPES,SMILEYS:SMILEYS,defaut:defaut,charger:charger,creer:creer,nettoyer:nettoyer,afficher:afficher};
 })();
