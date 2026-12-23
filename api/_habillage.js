@@ -26,8 +26,8 @@ function habillerEntete(html, subject, titreImpose) {
       .replace(/<div style="[^"]*">(Activités pour enfants|Programme d'activités intercommunal)<\/div>/, '')
       .replace(/(<img [^>]*logo-fritime-bar[^>]*>)Fri-Time Intyamon</, function (m, img) {
         return '<div style="line-height:0;font-size:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%"><tr>'
-          + '<td width="110" height="110" style="width:110px;height:110px;text-align:left;vertical-align:middle">' + img.replace('vertical-align:middle', 'display:block') + '</td>'
-          + '<td style="text-align:center;vertical-align:middle;padding:0 110px 0 12px;font-size:23px;font-weight:700;line-height:1.15;letter-spacing:0;color:#1e4708">' + esc(titre).replace(/\n/g, '<br>') + '</td>'
+          + '<td width="110" height="130" style="width:110px;height:130px;text-align:left;vertical-align:middle">' + img.replace('vertical-align:middle', 'display:block') + '</td>'
+          + '<td style="text-align:center;vertical-align:middle;padding:0 40px 0 12px;font-size:28px;font-weight:700;line-height:1.15;letter-spacing:0;color:#1e4708">' + esc(titre).replace(/\n/g, '<br>') + '</td>'
           + '</tr></table></div><';
       });
     // encadrés noirs du corps du mail (boutons, blocs d'information) : vert foncé de la marque, toujours bien visible
